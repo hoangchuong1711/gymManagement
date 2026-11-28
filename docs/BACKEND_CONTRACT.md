@@ -1,0 +1,92 @@
+# Hợp đồng backend dự kiến
+
+Đây là thiết kế cho bước tích hợp, **chưa có Cloud Functions triển khai/deploy**.
+Interface Android: `data/remote/GymFunctions.java`.
+Hiện chỉ giữ interface; chưa có implementation gọi máy chủ.
+
+## Quy tắc chung
+
+- Mỗi callable phải xác thực Firebase Auth, tài khoản bị khóa và quyền trên server.
+- UID lấy từ auth context; không tin role, memberId, số dư, giá hoặc thời gian điện thoại gửi.
+- Timestamp do server quyết định. Múi giờ nghiệp vụ: Asia/Ho_Chi_Minh.
+- requestId là khóa idempotency theo UID + thao tác; retry phải giữ nguyên.
+  Lưu fingerprint payload để cùng key nhưng payload khác bị từ chối.
+- Kiểm tra và ghi dữ liệu liên quan trong transaction để chống hai thiết bị thao tác đồng thời.
+- Trả mã lỗi ổn định; Android ánh xạ thành tiếng Việt, không hiển thị exception thô.
+- DTO trả về phải được mapper chuyển thành domain model. String kết quả trong interface là ID bản ghi.
+
+## purchasePackage(packageId, trainerId?, requestId)
+
+Member nhấn Xác nhận là thanh toán mô phỏng; chưa có payment gateway.
+Server kiểm tra gói active, PT active nếu có phần PT, tài khoản không khóa.
+Lưu snapshot tên, loại, giá, số ngày, số buổi tại lúc mua.
+Phần gym: expiresAt = max(serverNow, currentExpiry) + durationDays.
+Phần PT: tạo quyền lợi gắn đúng ptId, không ghi đè quyền lợi của PT khác.
+Combo ghi purchase + membership + PT entitlement nguyên tử.
+Không cho client truyền giá hoặc hạn gói mới.
+Retry không được cộng hạn, tạo doanh thu hay số buổi lần thứ hai.
+
+## bookPt(entitlementId, startsAtMillis, requestId)
+
+UID sở hữu entitlement; PT lấy từ entitlement, không tự đổi PT phía client.
+Kiểm tra ngày tương lai, PT còn hoạt động, số buổi khả dụng và giờ theo múi giờ phòng gym.
+Server tính endsAt = startsAt + 90 phút. Bắt đầu sớm nhất 06:00, muộn nhất 21:30.
+Chặn trùng PT và trùng lịch của Member; hai lịch nối tiếp hợp lệ.
+Dùng transaction trên tài liệu khóa lịch PT/ngày và Member/ngày (hoặc slot lock tương đương);
+không chỉ query rồi ghi vì hai request có thể cùng thấy lịch trống.
+Giữ chỗ một buổi (reservedSessions) để không đặt quá số buổi đã mua.
+Đặt lịch chưa tăng usedSessions. Hủy hợp lệ phải nhả giữ chỗ đúng một lần.
+Thời hạn hủy và xử lý no-show cần thống nhất trước khi triển khai.
+
+## issueQr()
+
+Member đã xác thực yêu cầu token ngắn hạn. Server trả token opaque có timestamp/expiry;
+có thể là nonce lưu server hoặc payload ký có UID, issuedAt, expiresAt và nonce.
+Không đưa khóa ký vào APK. Không dùng chuỗi UID + timestamp tự tạo làm QR tin cậy.
+UI chỉ encode token thành QR; làm mới trước khi hết hạn lúc màn hình active,
+dừng refresh khi rời màn hình. Thời gian thiết bị chỉ phục vụ đếm ngược.
+Thời lượng token (ví dụ 60 giây) là cấu hình server, cần chốt khi triển khai.
+
+## checkIn(opaqueToken, requestId)
+
+Chỉ Admin được gọi.
+Trong một thao tác nguyên tử:
+1. Xác thực chữ ký/nonce, expiry bằng server time.
+2. Member tồn tại, không khóa.
+3. Membership còn hạn tại serverNow.
+4. Chưa vượt cấu hình maxCheckInsPerDay theo ngày của phòng gym.
+5. Chống replay token, cập nhật bộ đếm ngày và tạo check-in.
+
+Trả lý do: QR_INVALID, QR_EXPIRED, QR_ALREADY_USED, ACCOUNT_LOCKED,
+MEMBERSHIP_EXPIRED, DAILY_LIMIT_REACHED, FORBIDDEN.
+Request retry hợp lệ trả lại kết quả cũ.
+**Không cập nhật bất kỳ số buổi PT nào ở checkIn.**
+
+## completePtBooking(bookingId, requestId)
+
+Đề xuất Admin xác nhận Member đã sử dụng buổi tập.
+Chỉ server đổi BOOKED → COMPLETED, giảm reservedSessions và tăng usedSessions
+trong cùng transaction. Xác nhận lặp không trừ thêm. Không hoàn thành lịch CANCELLED.
+Không tự coi thời gian đã trôi qua hoặc QR check-in là bằng chứng sử dụng buổi PT.
+
+## Các endpoint cần bổ sung khi triển khai Admin
+
+Quản lý/ẩn gói, quản lý/ẩn PT, khóa/mở Member, gia hạn có audit,
+đăng thông báo, hủy lịch và báo cáo. Các endpoint này chưa được code.
+Ẩn không xóa lịch sử; quyền lợi đã mua không mất chỉ vì catalog bị ẩn.
+Nếu ẩn PT có lịch tương lai, cần quy trình xử lý lịch, không âm thầm xóa.
+
+Doanh thu tháng đọc purchase đã xác nhận, dùng giá snapshot và mốc thời gian server.
+Member mới đếm theo thời điểm tạo hồ sơ trên server.
+
+## Phân quyền dữ liệu khi nối Firestore
+
+Member chỉ đọc hồ sơ/quyền lợi/lịch/check-in của mình; được xem catalog active và bảng tin.
+Kế hoạch cá nhân tách khỏi lịch PT; chỉnh kế hoạch không được thay đổi booking.
+Không cho client tự ghi role, locked, expiresAt, purchase, PT balances,
+check-in hoặc trạng thái COMPLETED. Backend Admin SDK phải tự kiểm quyền
+vì không được bảo vệ bởi client security rules.
+
+Kiểm thử bắt buộc khi có backend: hai lượt mua retry, hai Member tranh giờ PT,
+hai Admin quét cùng QR, token hết hạn, Member khóa, hết gói, chạm giới hạn ngày,
+combo thất bại giữa chừng, hoàn thành lịch PT lặp.
