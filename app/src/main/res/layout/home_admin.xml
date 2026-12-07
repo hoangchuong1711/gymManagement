@@ -1,0 +1,62 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/title"
+            style="@style/AccountTitle"
+            android:text="@string/account_admin_home" />
+
+        <TextView
+            style="@style/AccountHeading"
+            android:text="@string/account_metrics" />
+
+        <TextView
+            style="@style/AccountCard"
+            android:text="@string/account_metrics_empty" />
+
+        <TextView
+            style="@style/AccountHeading"
+            android:text="@string/account_shortcuts" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_package"
+                android:text="@string/account_packages" />
+
+            <TextView
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_profile"
+                android:text="@string/account_members" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_profile"
+                android:text="@string/account_trainers" />
+
+            <TextView
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_qr"
+                android:text="@string/account_scan" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

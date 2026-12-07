@@ -1,0 +1,30 @@
+<resources>
+    <string name="account_brand">GYMCLT</string>
+    <string name="account_sign_in">Đăng nhập</string>
+    <string name="account_name">Họ tên</string>
+    <string name="account_phone">Số điện thoại</string>
+    <string name="account_email">Email</string>
+    <string name="account_password">Mật khẩu</string>
+    <string name="account_confirm_password">Nhập lại mật khẩu</string>
+    <string name="account_open_register">Chưa có tài khoản? Đăng ký</string>
+    <string name="account_profile">Cá nhân</string>
+    <string name="account_edit_profile">Sửa hồ sơ</string>
+    <string name="account_sign_out">Đăng xuất</string>
+    <string name="account_packages">Gói tập</string>
+    <string name="account_qr">QR vào phòng</string>
+    <string name="account_booking">Đặt lịch PT</string>
+    <string name="account_schedule">Lịch tập</string>
+    <string name="account_history">Lịch sử</string>
+    <string name="account_home">Trang chủ</string>
+    <string name="account_membership">Thẻ hội viên</string>
+    <string name="account_membership_empty">Chưa có thông tin gói tập</string>
+    <string name="account_shortcuts">Thao tác nhanh</string>
+    <string name="account_announcements">Thông báo mới</string>
+    <string name="account_announcements_empty">Chưa có thông báo</string>
+    <string name="account_members">Hội viên</string>
+    <string name="account_trainers">Huấn luyện viên</string>
+    <string name="account_scan">Quét QR</string>
+    <string name="account_admin_home">Tổng quan quản trị</string>
+    <string name="account_metrics">Thống kê</string>
+    <string name="account_metrics_empty">Chưa có số liệu thống kê</string>
+</resources>

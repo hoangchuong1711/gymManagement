@@ -1,0 +1,63 @@
+<resources>
+    <color name="account_background">#F4F6F9</color>
+    <color name="account_ink">#26364C</color>
+    <color name="account_orange">#FF5520</color>
+    <color name="account_white">#FFFFFF</color>
+    <color name="account_blue">#2563EB</color>
+    <color name="account_red">#DC2626</color>
+    <style name="AccountSurface" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/account_orange</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorSurface">@color/account_white</item>
+        <item name="android:statusBarColor">@color/account_background</item>
+        <item name="android:navigationBarColor">@color/account_white</item>
+    </style>
+    <style name="AccountBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/account_ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="AccountTitle" parent="AccountBody">
+        <item name="android:textSize">26sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AccountHeading" parent="AccountBody">
+        <item name="android:textSize">18sp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="AccountCard" parent="AccountBody">
+        <item name="android:background">@drawable/home_card</item>
+        <item name="android:padding">20dp</item>
+        <item name="android:textColor">@color/account_ink</item>
+    </style>
+    <style name="AccountTile" parent="AccountBody">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">4dp</item>
+        <item name="android:background">@drawable/home_tile</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">8dp</item>
+        <item name="android:drawableTint">@color/account_orange</item>
+    </style>
+    <style name="AccountInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">12dp</item>
+        <item name="boxCornerRadiusTopStart">24dp</item>
+        <item name="boxCornerRadiusTopEnd">24dp</item>
+        <item name="boxCornerRadiusBottomStart">24dp</item>
+        <item name="boxCornerRadiusBottomEnd">24dp</item>
+    </style>
+    <style name="AccountButton" parent="Widget.Material3.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="AccountSecondary" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+</resources>
