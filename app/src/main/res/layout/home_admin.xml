@@ -35,6 +35,7 @@
             <TextView
                 style="@style/AccountTile"
                 android:drawableTop="@drawable/ic_account_package"
+                android:id="@+id/open_packages"
                 android:text="@string/account_packages" />
 
             <TextView

@@ -13,6 +13,32 @@ import com.example.gymmanagement.data.model.UserProfile;
 import com.example.gymmanagement.ui.auth.AccountViewModel;
 
 public final class HomeFragment extends Fragment {
+    private com.google.firebase.firestore.ListenerRegistration membership;
+
+    @Override public void onStart() {
+        super.onStart();
+        TextView card = requireView().findViewById(R.id.membership_status);
+        String uid = com.google.firebase.auth.FirebaseAuth.getInstance().getUid();
+        if (card == null || uid == null) return;
+        card.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
+        membership = new com.example.gymmanagement.data.repository.PackageRepository().membership(uid)
+                .addSnapshotListener((doc, error) -> {
+                    if (error != null) { card.setText("Không tải được trạng thái gói"); return; }
+                    if (!doc.exists()) { card.setText("Chưa có gói, đăng ký ngay"); return; }
+                    com.google.firebase.Timestamp expiry = doc.getTimestamp("expiresAt");
+                    if (expiry == null) { card.setText("Chưa có ngày hết hạn"); return; }
+                    long days = com.example.gymmanagement.data.logic.GymRules.remainingDays(
+                            expiry.toDate().getTime(), System.currentTimeMillis());
+                    String status = days == 0 ? "Hết hạn" : days <= 7 ? "Sắp hết" : "Còn hạn";
+                    card.setText(doc.getString("packageName") + " · " + status + "\nHết hạn "
+                            + android.text.format.DateFormat.format("dd/MM/yyyy", expiry.toDate())
+                            + " · " + days + " ngày còn lại");
+                });
+    }
+    @Override public void onStop() {
+        if (membership != null) membership.remove();
+        super.onStop();
+    }
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         AccountViewModel model = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
         UserProfile user = model.session().getValue();
@@ -21,6 +47,8 @@ public final class HomeFragment extends Fragment {
         if (user != null && !admin) {
             ((TextView) view.findViewById(R.id.title)).setText("Xin chào, " + user.name);
         }
+        view.findViewById(R.id.open_packages).setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
         return view;
     }
 }
