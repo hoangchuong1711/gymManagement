@@ -39,6 +39,9 @@ android {
 
 dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.2.0"))
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
+    implementation("androidx.navigation:navigation-fragment:2.9.5")
+    implementation("com.google.firebase:firebase-functions")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     implementation(libs.lifecycle.livedata)

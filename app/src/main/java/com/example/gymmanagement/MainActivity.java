@@ -4,14 +4,10 @@ import android.os.Bundle;
 import android.content.res.ColorStateList;
 import android.view.Menu;
 import android.view.View;
-import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.gymmanagement.data.model.Role;
 import com.example.gymmanagement.data.model.UserProfile;
 import com.example.gymmanagement.ui.auth.AccountViewModel;
-import com.example.gymmanagement.ui.auth.AuthFragment;
-import com.example.gymmanagement.ui.home.HomeFragment;
-import com.example.gymmanagement.ui.profile.ProfileFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.snackbar.Snackbar;
 
@@ -22,9 +18,10 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
-    private static final int HOME = 1, PROFILE = 5;
+    private static final int HOME = R.id.nav_home, PROFILE = R.id.nav_profile;
     private BottomNavigationView navigation;
     private Role currentRole;
+    private androidx.navigation.NavController nav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,8 +44,12 @@ public class MainActivity extends AppCompatActivity {
         ColorStateList navigationColors = new ColorStateList(states, colors);
         navigation.setItemIconTintList(navigationColors);
         navigation.setItemTextColor(navigationColors);
+        nav = ((androidx.navigation.fragment.NavHostFragment) getSupportFragmentManager()
+                .findFragmentById(R.id.account_content)).getNavController();
+        nav.addOnDestinationChangedListener((controller, destination, arguments) ->
+                syncNavigation(destination.getId()));
         AccountViewModel model = new ViewModelProvider(this).get(AccountViewModel.class);
-        if (model.session().getValue() == null) show(AuthFragment.class);
+        
         model.session().observe(this, this::route);
         model.message().observe(this, message -> {
             if (message != null) {
@@ -62,7 +63,7 @@ public class MainActivity extends AppCompatActivity {
         if (user == null) {
             currentRole = null;
             navigation.setVisibility(View.GONE);
-            show(AuthFragment.class);
+            open(R.id.auth_screen);
             return;
         }
         if (currentRole == user.role) return;
@@ -70,29 +71,37 @@ public class MainActivity extends AppCompatActivity {
         boolean admin = currentRole == Role.ADMIN;
         Menu menu = navigation.getMenu();
         menu.clear();
-        menu.add(0, HOME, 0, admin ? "Tổng quan" : "Trang chủ").setIcon(R.drawable.ic_account_home);
-        menu.add(0, 2, 1, admin ? "Hội viên" : "Lịch tập")
-                .setIcon(admin ? R.drawable.ic_account_profile : R.drawable.ic_account_calendar)
-                .setEnabled(false);
-        menu.add(0, 3, 2, admin ? "Quét QR" : "QR")
-                .setIcon(R.drawable.ic_account_qr).setEnabled(false);
-        if (!admin) menu.add(0, 4, 3, "Gói tập")
-                .setIcon(R.drawable.ic_account_package).setEnabled(false);
-        menu.add(0, PROFILE, 4, "Cá nhân").setIcon(R.drawable.ic_account_profile);
+        getMenuInflater().inflate(admin ? R.menu.admin_navigation : R.menu.member_navigation, menu);
         navigation.setOnItemSelectedListener(item -> {
-            show(item.getItemId() == PROFILE ? ProfileFragment.class : HomeFragment.class);
+            int id = item.getItemId();
+            open(id == PROFILE ? R.id.profile_screen : id == R.id.nav_packages ? R.id.package_screen
+                    : admin ? R.id.admin_home : R.id.member_home);
             return true;
         });
         navigation.setVisibility(View.VISIBLE);
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.account_content);
-        navigation.setSelectedItemId(current instanceof ProfileFragment ? PROFILE : HOME);
+        int screen = nav.getCurrentDestination().getId();
+        if (screen == R.id.auth_screen) {
+            open(admin ? R.id.admin_home : R.id.member_home);
+        }
+        syncNavigation(nav.getCurrentDestination().getId());
     }
 
-    private void show(Class<? extends Fragment> screen) {
-        Fragment current = getSupportFragmentManager().findFragmentById(R.id.account_content);
-        if (screen.isInstance(current)) return;
-        getSupportFragmentManager().beginTransaction()
-                .replace(R.id.account_content, screen, null)
-                .commitNow();
+    public void openPackages() {
+        navigation.setSelectedItemId(R.id.nav_packages);
+    }
+
+    private void syncNavigation(int screen) {
+        if (navigation.getVisibility() != View.VISIBLE) return;
+        int item = screen == R.id.profile_screen ? PROFILE
+                : screen == R.id.package_screen || screen == R.id.package_form_screen
+                ? R.id.nav_packages : HOME;
+        Menu menu = navigation.getMenu();
+        if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);
+    }
+
+    private void open(int screen) {
+        if (nav.getCurrentDestination().getId() == screen) return;
+        nav.navigate(screen, null, new androidx.navigation.NavOptions.Builder()
+                .setPopUpTo(R.id.main_graph, false).build());
     }
 }

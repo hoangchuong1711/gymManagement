@@ -1,6 +1,30 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function enabledUser() {
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.locked == false;
+    }
+    function admin() {
+      return enabledUser() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+    match /packages/{id} {
+      allow read: if enabledUser() && (resource.data.active == true || admin());
+      allow create, update: if admin() && validPackage(request.resource.data);
+    }
+    function validPackage(d) {
+      return d.keys().hasOnly(['name','description','type','priceVnd','durationDays','ptSessions','active'])
+        && d.name is string && d.name.size() > 0 && d.description is string
+        && d.active is bool && d.priceVnd is int && d.priceVnd > 0
+        && d.type in ['GYM','PT','COMBO'] && d.durationDays is int && d.ptSessions is int
+        && (d.type == 'PT' ? d.durationDays == 0 : d.durationDays > 0)
+        && (d.type == 'GYM' ? d.ptSessions == 0 : d.ptSessions > 0);
+    }
+    match /memberships/{uid} {
+      allow get: if enabledUser() && request.auth.uid == uid;
+    }
+    match /trainers/{id} {
+      allow read: if enabledUser() && (resource.data.active == true || admin());
+    }
     match /users/{uid} {
       function ownsProfile() {
         return request.auth != null && request.auth.uid == uid;

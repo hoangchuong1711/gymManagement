@@ -21,6 +21,7 @@
 
         <TextView
             style="@style/AccountCard"
+            android:id="@+id/membership_status"
             android:text="@string/account_membership_empty" />
 
         <TextView
@@ -35,6 +36,7 @@
             <TextView
                 style="@style/AccountTile"
                 android:drawableTop="@drawable/ic_account_package"
+                android:id="@+id/open_packages"
                 android:text="@string/account_packages" />
 
             <TextView

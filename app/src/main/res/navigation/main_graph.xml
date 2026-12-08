@@ -1,0 +1,23 @@
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main_graph"
+    app:startDestination="@id/auth_screen">
+    <fragment
+        android:id="@+id/auth_screen"
+        android:name="com.example.gymmanagement.ui.auth.AuthFragment" />
+    <fragment
+        android:id="@+id/member_home"
+        android:name="com.example.gymmanagement.ui.home.HomeFragment" />
+    <fragment
+        android:id="@+id/admin_home"
+        android:name="com.example.gymmanagement.ui.home.HomeFragment" />
+    <fragment
+        android:id="@+id/package_screen"
+        android:name="com.example.gymmanagement.ui.packages.PackagesFragment" />
+    <fragment
+        android:id="@+id/package_form_screen"
+        android:name="com.example.gymmanagement.ui.packages.PackageFormFragment" />
+    <fragment
+        android:id="@+id/profile_screen"
+        android:name="com.example.gymmanagement.ui.profile.ProfileFragment" />
+</navigation>

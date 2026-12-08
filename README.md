@@ -24,3 +24,5 @@ Khi làm một chức năng thực tế, thêm Activity/Fragment và ViewModel c
 ```powershell
 .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:lintDebug
 ```
+
+[Xem phân công công việc 3 tuần](PHAN_CONG_3_TUAN.md)

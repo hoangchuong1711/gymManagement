@@ -1,0 +1,120 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/package_back"
+                style="@style/PackageFormTitle"
+                android:text="‹  Thêm gói tập" />
+
+            <TextView
+                style="@style/AccountBody"
+                android:text="Điền thông tin để mở bán cho hội viên" />
+
+            <TextView style="@style/PackageFormLabel" android:text="TÊN GÓI TẬP" />
+            <EditText
+                android:id="@+id/package_name_input"
+                style="@style/PackageFormInput"
+                android:hint="Ví dụ: Cao cấp 30 ngày"
+                android:inputType="textCapSentences"
+                android:singleLine="true" />
+
+            <TextView style="@style/PackageFormLabel" android:text="LOẠI GÓI" />
+            <RadioGroup
+                android:id="@+id/package_type_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/package_type_gym"
+                    style="@style/PackageTypeBox"
+                    android:checked="true"
+                    android:text="GYM" />
+                <RadioButton
+                    android:id="@+id/package_type_pt"
+                    style="@style/PackageTypeBox"
+                    android:text="PT" />
+                <RadioButton
+                    android:id="@+id/package_type_combo"
+                    style="@style/PackageTypeBox"
+                    android:text="COMBO" />
+            </RadioGroup>
+
+            <TextView style="@style/PackageFormLabel" android:text="GIÁ BÁN (VND)" />
+            <EditText
+                android:id="@+id/package_price_input"
+                style="@style/PackageFormInput"
+                android:hint="690000"
+                android:inputType="number" />
+
+            <LinearLayout
+                android:id="@+id/package_days_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView style="@style/PackageFormLabel" android:text="THỜI HẠN (NGÀY)" />
+                <EditText
+                    android:id="@+id/package_days_input"
+                    style="@style/PackageFormInput"
+                    android:hint="30"
+                    android:inputType="number" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/package_sessions_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView style="@style/PackageFormLabel" android:text="SỐ BUỔI PT" />
+                <EditText
+                    android:id="@+id/package_sessions_input"
+                    style="@style/PackageFormInput"
+                    android:hint="8"
+                    android:inputType="number" />
+            </LinearLayout>
+
+            <TextView style="@style/PackageFormLabel" android:text="MÔ TẢ VÀ QUYỀN LỢI" />
+            <EditText
+                android:id="@+id/package_description_input"
+                style="@style/PackageFormInput"
+                android:hint="Nhập mô tả gói tập..."
+                android:inputType="textCapSentences|textMultiLine"
+                android:minLines="3" />
+
+        </LinearLayout>
+    </ScrollView>
+
+    <Switch
+        android:id="@+id/package_active_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/home_tile"
+        android:checked="true"
+        android:padding="14dp"
+        android:thumbTint="@color/package_switch_thumb"
+        android:text="Đang bán" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/package_save"
+        style="@style/AccountButton"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="20dp"
+        android:text="Lưu gói tập" />
+</LinearLayout>

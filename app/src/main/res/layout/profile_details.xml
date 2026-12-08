@@ -8,31 +8,153 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <TextView
             style="@style/AccountTitle"
             android:text="@string/account_profile" />
 
         <TextView
-            android:id="@+id/identity"
-            style="@style/AccountCard" />
+            style="@style/AccountBody"
+            android:text="Thông tin hội viên và tiến độ tập luyện" />
 
-        <TextView
-            android:id="@+id/contact"
-            style="@style/AccountBody" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/home_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/profile_avatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/profile_avatar_background"
+                android:gravity="center"
+                android:text="HV"
+                android:textColor="@color/account_blue"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/identity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/account_ink"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/profile_member_id"
+                    style="@style/AccountBody" />
+                <TextView
+                    android:id="@+id/profile_account_status"
+                    style="@style/AccountBody"
+                    android:textColor="@color/account_orange" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/home_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/PackageFormLabel"
+                android:text="THÔNG TIN CÁ NHÂN" />
+            <TextView
+                android:id="@+id/contact"
+                style="@style/AccountBody" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/profile_membership_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/profile_membership_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="GÓI ĐANG ĐĂNG KÝ"
+                android:textColor="@color/account_white"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/profile_membership_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/account_white"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/profile_membership_expiry"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:textColor="@color/account_white" />
+            <ProgressBar
+                android:id="@+id/profile_membership_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="4dp"
+                android:layout_marginTop="12dp"
+                android:max="100"
+                android:progressTint="@color/account_blue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/profile_progress_section"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/home_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/AccountHeading"
+                android:text="Tiến độ tập luyện" />
+            <TextView
+                android:id="@+id/profile_progress_month"
+                style="@style/AccountBody" />
+            <GridView
+                android:id="@+id/profile_calendar"
+                android:layout_width="match_parent"
+                android:layout_height="240dp"
+                android:numColumns="6"
+                android:horizontalSpacing="6dp"
+                android:verticalSpacing="6dp"
+                android:stretchMode="columnWidth" />
+            <TextView
+                android:id="@+id/profile_progress_count"
+                style="@style/AccountBody"
+                android:text="Chưa có dữ liệu tập luyện" />
+        </LinearLayout>
 
         <LinearLayout
             android:id="@+id/editor"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:orientation="vertical">
-
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/account_name">
-
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/name"
                     android:layout_width="match_parent"
@@ -40,12 +162,10 @@
                     android:inputType="textPersonName"
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
-
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/account_phone">
-
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/phone"
                     android:layout_width="match_parent"
@@ -59,7 +179,6 @@
             android:id="@+id/edit"
             style="@style/AccountButton"
             android:text="@string/account_edit_profile" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/logout"
             style="@style/AccountSecondary"
