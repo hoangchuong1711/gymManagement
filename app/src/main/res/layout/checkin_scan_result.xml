@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <TextView
+        style="@style/PackageFormTitle"
+        android:text="Kết quả quét QR" />
+
+    <LinearLayout
+        android:id="@+id/checkin_valid_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/home_card"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/AccountHeading"
+            android:text="Hợp lệ"
+            android:textColor="@color/account_blue" />
+
+        <TextView android:id="@+id/checkin_member" style="@style/AccountBody" />
+        <TextView android:id="@+id/checkin_package" style="@style/AccountBody" />
+        <TextView android:id="@+id/checkin_remaining" style="@style/AccountBody" />
+        <TextView android:id="@+id/checkin_count" style="@style/AccountBody" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/checkin_rejected_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/home_card"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:visibility="gone">
+
+        <TextView
+            style="@style/AccountHeading"
+            android:text="Từ chối"
+            android:textColor="@color/account_red" />
+
+        <TextView android:id="@+id/checkin_reason" style="@style/AccountBody" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/checkin_scan_again"
+        style="@style/AccountButton"
+        android:layout_marginTop="20dp"
+        android:text="Quét tiếp" />
+</LinearLayout>

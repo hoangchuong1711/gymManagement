@@ -24,6 +24,18 @@
             android:text="@string/account_metrics_empty" />
 
         <TextView
+            android:id="@+id/open_today_checkins"
+            style="@style/AccountCard"
+            android:layout_marginTop="8dp"
+            android:text="Xem check-in hôm nay  ›" />
+
+        <TextView
+            android:id="@+id/open_pt_schedule"
+            style="@style/AccountCard"
+            android:layout_marginTop="8dp"
+            android:text="Xem lịch PT  ›" />
+
+        <TextView
             style="@style/AccountHeading"
             android:text="@string/account_shortcuts" />
 
@@ -40,6 +52,7 @@
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_members"
                 android:drawableTop="@drawable/ic_account_profile"
                 android:text="@string/account_members" />
         </LinearLayout>

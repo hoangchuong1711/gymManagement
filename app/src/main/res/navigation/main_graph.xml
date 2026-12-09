@@ -26,4 +26,28 @@
     <fragment
         android:id="@+id/profile_screen"
         android:name="com.example.gymmanagement.ui.profile.ProfileFragment" />
+    <fragment
+        android:id="@+id/member_list_screen"
+        android:name="com.example.gymmanagement.ui.member.MemberListFragment" />
+    <fragment
+        android:id="@+id/member_detail_screen"
+        android:name="com.example.gymmanagement.ui.member.MemberDetailFragment" />
+    <fragment
+        android:id="@+id/member_extend_screen"
+        android:name="com.example.gymmanagement.ui.member.MemberExtendFragment" />
+    <fragment
+        android:id="@+id/checkin_history_screen"
+        android:name="com.example.gymmanagement.ui.member.CheckInHistoryFragment" />
+    <fragment
+        android:id="@+id/checkin_today_screen"
+        android:name="com.example.gymmanagement.ui.checkin.AdminTodayFragment" />
+    <fragment
+        android:id="@+id/checkin_result_screen"
+        android:name="com.example.gymmanagement.ui.checkin.CheckInResultFragment" />
+    <fragment
+        android:id="@+id/pt_schedule_screen"
+        android:name="com.example.gymmanagement.ui.pt.AdminPtScheduleFragment" />
+    <fragment
+        android:id="@+id/pt_booking_screen"
+        android:name="com.example.gymmanagement.ui.pt.PtBookingFragment" />
 </navigation>

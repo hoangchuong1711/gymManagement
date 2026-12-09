@@ -1,9 +1,7 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:checkableBehavior="single">
     <item android:id="@+id/nav_home" android:icon="@drawable/ic_admin_overview" android:title="Tổng quan" />
-        <item android:id="@+id/nav_members" android:icon="@drawable/ic_admin_members" android:title="Hội viên" android:enabled="false" />
         <item android:id="@+id/nav_qr" android:icon="@drawable/ic_account_qr" android:title="Quét QR" android:enabled="false" />
-        <item android:id="@+id/nav_packages" android:icon="@drawable/ic_account_package" android:title="Gói tập" />
         <item android:id="@+id/nav_profile" android:icon="@drawable/ic_account_profile" android:title="Cá nhân" />
     </group>
 </menu>

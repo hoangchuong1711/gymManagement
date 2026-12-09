@@ -1,0 +1,69 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+            android:id="@+id/booking_back"
+            style="@style/PackageFormTitle"
+            android:text="‹  Đặt buổi tập PT" />
+        <TextView
+            style="@style/AccountBody"
+            android:text="Chọn HLV, ngày và giờ" />
+        <TextView
+            android:id="@+id/booking_entitlement"
+            style="@style/AccountBody"
+            android:layout_marginTop="8dp"
+            android:text="Đang tải gói PT..." />
+
+        <TextView style="@style/AccountHeading" android:text="01 Chọn HLV" />
+        <LinearLayout
+            android:id="@+id/booking_trainers"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <TextView
+            android:id="@+id/booking_trainers_empty"
+            style="@style/AccountBody"
+            android:text="Đang tải huấn luyện viên..." />
+
+        <TextView style="@style/AccountHeading" android:text="02 Chọn ngày" />
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/booking_days"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView style="@style/AccountHeading" android:text="03 Chọn giờ" />
+        <TextView
+            style="@style/AccountBody"
+            android:text="07:00, 10:00, 13:00, 17:00, 20:00 · 90 phút/buổi" />
+        <GridLayout
+            android:id="@+id/booking_times"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3" />
+
+        <TextView
+            android:id="@+id/booking_summary"
+            style="@style/AccountCard"
+            android:layout_marginTop="24dp"
+            android:text="Chọn PT, ngày và giờ để xem tóm tắt" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/booking_confirm"
+            style="@style/AccountButton"
+            android:layout_marginTop="16dp"
+            android:text="Xác nhận đặt lịch" />
+    </LinearLayout>
+</ScrollView>

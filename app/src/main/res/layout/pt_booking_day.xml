@@ -1,0 +1,10 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/booking_day_label"
+    android:layout_width="54dp"
+    android:layout_height="68dp"
+    android:layout_marginEnd="8dp"
+    android:background="@drawable/pt_booking_card"
+    android:gravity="center"
+    android:textColor="@color/account_ink"
+    android:textSize="15sp"
+    android:textStyle="bold" />

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/checkin_today_back"
+        style="@style/PackageFormTitle"
+        android:text="‹  Check-in hôm nay" />
+
+    <TextView
+        android:id="@+id/checkin_today_notice"
+        style="@style/AccountBody"
+        android:layout_marginTop="12dp"
+        android:text="Đang tải..." />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/checkin_today_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

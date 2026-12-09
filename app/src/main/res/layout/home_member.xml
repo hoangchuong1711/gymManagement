@@ -52,11 +52,13 @@
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_pt_booking"
                 android:drawableTop="@drawable/ic_account_booking"
                 android:text="@string/account_booking" />
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_history"
                 android:drawableTop="@drawable/ic_account_history"
                 android:text="@string/account_history" />
         </LinearLayout>
