@@ -1,13 +1,11 @@
-# Hợp đồng backend dự kiến
+# Hợp đồng backend và transaction
 
-Đây là thiết kế cho bước tích hợp, **chưa có Cloud Functions triển khai/deploy**.
-Interface Android: `data/remote/GymFunctions.java`.
-Hiện chỉ giữ interface; chưa có implementation gọi máy chủ.
+Tuần 1 đã chốt **không dùng Cloud Functions**. `PurchaseService` dùng Firestore transaction phía Android và `firestore.rules` kiểm tra giá, quyền, hạn, số buổi cùng các tài liệu ghi. Sơ đồ trường thực tế ở [FIRESTORE_SCHEMA.md](FIRESTORE_SCHEMA.md). Các thao tác QR và lịch PT bên dưới là hợp đồng dự kiến cho tuần 2; `GymFunctions` hiện vẫn chỉ là interface cũ, chưa được gọi.
 
 ## Quy tắc chung
 
-- Mỗi callable phải xác thực Firebase Auth, tài khoản bị khóa và quyền trên server.
-- UID lấy từ auth context; không tin role, memberId, số dư, giá hoặc thời gian điện thoại gửi.
+- Mỗi transaction phải xác thực Firebase Auth, tài khoản bị khóa và quyền qua Security Rules.
+- UID lấy từ auth; Rules đối chiếu `users`, giá gói và các tài liệu ghi cùng transaction. Thời gian máy được đối chiếu với `request.time` trong khoảng 5 phút.
 - Timestamp do server quyết định. Múi giờ nghiệp vụ: Asia/Ho_Chi_Minh.
 - requestId là khóa idempotency theo UID + thao tác; retry phải giữ nguyên.
   Lưu fingerprint payload để cùng key nhưng payload khác bị từ chối.
@@ -18,9 +16,9 @@ Hiện chỉ giữ interface; chưa có implementation gọi máy chủ.
 ## purchasePackage(packageId, trainerId?, requestId)
 
 Member nhấn Xác nhận là thanh toán mô phỏng; chưa có payment gateway.
-Server kiểm tra gói active, PT active nếu có phần PT, tài khoản không khóa.
+Transaction kiểm tra gói active, PT active nếu có phần PT, tài khoản không khóa; Rules kiểm tra lại dữ liệu ghi.
 Lưu snapshot tên, loại, giá, số ngày, số buổi tại lúc mua.
-Phần gym: expiresAt = max(serverNow, currentExpiry) + durationDays.
+Phần gym: expiresAt = max(purchasedAt, currentExpiry) + durationDays. `purchasedAt` được Rules giới hạn gần thời gian server.
 Phần PT: tạo quyền lợi gắn đúng ptId, không ghi đè quyền lợi của PT khác.
 Combo ghi purchase + membership + PT entitlement nguyên tử.
 Không cho client truyền giá hoặc hạn gói mới.
