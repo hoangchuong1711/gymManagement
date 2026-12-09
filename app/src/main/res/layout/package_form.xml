@@ -49,10 +49,6 @@
                     android:id="@+id/package_type_pt"
                     style="@style/PackageTypeBox"
                     android:text="PT" />
-                <RadioButton
-                    android:id="@+id/package_type_combo"
-                    style="@style/PackageTypeBox"
-                    android:text="COMBO" />
             </RadioGroup>
 
             <TextView style="@style/PackageFormLabel" android:text="GIÁ BÁN (VND)" />

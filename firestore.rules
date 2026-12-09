@@ -1,4 +1,13 @@
 rules_version = '2';
+// Assumed models for week 2 A:
+// users/{uid}: name/email/phone (string), role (MEMBER/ADMIN), locked (bool), createdAt (timestamp).
+// memberships/{uid}: memberId, packageId, packageName, lastPurchaseId (string),
+//   expiresAt/updatedAt (timestamp). Admin may extend expiry without a purchase.
+// membershipExtensions/{id}: memberId/adminId/reason (string), days (int),
+//   previousExpiry/newExpiry/createdAt (timestamp). Admin writes the audit record.
+// ptSlots/{trainerId_utcDayMillis_group}: availability lock without member data.
+// ptBookings/{same id}: memberId, trainerId, entitlementId, startsAt/endsAt, status.
+// purchases/checkIns: memberId (string) and event timestamp; read scoped below.
 service cloud.firestore {
   match /databases/{database}/documents {
     function enabledUser() {
@@ -19,6 +28,12 @@ service cloud.firestore {
     function entitlementPath(id) {
       return /databases/$(database)/documents/ptEntitlements/$(id);
     }
+    function bookingPath(id) {
+      return /databases/$(database)/documents/ptBookings/$(id);
+    }
+    function slotPath(id) {
+      return /databases/$(database)/documents/ptSlots/$(id);
+    }
     match /packages/{id} {
       allow read: if enabledUser() && (resource.data.active == true || admin());
       allow create, update: if admin() && validPackage(request.resource.data);
@@ -28,7 +43,7 @@ service cloud.firestore {
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && d.description is string && d.description.size() <= 2000
         && d.active is bool && d.priceVnd is int && d.priceVnd > 0 && d.priceVnd <= 1000000000
-        && d.type in ['GYM','PT','COMBO'] && d.durationDays is int && d.ptSessions is int
+        && d.type in ['GYM','PT'] && d.durationDays is int && d.ptSessions is int
         && d.durationDays >= 0 && d.durationDays <= 3650
         && d.ptSessions >= 0 && d.ptSessions <= 1000
         && (d.type == 'PT' ? d.durationDays == 0 : d.durationDays > 0)
@@ -60,9 +75,7 @@ service cloud.firestore {
         && d.purchasedAt is timestamp
         && d.purchasedAt >= request.time - duration.value(5, 'm')
         && d.purchasedAt <= request.time + duration.value(5, 'm')
-        && (d.type == 'GYM' ? !('trainerId' in d)
-          : ('trainerId' in d) && d.trainerId is string && d.trainerId.size() <= 128
-            && get(/databases/$(database)/documents/trainers/$(d.trainerId)).data.active == true)
+        && !('trainerId' in d)
         && (d.type == 'PT' || getAfter(membershipPath(d.memberId)).data.lastPurchaseId == id)
         && (d.type == 'GYM' || getAfter(entitlementPath(id)).data.purchaseId == id);
     }
@@ -75,39 +88,151 @@ service cloud.firestore {
         && d.keys().hasOnly(['memberId','packageId','packageName','expiresAt','updatedAt','lastPurchaseId'])
         && d.memberId == uid && d.lastPurchaseId is string && d.lastPurchaseId.size() <= 200
         && !exists(purchasePath(d.lastPurchaseId))
-        && purchase.memberId == uid && purchase.type in ['GYM','COMBO']
+        && purchase.memberId == uid && purchase.type == 'GYM'
         && d.packageId == purchase.packageId && d.packageName == purchase.packageName
         && d.updatedAt == purchase.purchasedAt && d.expiresAt is timestamp
         && d.expiresAt == base + duration.value(purchase.durationDays, 'd');
     }
     function validEntitlement(d, id) {
       let purchase = getAfter(purchasePath(id)).data;
-      return member() && d.keys().hasAll(['memberId','trainerId','purchaseId',
+      return member() && d.keys().hasAll(['memberId','purchaseId',
         'totalSessions','usedSessions','reservedSessions'])
-        && d.keys().hasOnly(['memberId','trainerId','purchaseId',
+        && d.keys().hasOnly(['memberId','purchaseId',
           'totalSessions','usedSessions','reservedSessions'])
         && d.memberId == request.auth.uid && d.purchaseId == id
         && !exists(purchasePath(id)) && purchase.memberId == d.memberId
-        && purchase.type in ['PT','COMBO'] && d.trainerId == purchase.trainerId
+        && purchase.type == 'PT'
         && d.totalSessions == purchase.ptSessions
         && d.usedSessions == 0 && d.reservedSessions == 0;
     }
+    function validReservation(d, id) {
+      let booking = getAfter(bookingPath(d.lastBookingId)).data;
+      return member() && resource.data.memberId == request.auth.uid
+        && d.keys().hasOnly(['memberId','purchaseId','trainerId',
+          'totalSessions','usedSessions','reservedSessions','lastBookingId'])
+        && d.diff(resource.data).affectedKeys()
+          .hasOnly(['reservedSessions','lastBookingId'])
+        && d.lastBookingId is string && d.lastBookingId.size() <= 200
+        && d.memberId == resource.data.memberId && d.purchaseId == id
+        && d.totalSessions == resource.data.totalSessions
+        && d.usedSessions == resource.data.usedSessions
+        && d.reservedSessions == resource.data.reservedSessions + 1
+        && d.reservedSessions + d.usedSessions <= d.totalSessions
+        && !exists(bookingPath(d.lastBookingId))
+        && booking.memberId == d.memberId && booking.entitlementId == id;
+    }
+    function validBooking(d, id) {
+      let entitlement = get(entitlementPath(d.entitlementId)).data;
+      let reserved = getAfter(entitlementPath(d.entitlementId)).data;
+      let slot = getAfter(slotPath(id)).data;
+      return member() && d.keys().hasAll(['memberId','trainerId','trainerName',
+        'entitlementId','slotGroup','startsAt','endsAt','status'])
+        && d.keys().hasOnly(['memberId','trainerId','trainerName',
+          'entitlementId','slotGroup','startsAt','endsAt','status'])
+        && d.memberId == request.auth.uid
+        && d.trainerId is string && d.trainerId.size() > 0 && d.trainerId.size() <= 128
+        && d.trainerName is string && d.trainerName.size() > 0 && d.trainerName.size() <= 120
+        && get(/databases/$(database)/documents/trainers/$(d.trainerId)).data.active == true
+        && d.trainerName == get(/databases/$(database)/documents/trainers/$(d.trainerId)).data.name
+        && d.slotGroup in ['07','10','13','17','20']
+        && d.startsAt is timestamp && d.startsAt > request.time
+        && d.startsAt < request.time + duration.value(30, 'd')
+        && id == d.trainerId + '_' + string(d.startsAt.date().toMillis()) + '_' + d.slotGroup
+        && d.startsAt.minutes() == 0
+        && ((d.slotGroup == '07' && d.startsAt.hours() == 0)
+          || (d.slotGroup == '10' && d.startsAt.hours() == 3)
+          || (d.slotGroup == '13' && d.startsAt.hours() == 6)
+          || (d.slotGroup == '17' && d.startsAt.hours() == 10)
+          || (d.slotGroup == '20' && d.startsAt.hours() == 13))
+        && d.endsAt == d.startsAt + duration.value(90, 'm')
+        && d.status == 'BOOKED'
+        && d.entitlementId is string && d.entitlementId.size() <= 200
+        && entitlement.memberId == d.memberId
+        && reserved.lastBookingId == id
+        && reserved.reservedSessions == entitlement.reservedSessions + 1
+        && slot.bookingId == id && slot.startsAt == d.startsAt;
+    }
+    function validSlot(d, id) {
+      let booking = getAfter(bookingPath(id)).data;
+      return member() && d.keys().hasAll(['trainerId','slotGroup',
+        'bookingId','startsAt'])
+        && d.keys().hasOnly(['trainerId','slotGroup',
+          'bookingId','startsAt'])
+        && d.trainerId is string && d.trainerId.size() > 0 && d.trainerId.size() <= 128
+        && d.slotGroup in ['07','10','13','17','20']
+        && d.bookingId == id && d.startsAt is timestamp
+        && id == d.trainerId + '_' + string(d.startsAt.date().toMillis()) + '_' + d.slotGroup
+        && !exists(bookingPath(id))
+        && booking.memberId == request.auth.uid
+        && booking.trainerId == d.trainerId
+        && booking.slotGroup == d.slotGroup
+        && booking.startsAt == d.startsAt;
+    }
+    function validAdminExtension(d) {
+      return admin()
+        && d.keys().hasOnly(['memberId','packageId','packageName','expiresAt',
+          'updatedAt','lastPurchaseId'])
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(['expiresAt','updatedAt'])
+        && d.expiresAt is timestamp && d.updatedAt is timestamp
+        && d.expiresAt > resource.data.expiresAt
+        && d.expiresAt <= request.time + duration.value(3650, 'd')
+        && d.updatedAt >= request.time - duration.value(5, 'm')
+        && d.updatedAt <= request.time + duration.value(5, 'm');
+    }
+    function validExtension(d) {
+      return admin()
+        && d.keys().hasAll(['memberId','adminId','days','reason',
+          'previousExpiry','newExpiry','createdAt'])
+        && d.keys().hasOnly(['memberId','adminId','days','reason',
+          'previousExpiry','newExpiry','createdAt'])
+        && d.memberId is string && d.memberId.size() > 0 && d.memberId.size() <= 128
+        && d.adminId == request.auth.uid
+        && d.days is int && d.days > 0 && d.days <= 3650
+        && d.reason is string && d.reason.size() > 0 && d.reason.size() <= 500
+        && d.previousExpiry is timestamp && d.newExpiry is timestamp
+        && d.newExpiry > d.previousExpiry
+        && d.createdAt is timestamp
+        && d.createdAt >= request.time - duration.value(5, 'm')
+        && d.createdAt <= request.time + duration.value(5, 'm');
+    }
     match /memberships/{uid} {
       allow get: if enabledUser() && (request.auth.uid == uid || admin());
-      allow create, update: if validMembership(request.resource.data, uid);
+      allow list: if admin();
+      allow create: if validMembership(request.resource.data, uid);
+      allow update: if validMembership(request.resource.data, uid)
+        || validAdminExtension(request.resource.data);
+    }
+    match /membershipExtensions/{id} {
+      allow get, list: if admin();
+      allow create: if validExtension(request.resource.data);
     }
     match /trainers/{id} {
       allow read: if enabledUser() && (resource.data.active == true || admin());
       allow create, update: if admin() && validTrainer(request.resource.data);
     }
     match /purchases/{id} {
-      allow get: if enabledUser() && id.matches('^' + request.auth.uid + '_[a-fA-F0-9-]{36}$');
-      allow list: if enabledUser() && resource.data.memberId == request.auth.uid;
+      allow get: if admin() || (enabledUser() && id.matches('^' + request.auth.uid + '_[a-fA-F0-9-]{36}$'));
+      allow list: if admin() || (enabledUser() && resource.data.memberId == request.auth.uid);
       allow create: if validPurchase(request.resource.data, id);
     }
     match /ptEntitlements/{id} {
       allow get, list: if enabledUser() && resource.data.memberId == request.auth.uid;
       allow create: if validEntitlement(request.resource.data, id);
+      allow update: if validReservation(request.resource.data, id);
+    }
+    match /checkIns/{id} {
+      allow get, list: if admin() || (enabledUser()
+        && resource.data.memberId == request.auth.uid);
+    }
+    match /ptBookings/{id} {
+      allow get, list: if admin() || (enabledUser()
+        && resource.data.memberId == request.auth.uid);
+      allow create: if validBooking(request.resource.data, id);
+    }
+    match /ptSlots/{id} {
+      allow get, list: if enabledUser();
+      allow create: if validSlot(request.resource.data, id);
     }
     match /users/{uid} {
       function ownsProfile() {
@@ -118,7 +243,8 @@ service cloud.firestore {
         return d.name is string && d.name.size() > 0 && d.name.size() <= 254
           && d.phone is string && d.phone.size() <= 20;
       }
-      allow get: if ownsProfile();
+      allow get: if ownsProfile() || admin();
+      allow list: if admin();
       allow create: if ownsProfile() && validContact()
         && request.resource.data.keys().hasOnly(['name','phone','email','role','locked','createdAt'])
         && request.resource.data.email == request.auth.token.email
@@ -127,6 +253,11 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time;
       allow update: if ownsProfile() && resource.data.locked == false && validContact()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','phone']);
+      allow update: if admin() && request.resource.data.keys().hasOnly(
+          ['name','phone','email','role','locked','createdAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['locked'])
+        && request.resource.data.role == 'MEMBER'
+        && request.resource.data.locked is bool;
     }
   }
 }

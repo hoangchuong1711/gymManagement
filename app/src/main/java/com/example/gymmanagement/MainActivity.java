@@ -78,7 +78,8 @@ public class MainActivity extends AppCompatActivity {
         getMenuInflater().inflate(admin ? R.menu.admin_navigation : R.menu.member_navigation, menu);
         navigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
-            open(id == PROFILE ? R.id.profile_screen : id == R.id.nav_packages ? R.id.package_screen
+            open(id == PROFILE ? R.id.profile_screen
+                    : id == R.id.nav_packages ? R.id.package_screen
                     : admin ? R.id.admin_home : R.id.member_home);
             return true;
         });
@@ -91,24 +92,55 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openPackages() {
-        navigation.setSelectedItemId(R.id.nav_packages);
+        if (currentRole == Role.ADMIN) open(R.id.package_screen);
+        else navigation.setSelectedItemId(R.id.nav_packages);
     }
 
     public void openTrainers() {
         if (currentRole == Role.ADMIN) open(R.id.pt_list_screen);
     }
 
+    public void openMembers() {
+        if (currentRole == Role.ADMIN) open(R.id.member_list_screen);
+    }
+
+    public void openHistory() {
+        if (currentRole == Role.MEMBER) open(R.id.checkin_history_screen);
+    }
+
+    public void openTodayCheckIns() {
+        if (currentRole == Role.ADMIN) open(R.id.checkin_today_screen);
+    }
+
+    public void openPtSchedule() {
+        if (currentRole == Role.ADMIN) open(R.id.pt_schedule_screen);
+    }
+
+    public void openPtBooking() {
+        if (currentRole == Role.MEMBER) open(R.id.pt_booking_screen);
+    }
+
+    public void openMemberHome() {
+        if (currentRole == Role.MEMBER) open(R.id.member_home);
+    }
+
+    public void openAdminHome() {
+        if (currentRole == Role.ADMIN) open(R.id.admin_home);
+    }
+
     private void syncNavigation(int screen) {
         if (navigation.getVisibility() != View.VISIBLE) return;
         int item = screen == R.id.profile_screen ? PROFILE
-                : screen == R.id.package_screen || screen == R.id.package_form_screen
+                : currentRole == Role.MEMBER
+                && (screen == R.id.package_screen || screen == R.id.package_form_screen)
                 ? R.id.nav_packages : HOME;
         Menu menu = navigation.getMenu();
         if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);
     }
 
     private void open(int screen) {
-        if (nav.getCurrentDestination().getId() == screen) return;
+        androidx.navigation.NavDestination current = nav.getCurrentDestination();
+        if (current != null && current.getId() == screen) return;
         nav.navigate(screen, null, new androidx.navigation.NavOptions.Builder()
                 .setPopUpTo(R.id.main_graph, false).build());
     }

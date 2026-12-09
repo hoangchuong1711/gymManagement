@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        style="@style/PackageFormTitle"
+        android:text="Hội viên" />
+
+    <TextView
+        style="@style/AccountBody"
+        android:text="Quản lý hội viên và quyền vào phòng" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="#E5EAF0" />
+
+    <EditText
+        android:id="@+id/member_search"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/member_search_box"
+        android:hint="Tìm hội viên..."
+        android:inputType="text"
+        android:paddingHorizontal="16dp"
+        android:textColor="@color/account_ink"
+        android:textSize="14sp"
+        android:singleLine="true" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/member_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:chipSpacingHorizontal="4dp"
+        app:singleSelection="true">
+        <com.google.android.material.chip.Chip
+            android:id="@+id/member_filter_all"
+            style="@style/PackageFilter"
+            android:checked="true"
+            android:text="Tất cả" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/member_filter_active"
+            style="@style/PackageFilter"
+            android:text="Hoạt động" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/member_filter_locked"
+            style="@style/PackageFilter"
+            android:text="Đã khóa" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/member_filter_expiring"
+            style="@style/PackageFilter"
+            android:text="Sắp hết hạn" />
+    </com.google.android.material.chip.ChipGroup>
+
+    <TextView
+        android:id="@+id/member_notice"
+        style="@style/AccountBody"
+        android:layout_marginTop="12dp"
+        android:textStyle="bold" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/member_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+</LinearLayout>

@@ -52,6 +52,21 @@ public final class HomeFragment extends Fragment {
         View trainers = view.findViewById(R.id.open_trainers);
         if (trainers != null) trainers.setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openTrainers());
+        View members = view.findViewById(R.id.open_members);
+        if (members != null) members.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openMembers());
+        View history = view.findViewById(R.id.open_history);
+        if (history != null) history.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openHistory());
+        View booking = view.findViewById(R.id.open_pt_booking);
+        if (booking != null) booking.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openPtBooking());
+        View today = view.findViewById(R.id.open_today_checkins);
+        if (today != null) today.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openTodayCheckIns());
+        View schedule = view.findViewById(R.id.open_pt_schedule);
+        if (schedule != null) schedule.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openPtSchedule());
         return view;
     }
 }

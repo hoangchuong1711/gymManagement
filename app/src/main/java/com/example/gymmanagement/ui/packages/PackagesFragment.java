@@ -102,6 +102,8 @@ public final class PackagesFragment extends Fragment {
         if (notice == null) return;
         rows.clear();
         for (DocumentSnapshot item : source) {
+            if (!"GYM".equals(item.getString("type"))
+                    && !"PT".equals(item.getString("type"))) continue;
             boolean active = Boolean.TRUE.equals(item.getBoolean("active"));
             String name = item.getString("name");
             if (admin && filterIndex == 1 && !active) continue;
@@ -180,22 +182,10 @@ public final class PackagesFragment extends Fragment {
         view.findViewById(R.id.dialog_secondary).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dialog_primary).setOnClickListener(v -> {
             dialog.dismiss();
-            if ("GYM".equals(d.getString("type"))) preview(d, null);
-            else chooseTrainer(d);
+            preview(d);
         });
     }
-    private void chooseTrainer(DocumentSnapshot d) {
-        repo.trainers().get().addOnSuccessListener(result -> {
-            if (!isResumed()) return;
-            if (result.isEmpty()) { toast("Chưa có PT đang hoạt động"); return; }
-            List<DocumentSnapshot> trainers = result.getDocuments();
-            String[] names = new String[trainers.size()];
-            for (int i = 0; i < names.length; i++) names[i] = trainers.get(i).getString("name");
-            new AlertDialog.Builder(requireContext()).setTitle("Chọn PT").setItems(names,
-                    (dialog, i) -> preview(d, trainers.get(i).getId())).show();
-        }).addOnFailureListener(e -> toast("Không tải được PT"));
-    }
-    private void preview(DocumentSnapshot d, String trainer) {
+    private void preview(DocumentSnapshot d) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
         repo.membership(uid).get().addOnSuccessListener(member -> {
@@ -217,7 +207,7 @@ public final class PackagesFragment extends Fragment {
             view.findViewById(R.id.dialog_secondary).setOnClickListener(v -> dialog.dismiss());
             view.findViewById(R.id.dialog_primary).setOnClickListener(v -> {
                 dialog.dismiss();
-                purchase(d.getId(), trainer);
+                purchase(d.getId(), d.getString("type"));
             });
         }).addOnFailureListener(e -> toast("Không tải được thời hạn gói"));
     }
@@ -240,9 +230,9 @@ public final class PackagesFragment extends Fragment {
         }
         return dialog;
     }
-    private void purchase(String id, String trainer) {
+    private void purchase(String id, String type) {
         if (submitting) return;
-        String key = id + ":" + trainer;
+        String key = id;
         if (!key.equals(pendingKey)) {
             pendingKey = key;
             pendingId = UUID.randomUUID().toString();
@@ -250,13 +240,18 @@ public final class PackagesFragment extends Fragment {
         Map<String,Object> args = new HashMap<>();
         args.put("packageId", id);
         args.put("requestId", pendingId);
-        if (trainer != null) args.put("trainerId", trainer);
         submitting = true;
         repo.purchase(args).addOnCompleteListener(task -> {
             submitting = false;
             if (task.isSuccessful()) {
                 pendingKey = null;
                 toast("Đăng ký gói thành công");
+                if ("PT".equals(type) && isAdded()) {
+                    Bundle bookingArgs = new Bundle();
+                    bookingArgs.putString("entitlementId", (String) task.getResult());
+                    androidx.navigation.fragment.NavHostFragment.findNavController(this)
+                            .navigate(R.id.pt_booking_screen, bookingArgs);
+                }
             } else toast("Đăng ký chưa thành công. Vui lòng thử lại.");
         });
     }

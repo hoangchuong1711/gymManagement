@@ -25,7 +25,7 @@ public final class PurchaseService {
         this.auth = auth;
     }
 
-    public Task<String> purchasePackage(String packageId, String trainerId, String requestId) {
+    public Task<String> purchasePackage(String packageId, String requestId) {
         String uid = auth.getUid();
         if (uid == null || packageId == null || packageId.isBlank()
                 || requestId == null || !requestId.matches("[a-fA-F0-9-]{36}")) {
@@ -37,17 +37,13 @@ public final class PurchaseService {
         DocumentReference packageRef = db.collection("packages").document(packageId);
         DocumentReference purchaseRef = db.collection("purchases").document(purchaseId);
         DocumentReference membershipRef = db.collection("memberships").document(uid);
-        DocumentReference trainerRef = trainerId == null ? null
-                : db.collection("trainers").document(trainerId);
         DocumentReference entitlementRef = db.collection("ptEntitlements").document(purchaseId);
 
         return db.runTransaction(transaction -> {
             DocumentSnapshot previous = transaction.get(purchaseRef);
             if (previous.exists()) {
                 if (!packageId.equals(previous.getString("packageId"))
-                        || !uid.equals(previous.getString("memberId"))
-                        || !(trainerId == null ? previous.getString("trainerId") == null
-                        : trainerId.equals(previous.getString("trainerId")))) {
+                        || !uid.equals(previous.getString("memberId"))) {
                     throw new IllegalStateException("Mã yêu cầu đã dùng cho gói khác");
                 }
                 return purchaseId;
@@ -64,11 +60,10 @@ public final class PurchaseService {
             }
 
             String type = gymPackage.getString("type");
-            boolean hasGym = !"PT".equals(type);
-            boolean hasPt = !"GYM".equals(type);
-            if (!("GYM".equals(type) || "PT".equals(type) || "COMBO".equals(type))
-                    || (hasPt != (trainerRef != null))) {
-                throw new IllegalArgumentException("Chọn PT cho gói này");
+            boolean hasGym = "GYM".equals(type);
+            boolean hasPt = "PT".equals(type);
+            if (!hasGym && !hasPt) {
+                throw new IllegalArgumentException("Loại gói không còn được hỗ trợ");
             }
             Long price = gymPackage.getLong("priceVnd");
             Long days = gymPackage.getLong("durationDays");
@@ -78,12 +73,6 @@ public final class PurchaseService {
                 throw new IllegalStateException("Thông tin gói chưa hợp lệ");
             }
 
-            if (trainerRef != null) {
-                DocumentSnapshot trainer = transaction.get(trainerRef);
-                if (!trainer.exists() || !Boolean.TRUE.equals(trainer.getBoolean("active"))) {
-                    throw new IllegalStateException("PT đã ngừng làm việc");
-                }
-            }
             DocumentSnapshot membership = hasGym ? transaction.get(membershipRef) : null;
             long now = System.currentTimeMillis();
             Timestamp purchasedAt = new Timestamp(new java.util.Date(now));
@@ -98,7 +87,6 @@ public final class PurchaseService {
             purchase.put("durationDays", days);
             purchase.put("ptSessions", sessions);
             purchase.put("purchasedAt", purchasedAt);
-            if (trainerId != null) purchase.put("trainerId", trainerId);
             transaction.set(purchaseRef, purchase);
 
             if (hasGym) {
@@ -117,7 +105,6 @@ public final class PurchaseService {
             if (hasPt) {
                 Map<String, Object> entitlement = new HashMap<>();
                 entitlement.put("memberId", uid);
-                entitlement.put("trainerId", trainerId);
                 entitlement.put("purchaseId", purchaseId);
                 entitlement.put("totalSessions", sessions);
                 entitlement.put("usedSessions", 0);

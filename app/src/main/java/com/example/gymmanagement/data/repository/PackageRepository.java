@@ -19,9 +19,6 @@ public final class PackageRepository {
     }
     public Task<?> purchase(Map<String, Object> request) {
         return new PurchaseService().purchasePackage((String) request.get("packageId"),
-                (String) request.get("trainerId"), (String) request.get("requestId"));
-    }
-    public Query trainers() {
-        return db.collection("trainers").whereEqualTo("active", true);
+                (String) request.get("requestId"));
     }
 }
