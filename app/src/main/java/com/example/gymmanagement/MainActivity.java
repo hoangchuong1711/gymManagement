@@ -21,6 +21,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int HOME = R.id.nav_home, PROFILE = R.id.nav_profile;
     private BottomNavigationView navigation;
     private Role currentRole;
+    private boolean keyboardVisible;
     private androidx.navigation.NavController nav;
 
     @Override
@@ -34,8 +35,11 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightNavigationBars(true);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            keyboardVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            if (navigation != null && currentRole != null)
+                navigation.setVisibility(keyboardVisible ? View.GONE : View.VISIBLE);
             return insets;
         });
         navigation = findViewById(R.id.account_navigation);
@@ -78,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
                     : admin ? R.id.admin_home : R.id.member_home);
             return true;
         });
-        navigation.setVisibility(View.VISIBLE);
+        navigation.setVisibility(keyboardVisible ? View.GONE : View.VISIBLE);
         int screen = nav.getCurrentDestination().getId();
         if (screen == R.id.auth_screen) {
             open(admin ? R.id.admin_home : R.id.member_home);
@@ -88,6 +92,10 @@ public class MainActivity extends AppCompatActivity {
 
     public void openPackages() {
         navigation.setSelectedItemId(R.id.nav_packages);
+    }
+
+    public void openTrainers() {
+        if (currentRole == Role.ADMIN) open(R.id.pt_list_screen);
     }
 
     private void syncNavigation(int screen) {

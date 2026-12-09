@@ -5,6 +5,8 @@ import android.view.*;
 import android.widget.*;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.data.repository.PackageRepository;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -22,6 +24,19 @@ public final class PackageFormFragment extends Fragment {
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle state) {
         packageId = getArguments() == null ? null : getArguments().getString("packageId");
         View page = inflater.inflate(R.layout.package_form, container, false);
+        View scroll = page.findViewById(R.id.package_form_scroll);
+        ViewCompat.setOnApplyWindowInsetsListener(scroll, (view, insets) -> {
+            int keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int systemBar = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom;
+            int bottom = insets.isVisible(WindowInsetsCompat.Type.ime())
+                    ? Math.max(0, keyboard - systemBar) : 0;
+            ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+            if (params.bottomMargin != bottom) {
+                params.bottomMargin = bottom;
+                view.setLayoutParams(params);
+            }
+            return insets;
+        });
         name = page.findViewById(R.id.package_name_input);
         price = page.findViewById(R.id.package_price_input);
         days = page.findViewById(R.id.package_days_input);

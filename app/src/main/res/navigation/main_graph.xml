@@ -18,6 +18,12 @@
         android:id="@+id/package_form_screen"
         android:name="com.example.gymmanagement.ui.packages.PackageFormFragment" />
     <fragment
+        android:id="@+id/pt_list_screen"
+        android:name="com.example.gymmanagement.ui.pt.TrainerListFragment" />
+    <fragment
+        android:id="@+id/pt_form_screen"
+        android:name="com.example.gymmanagement.ui.pt.TrainerFormFragment" />
+    <fragment
         android:id="@+id/profile_screen"
         android:name="com.example.gymmanagement.ui.profile.ProfileFragment" />
 </navigation>

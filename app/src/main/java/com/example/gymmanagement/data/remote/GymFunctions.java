@@ -1,7 +1,8 @@
 package com.example.gymmanagement.data.remote;
 import com.example.gymmanagement.core.Result;
 /**
- * Contract for callable Cloud Functions. Identity/role come from authenticated context.
+ * Legacy contract for future QR and PT booking operations.
+ * Week-one purchases use PurchaseService with Firestore transactions instead.
  * Callbacks must arrive on main thread. Request IDs must be reused on retries.
  * No client price, expiry, PT balance or member ID is accepted as authoritative.
  */

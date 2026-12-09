@@ -1,0 +1,32 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        style="@style/PackageFormTitle"
+        android:text="Quản lý PT" />
+
+    <TextView
+        style="@style/AccountBody"
+        android:text="Thêm và cập nhật huấn luyện viên" />
+
+    <TextView
+        android:id="@+id/pt_notice"
+        style="@style/AccountBody"
+        android:layout_marginTop="12dp" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/pt_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/pt_add"
+        style="@style/AccountButton"
+        android:layout_marginTop="12dp"
+        android:text="+ Thêm PT" />
+</LinearLayout>

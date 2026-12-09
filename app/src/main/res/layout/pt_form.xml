@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/pt_form_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <TextView
+                android:id="@+id/pt_back"
+                style="@style/PackageFormTitle"
+                android:text="‹  Thêm PT" />
+
+            <TextView
+                style="@style/AccountBody"
+                android:text="Thông tin huấn luyện viên" />
+
+            <TextView style="@style/PackageFormLabel" android:text="HỌ TÊN" />
+            <EditText
+                android:id="@+id/pt_name_input"
+                style="@style/PackageFormInput"
+                android:hint="Nhập họ tên PT"
+                android:inputType="text"
+                android:singleLine="true" />
+
+            <TextView style="@style/PackageFormLabel" android:text="SỐ ĐIỆN THOẠI" />
+            <EditText
+                android:id="@+id/pt_phone_input"
+                style="@style/PackageFormInput"
+                android:hint="Nhập số điện thoại"
+                android:inputType="phone"
+                android:singleLine="true" />
+
+            <TextView style="@style/PackageFormLabel" android:text="CHUYÊN MÔN" />
+            <EditText
+                android:id="@+id/pt_specialty_input"
+                style="@style/PackageFormInput"
+                android:hint="Ví dụ: Tăng cơ, giảm mỡ"
+                android:inputType="text"
+                android:singleLine="true" />
+
+            <TextView style="@style/PackageFormLabel" android:text="MÔ TẢ NGẮN" />
+            <EditText
+                android:id="@+id/pt_description_input"
+                style="@style/PackageFormInput"
+                android:hint="Giới thiệu PT"
+                android:inputType="textMultiLine"
+                android:minLines="3" />
+
+            <Switch
+                android:id="@+id/pt_active_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/home_tile"
+                android:checked="true"
+                android:padding="14dp"
+                android:text="Đang làm việc"
+                android:thumbTint="@color/package_switch_thumb" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pt_save"
+                style="@style/AccountButton"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="8dp"
+                android:text="Lưu PT" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

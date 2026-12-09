@@ -49,6 +49,9 @@ public final class HomeFragment extends Fragment {
         }
         view.findViewById(R.id.open_packages).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
+        View trainers = view.findViewById(R.id.open_trainers);
+        if (trainers != null) trainers.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openTrainers());
         return view;
     }
 }

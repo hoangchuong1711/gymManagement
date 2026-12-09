@@ -51,6 +51,7 @@
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_trainers"
                 android:drawableTop="@drawable/ic_account_profile"
                 android:text="@string/account_trainers" />
 

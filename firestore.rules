@@ -7,23 +7,107 @@ service cloud.firestore {
     function admin() {
       return enabledUser() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
     }
+    function member() {
+      return enabledUser() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'MEMBER';
+    }
+    function purchasePath(id) {
+      return /databases/$(database)/documents/purchases/$(id);
+    }
+    function membershipPath(uid) {
+      return /databases/$(database)/documents/memberships/$(uid);
+    }
+    function entitlementPath(id) {
+      return /databases/$(database)/documents/ptEntitlements/$(id);
+    }
     match /packages/{id} {
       allow read: if enabledUser() && (resource.data.active == true || admin());
       allow create, update: if admin() && validPackage(request.resource.data);
     }
     function validPackage(d) {
       return d.keys().hasOnly(['name','description','type','priceVnd','durationDays','ptSessions','active'])
-        && d.name is string && d.name.size() > 0 && d.description is string
-        && d.active is bool && d.priceVnd is int && d.priceVnd > 0
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && d.description is string && d.description.size() <= 2000
+        && d.active is bool && d.priceVnd is int && d.priceVnd > 0 && d.priceVnd <= 1000000000
         && d.type in ['GYM','PT','COMBO'] && d.durationDays is int && d.ptSessions is int
+        && d.durationDays >= 0 && d.durationDays <= 3650
+        && d.ptSessions >= 0 && d.ptSessions <= 1000
         && (d.type == 'PT' ? d.durationDays == 0 : d.durationDays > 0)
         && (d.type == 'GYM' ? d.ptSessions == 0 : d.ptSessions > 0);
     }
+    function validTrainer(d) {
+      return d.keys().hasAll(['name','phone','specialty','description','active'])
+        && d.keys().hasOnly(['name','phone','specialty','description','active','photoUrl'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+        && d.phone is string && d.phone.size() > 0 && d.phone.size() <= 20
+        && d.specialty is string && d.specialty.size() > 0 && d.specialty.size() <= 120
+        && d.description is string && d.description.size() <= 1000
+        && d.active is bool
+        && (!('photoUrl' in d) || (d.photoUrl is string && d.photoUrl.size() <= 1000));
+    }
+    function validPurchase(d, id) {
+      let catalog = get(/databases/$(database)/documents/packages/$(d.packageId)).data;
+      return member() && d.keys().hasAll(['memberId','requestId','packageId',
+        'packageName','type','priceVnd','durationDays','ptSessions','purchasedAt'])
+        && d.keys().hasOnly(['memberId','requestId','packageId','packageName',
+          'type','priceVnd','durationDays','ptSessions','purchasedAt','trainerId'])
+        && d.memberId == request.auth.uid && d.requestId is string
+        && d.requestId.matches('^[a-fA-F0-9-]{36}$')
+        && id == request.auth.uid + '_' + d.requestId
+        && d.packageId is string && d.packageId.size() <= 128
+        && catalog.active == true && d.packageName == catalog.name
+        && d.type == catalog.type && d.priceVnd == catalog.priceVnd
+        && d.durationDays == catalog.durationDays && d.ptSessions == catalog.ptSessions
+        && d.purchasedAt is timestamp
+        && d.purchasedAt >= request.time - duration.value(5, 'm')
+        && d.purchasedAt <= request.time + duration.value(5, 'm')
+        && (d.type == 'GYM' ? !('trainerId' in d)
+          : ('trainerId' in d) && d.trainerId is string && d.trainerId.size() <= 128
+            && get(/databases/$(database)/documents/trainers/$(d.trainerId)).data.active == true)
+        && (d.type == 'PT' || getAfter(membershipPath(d.memberId)).data.lastPurchaseId == id)
+        && (d.type == 'GYM' || getAfter(entitlementPath(id)).data.purchaseId == id);
+    }
+    function validMembership(d, uid) {
+      let purchase = getAfter(purchasePath(d.lastPurchaseId)).data;
+      let base = exists(membershipPath(uid)) && resource.data.expiresAt > purchase.purchasedAt
+        ? resource.data.expiresAt : purchase.purchasedAt;
+      return member() && request.auth.uid == uid
+        && d.keys().hasAll(['memberId','packageId','packageName','expiresAt','updatedAt','lastPurchaseId'])
+        && d.keys().hasOnly(['memberId','packageId','packageName','expiresAt','updatedAt','lastPurchaseId'])
+        && d.memberId == uid && d.lastPurchaseId is string && d.lastPurchaseId.size() <= 200
+        && !exists(purchasePath(d.lastPurchaseId))
+        && purchase.memberId == uid && purchase.type in ['GYM','COMBO']
+        && d.packageId == purchase.packageId && d.packageName == purchase.packageName
+        && d.updatedAt == purchase.purchasedAt && d.expiresAt is timestamp
+        && d.expiresAt == base + duration.value(purchase.durationDays, 'd');
+    }
+    function validEntitlement(d, id) {
+      let purchase = getAfter(purchasePath(id)).data;
+      return member() && d.keys().hasAll(['memberId','trainerId','purchaseId',
+        'totalSessions','usedSessions','reservedSessions'])
+        && d.keys().hasOnly(['memberId','trainerId','purchaseId',
+          'totalSessions','usedSessions','reservedSessions'])
+        && d.memberId == request.auth.uid && d.purchaseId == id
+        && !exists(purchasePath(id)) && purchase.memberId == d.memberId
+        && purchase.type in ['PT','COMBO'] && d.trainerId == purchase.trainerId
+        && d.totalSessions == purchase.ptSessions
+        && d.usedSessions == 0 && d.reservedSessions == 0;
+    }
     match /memberships/{uid} {
-      allow get: if enabledUser() && request.auth.uid == uid;
+      allow get: if enabledUser() && (request.auth.uid == uid || admin());
+      allow create, update: if validMembership(request.resource.data, uid);
     }
     match /trainers/{id} {
       allow read: if enabledUser() && (resource.data.active == true || admin());
+      allow create, update: if admin() && validTrainer(request.resource.data);
+    }
+    match /purchases/{id} {
+      allow get: if enabledUser() && id.matches('^' + request.auth.uid + '_[a-fA-F0-9-]{36}$');
+      allow list: if enabledUser() && resource.data.memberId == request.auth.uid;
+      allow create: if validPurchase(request.resource.data, id);
+    }
+    match /ptEntitlements/{id} {
+      allow get, list: if enabledUser() && resource.data.memberId == request.auth.uid;
+      allow create: if validEntitlement(request.resource.data, id);
     }
     match /users/{uid} {
       function ownsProfile() {
