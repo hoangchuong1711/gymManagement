@@ -22,12 +22,14 @@
             android:layout_marginTop="8dp"
             android:text="Đang tải gói PT..." />
 
-        <TextView style="@style/AccountHeading" android:text="01 Chọn HLV" />
-        <LinearLayout
-            android:id="@+id/booking_trainers"
+        <TextView style="@style/AccountHeading" android:text="01 Chọn PT" />
+        <Spinner
+            android:id="@+id/booking_trainer_picker"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:layout_height="64dp"
+            android:background="@drawable/pt_booking_trainer_selected"
+            android:popupBackground="@color/account_white"
+            android:spinnerMode="dropdown" />
         <TextView
             android:id="@+id/booking_trainers_empty"
             style="@style/AccountBody"

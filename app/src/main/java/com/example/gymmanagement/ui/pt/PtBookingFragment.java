@@ -3,8 +3,12 @@ package com.example.gymmanagement.ui.pt;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.GridLayout;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
@@ -35,7 +39,9 @@ public final class PtBookingFragment extends Fragment {
     private String selectedTrainerId, selectedEntitlementId, preferredEntitlementId;
     private int selectedDay, selectedHour = -1;
     private boolean slotsReady, submitting;
-    private LinearLayout trainerContainer, dayContainer;
+    private LinearLayout dayContainer;
+    private Spinner trainerPicker;
+    private TrainerAdapter trainerAdapter;
     private GridLayout timeContainer;
     private TextView trainerNotice, entitlementNotice, summary;
     private View confirm;
@@ -53,7 +59,22 @@ public final class PtBookingFragment extends Fragment {
             selectedDay = state.getInt("day");
             selectedHour = state.getInt("hour", -1);
         }
-        trainerContainer = view.findViewById(R.id.booking_trainers);
+        trainerPicker = view.findViewById(R.id.booking_trainer_picker);
+        trainerAdapter = new TrainerAdapter();
+        trainerPicker.setAdapter(trainerAdapter);
+        trainerPicker.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View item,
+                                                 int position, long id) {
+                String trainerId = position == 0 ? null : trainers.get(position - 1).getId();
+                if (java.util.Objects.equals(selectedTrainerId, trainerId)) return;
+                selectedTrainerId = trainerId;
+                selectedHour = -1;
+                renderDays();
+                renderTimes();
+                renderSummary();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
+        });
         dayContainer = view.findViewById(R.id.booking_days);
         timeContainer = view.findViewById(R.id.booking_times);
         trainerNotice = view.findViewById(R.id.booking_trainers_empty);
@@ -124,7 +145,7 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void render() {
-        if (trainerContainer == null) return;
+        if (trainerPicker == null) return;
         chooseEntitlement();
         renderTrainers();
         renderDays();
@@ -151,44 +172,65 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void renderTrainers() {
-        trainerContainer.removeAllViews();
         if (trainers.isEmpty()) {
             trainerNotice.setVisibility(View.VISIBLE);
             if (trainerNotice.getText().length() == 0)
                 trainerNotice.setText("Chưa có PT đang hoạt động");
+            trainerAdapter.notifyDataSetChanged();
             return;
         }
         trainerNotice.setVisibility(View.GONE);
-        boolean selectedAvailable = false;
-        for (DocumentSnapshot trainer : trainers) {
-            boolean available = hasFreeSlot(trainer.getId());
-            if (available && trainer.getId().equals(selectedTrainerId)) selectedAvailable = true;
-            View row = getLayoutInflater().inflate(R.layout.pt_booking_trainer, trainerContainer, false);
+        int selectedPosition = 0;
+        for (int i = 0; i < trainers.size(); i++) {
+            DocumentSnapshot trainer = trainers.get(i);
+            if (trainer.getId().equals(selectedTrainerId) && hasFreeSlot(trainer.getId())) {
+                selectedPosition = i + 1;
+                break;
+            }
+        }
+        if (selectedPosition == 0) {
+            selectedTrainerId = null;
+            selectedHour = -1;
+        }
+        trainerAdapter.notifyDataSetChanged();
+        if (trainerPicker.getSelectedItemPosition() != selectedPosition)
+            trainerPicker.setSelection(selectedPosition);
+    }
+
+    private final class TrainerAdapter extends ArrayAdapter<String> {
+        TrainerAdapter() { super(requireContext(), R.layout.pt_booking_choice); }
+
+        @Override public int getCount() { return trainers.size() + 1; }
+
+        @Override public boolean isEnabled(int position) {
+            return position == 0 || (slotsReady && hasFreeSlot(trainers.get(position - 1).getId()));
+        }
+
+        @Override public View getView(int position, View convertView, ViewGroup parent) {
+            TextView label = (TextView) getLayoutInflater()
+                    .inflate(R.layout.pt_booking_choice, parent, false);
+            label.setText(position == 0 ? "Lựa chọn PT  ▾"
+                    : trainers.get(position - 1).getString("name") + "  ▾");
+            return label;
+        }
+
+        @Override public View getDropDownView(int position, View convertView, ViewGroup parent) {
+            if (position == 0) return getView(position, convertView, parent);
+            DocumentSnapshot trainer = trainers.get(position - 1);
+            View row = getLayoutInflater().inflate(R.layout.pt_booking_trainer, parent, false);
             String name = trainer.getString("name");
             ((TextView) row.findViewById(R.id.booking_trainer_avatar)).setText(initials(name));
             ((TextView) row.findViewById(R.id.booking_trainer_name)).setText(name);
             ((TextView) row.findViewById(R.id.booking_trainer_specialty))
                     .setText(trainer.getString("specialty"));
+            boolean available = hasFreeSlot(trainer.getId());
             TextView status = row.findViewById(R.id.booking_trainer_status);
             status.setText(!slotsReady ? "Đang kiểm tra lịch"
                     : available ? "● Còn lịch" : "Kín lịch");
             status.setTextColor(requireContext().getColor(available
                     ? R.color.account_orange : R.color.account_red));
-            row.setAlpha(available && slotsReady ? 1f : 0.55f);
-            row.setOnClickListener(v -> {
-                if (!slotsReady || !available) return;
-                selectedTrainerId = trainer.getId();
-                selectedHour = -1;
-                render();
-            });
-            if (trainer.getId().equals(selectedTrainerId) && available) {
-                row.setBackgroundResource(R.drawable.pt_booking_trainer_selected);
-            }
-            trainerContainer.addView(row);
-        }
-        if (!selectedAvailable) {
-            selectedTrainerId = null;
-            selectedHour = -1;
+            row.setAlpha(isEnabled(position) ? 1f : 0.45f);
+            return row;
         }
     }
 
