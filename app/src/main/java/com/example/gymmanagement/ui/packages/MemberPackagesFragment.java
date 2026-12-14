@@ -7,11 +7,15 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.gymmanagement.R;
+import com.example.gymmanagement.MainActivity;
+import com.example.gymmanagement.data.logic.GymRules;
 import com.example.gymmanagement.data.repository.MemberRepository;
+import com.example.gymmanagement.data.repository.PtBookingRepository;
 import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
@@ -22,18 +26,27 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.HashMap;
+import java.util.Map;
 
 public final class MemberPackagesFragment extends Fragment {
     private final List<DocumentSnapshot> purchases = new ArrayList<>();
-    private ListenerRegistration listener;
+    private ListenerRegistration listener, membershipListener, entitlementListener;
     private PurchaseAdapter adapter;
     private TextView notice;
+    private String activeMembershipPurchaseId;
+    private long membershipExpiryMillis;
+    private boolean membershipLoaded, entitlementLoaded;
+    private final Map<String, Long> remainingPtSessions = new HashMap<>();
 
     public MemberPackagesFragment() { super(R.layout.member_packages); }
 
     @Override public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        view.findViewById(R.id.member_packages_back).setOnClickListener(v ->
-                androidx.navigation.fragment.NavHostFragment.findNavController(this).popBackStack());
+        view.findViewById(R.id.member_packages_back).setOnClickListener(v -> goHome());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() { goHome(); }
+                });
         notice = view.findViewById(R.id.member_packages_notice);
         RecyclerView list = view.findViewById(R.id.member_packages_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -58,11 +71,43 @@ public final class MemberPackagesFragment extends Fragment {
                     : purchases.isEmpty() ? "Bạn chưa mua gói tập nào"
                     : "Các gói bạn đã mua · " + purchases.size());
         });
+        MemberRepository repository = new MemberRepository();
+        membershipListener = repository.membership(uid).addSnapshotListener((document, error) -> {
+            if (getView() == null) return;
+            membershipLoaded = error == null;
+            activeMembershipPurchaseId = document == null || !document.exists()
+                    ? null : document.getString("lastPurchaseId");
+            Timestamp expiry = document == null || !document.exists()
+                    ? null : document.getTimestamp("expiresAt");
+            membershipExpiryMillis = expiry == null ? 0 : expiry.toDate().getTime();
+            adapter.notifyDataSetChanged();
+        });
+        entitlementListener = new PtBookingRepository().entitlements(uid)
+                .addSnapshotListener((result, error) -> {
+                    if (getView() == null) return;
+                    entitlementLoaded = error == null;
+                    remainingPtSessions.clear();
+                    if (result != null) for (DocumentSnapshot entitlement : result.getDocuments()) {
+                        Long total = entitlement.getLong("totalSessions");
+                        Long used = entitlement.getLong("usedSessions");
+                        Long reserved = entitlement.getLong("reservedSessions");
+                        if (total != null && used != null && reserved != null) {
+                            remainingPtSessions.put(entitlement.getId(), Math.max(0, total - used - reserved));
+                        }
+                    }
+                    adapter.notifyDataSetChanged();
+                });
     }
 
     @Override public void onStop() {
         if (listener != null) listener.remove();
+        if (membershipListener != null) membershipListener.remove();
+        if (entitlementListener != null) entitlementListener.remove();
         super.onStop();
+    }
+
+    private void goHome() {
+        ((MainActivity) requireActivity()).openMemberHome();
     }
 
     private final class PurchaseAdapter extends RecyclerView.Adapter<PurchaseRow> {
@@ -89,11 +134,33 @@ public final class MemberPackagesFragment extends Fragment {
             Timestamp time = item.getTimestamp("purchasedAt");
             row.date.setText(time == null ? "" : "Đã mua " + DateFormat.getDateInstance(
                     DateFormat.MEDIUM, Locale.forLanguageTag("vi-VN")).format(time.toDate()));
+            row.status.setText(packageStatus(item, type));
         }
     }
 
+    private String packageStatus(DocumentSnapshot purchase, String type) {
+        List<String> states = new ArrayList<>();
+        if (!"PT".equals(type)) {
+            if (!membershipLoaded) states.add("Đang kiểm tra hiệu lực gói GYM");
+            else if (membershipExpiryMillis > System.currentTimeMillis()) {
+                long days = GymRules.remainingDays(membershipExpiryMillis, System.currentTimeMillis());
+                states.add(purchase.getId().equals(activeMembershipPurchaseId)
+                        ? "Đang hiệu lực · còn " + days + " ngày"
+                        : "Đã mua · hạn được cộng dồn vào gói hiện tại");
+            } else states.add("Gói GYM đã hết hiệu lực");
+        }
+        if (!"GYM".equals(type)) {
+            if (!entitlementLoaded) states.add("Đang kiểm tra buổi PT");
+            else {
+                long sessions = remainingPtSessions.getOrDefault(purchase.getId(), 0L);
+                states.add(sessions > 0 ? "Còn " + sessions + " buổi PT" : "Đã dùng hết buổi PT");
+            }
+        }
+        return String.join(" · ", states);
+    }
+
     private static final class PurchaseRow extends RecyclerView.ViewHolder {
-        final TextView name, type, price, benefits, date;
+        final TextView name, type, price, benefits, date, status;
         PurchaseRow(View view) {
             super(view);
             name = view.findViewById(R.id.member_package_name);
@@ -101,6 +168,7 @@ public final class MemberPackagesFragment extends Fragment {
             price = view.findViewById(R.id.member_package_price);
             benefits = view.findViewById(R.id.member_package_benefits);
             date = view.findViewById(R.id.member_package_date);
+            status = view.findViewById(R.id.member_package_status);
         }
     }
 }

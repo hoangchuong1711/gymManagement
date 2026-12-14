@@ -26,6 +26,10 @@ public final class PtBookingRepository {
         return db.collection("ptEntitlements").whereEqualTo("memberId", uid);
     }
 
+    public Query memberBookings(String uid) {
+        return db.collection("ptBookings").whereEqualTo("memberId", uid);
+    }
+
     public Query trainers() {
         return db.collection("trainers").whereEqualTo("active", true);
     }

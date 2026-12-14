@@ -125,6 +125,17 @@
                     android:textColor="@color/account_white"
                     android:textStyle="bold" />
             </LinearLayout>
+            <TextView
+                android:id="@+id/member_remove_package"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingVertical="6dp"
+                android:text="Gỡ gói đang dùng"
+                android:textColor="@color/account_red"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <TextView style="@style/PackageFormLabel" android:text="LỊCH SỬ MUA" />

@@ -177,6 +177,27 @@ service cloud.firestore {
         && !exists(bookingPath(d.lastBookingId))
         && booking.memberId == d.memberId && booking.entitlementId == id;
     }
+    function validPtAdjustment(d, id) {
+      let booking = getAfter(bookingPath(d.lastBookingId)).data;
+      let previous = get(bookingPath(d.lastBookingId)).data;
+      let cancel = member() && previous.memberId == request.auth.uid
+        && previous.entitlementId == id
+        && previous.status == 'BOOKED'
+        && previous.startsAt > request.time + duration.value(24, 'h')
+        && booking.status == 'CANCELLED';
+      let complete = admin() && previous.entitlementId == id && previous.status == 'BOOKED'
+        && previous.endsAt <= request.time && booking.status == 'COMPLETED';
+      return d.diff(resource.data).affectedKeys()
+          .hasOnly(['reservedSessions','usedSessions','lastBookingId'])
+        && d.lastBookingId is string && d.lastBookingId.size() <= 200
+        && d.memberId == resource.data.memberId && d.purchaseId == id
+        && d.totalSessions == resource.data.totalSessions
+        && ((cancel
+          && d.reservedSessions == resource.data.reservedSessions - 1
+          && d.usedSessions == resource.data.usedSessions)
+          || (complete && d.reservedSessions == resource.data.reservedSessions - 1
+          && d.usedSessions == resource.data.usedSessions + 1));
+    }
     function validBooking(d, id) {
       let entitlement = get(entitlementPath(d.entitlementId)).data;
       let reserved = getAfter(entitlementPath(d.entitlementId)).data;
@@ -208,6 +229,26 @@ service cloud.firestore {
         && reserved.reservedSessions == entitlement.reservedSessions + 1
         && slot.bookingId == id && slot.startsAt == d.startsAt;
     }
+    function validPtBookingUpdate(d, id) {
+      let entitlement = get(entitlementPath(resource.data.entitlementId)).data;
+      let adjusted = getAfter(entitlementPath(resource.data.entitlementId)).data;
+      let cancelled = member() && resource.data.memberId == request.auth.uid
+        && resource.data.status == 'BOOKED' && d.status == 'CANCELLED'
+        && resource.data.startsAt > request.time + duration.value(24, 'h')
+        && adjusted.lastBookingId == id
+        && adjusted.reservedSessions == entitlement.reservedSessions - 1
+        && adjusted.usedSessions == entitlement.usedSessions;
+      let completed = admin() && resource.data.status == 'BOOKED' && d.status == 'COMPLETED'
+        && resource.data.endsAt <= request.time && adjusted.lastBookingId == id
+        && adjusted.reservedSessions == entitlement.reservedSessions - 1
+        && adjusted.usedSessions == entitlement.usedSessions + 1;
+      return d.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && d.memberId == resource.data.memberId && d.trainerId == resource.data.trainerId
+        && d.entitlementId == resource.data.entitlementId
+        && d.startsAt == resource.data.startsAt && d.endsAt == resource.data.endsAt
+        && d.slotGroup == resource.data.slotGroup && d.trainerName == resource.data.trainerName
+        && !existsAfter(slotPath(id)) && (cancelled || completed);
+    }
     function validSlot(d, id) {
       let booking = getAfter(bookingPath(id)).data;
       return member() && d.keys().hasAll(['trainerId','slotGroup',
@@ -223,6 +264,16 @@ service cloud.firestore {
         && booking.trainerId == d.trainerId
         && booking.slotGroup == d.slotGroup
         && booking.startsAt == d.startsAt;
+    }
+    function validPtSlotRelease(id) {
+      let booking = get(bookingPath(id)).data;
+      let after = getAfter(bookingPath(id)).data;
+      let memberCancel = member() && booking.memberId == request.auth.uid
+        && booking.status == 'BOOKED' && after.status == 'CANCELLED'
+        && booking.startsAt > request.time + duration.value(24, 'h');
+      let adminComplete = admin() && booking.status == 'BOOKED' && after.status == 'COMPLETED'
+        && booking.endsAt <= request.time;
+      return resource.data.bookingId == id && (memberCancel || adminComplete);
     }
     function validAdminExtension(d) {
       return admin()
@@ -258,6 +309,7 @@ service cloud.firestore {
       allow create: if validMembership(request.resource.data, uid);
       allow update: if validMembership(request.resource.data, uid)
         || validAdminExtension(request.resource.data);
+      allow delete: if admin();
     }
     match /membershipExtensions/{id} {
       allow get, list: if admin();
@@ -275,7 +327,8 @@ service cloud.firestore {
     match /ptEntitlements/{id} {
       allow get, list: if enabledUser() && resource.data.memberId == request.auth.uid;
       allow create: if validEntitlement(request.resource.data, id);
-      allow update: if validReservation(request.resource.data, id);
+      allow update: if validReservation(request.resource.data, id)
+        || validPtAdjustment(request.resource.data, id);
     }
     match /checkIns/{id} {
       allow get, list: if admin() || (enabledUser()
@@ -292,10 +345,12 @@ service cloud.firestore {
       allow get, list: if admin() || (enabledUser()
         && resource.data.memberId == request.auth.uid);
       allow create: if validBooking(request.resource.data, id);
+      allow update: if validPtBookingUpdate(request.resource.data, id);
     }
     match /ptSlots/{id} {
       allow get, list: if enabledUser();
       allow create: if validSlot(request.resource.data, id);
+      allow delete: if validPtSlotRelease(id);
     }
     match /users/{uid} {
       function ownsProfile() {

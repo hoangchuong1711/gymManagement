@@ -59,4 +59,7 @@
     <fragment
         android:id="@+id/pt_booking_screen"
         android:name="com.example.gymmanagement.ui.pt.PtBookingFragment" />
+    <fragment
+        android:id="@+id/member_pt_bookings_screen"
+        android:name="com.example.gymmanagement.ui.pt.MemberPtBookingsFragment" />
 </navigation>

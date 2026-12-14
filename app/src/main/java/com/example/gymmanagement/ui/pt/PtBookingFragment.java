@@ -11,6 +11,7 @@ import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import com.example.gymmanagement.MainActivity;
 import com.example.gymmanagement.R;
@@ -39,12 +40,15 @@ public final class PtBookingFragment extends Fragment {
     private String selectedTrainerId, selectedEntitlementId, preferredEntitlementId;
     private int selectedDay;
     private boolean slotsReady, submitting;
+    private boolean entitlementsLoaded, entitlementLoadFailed;
     private final Set<Integer> selectedHours = new java.util.LinkedHashSet<>();
     private LinearLayout dayContainer;
     private Spinner trainerPicker;
     private TrainerAdapter trainerAdapter;
     private GridLayout timeContainer;
     private TextView trainerNotice, entitlementNotice, summary, bookingNotice;
+    private TextView trainerDetails;
+    private View buyPackage;
     private View confirm;
 
     public PtBookingFragment() {
@@ -80,7 +84,11 @@ public final class PtBookingFragment extends Fragment {
         dayContainer = view.findViewById(R.id.booking_days);
         timeContainer = view.findViewById(R.id.booking_times);
         trainerNotice = view.findViewById(R.id.booking_trainers_empty);
+        trainerDetails = view.findViewById(R.id.booking_trainer_details);
+        trainerDetails.setOnClickListener(v -> showTrainerDetails());
         entitlementNotice = view.findViewById(R.id.booking_entitlement);
+        buyPackage = view.findViewById(R.id.booking_buy_package);
+        buyPackage.setOnClickListener(v -> ((MainActivity) requireActivity()).openPackages());
         summary = view.findViewById(R.id.booking_summary);
         bookingNotice = view.findViewById(R.id.booking_notice);
         confirm = view.findViewById(R.id.booking_confirm);
@@ -108,7 +116,8 @@ public final class PtBookingFragment extends Fragment {
             if (getView() == null) return;
             entitlements.clear();
             if (result != null) entitlements.addAll(result.getDocuments());
-            entitlementNotice.setText(error == null ? "" : "Không tải được gói PT");
+            entitlementsLoaded = true;
+            entitlementLoadFailed = error != null;
             render();
         });
         trainerListener = repository.trainers().addSnapshotListener((result, error) -> {
@@ -160,6 +169,13 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void chooseEntitlement() {
+        if (!entitlementsLoaded || entitlementLoadFailed) {
+            entitlementNotice.setText(entitlementLoadFailed
+                    ? "Không tải được gói PT" : "Đang tải gói PT...");
+            buyPackage.setVisibility(View.GONE);
+            selectedEntitlementId = null;
+            return;
+        }
         DocumentSnapshot chosen = null;
         for (DocumentSnapshot item : entitlements) {
             Long total = item.getLong("totalSessions");
@@ -169,11 +185,20 @@ public final class PtBookingFragment extends Fragment {
             if (chosen == null || item.getId().equals(preferredEntitlementId)) chosen = item;
         }
         selectedEntitlementId = chosen == null ? null : chosen.getId();
-        if (chosen == null) entitlementNotice.setText("Chưa có lượt PT. Hãy mua gói PT trước.");
+        if (chosen == null) {
+            boolean hasPackage = false;
+            for (DocumentSnapshot item : entitlements) {
+                Long total = item.getLong("totalSessions");
+                if (total != null && total > 0) { hasPackage = true; break; }
+            }
+            entitlementNotice.setText(hasPackage ? "Gói PT đã hết buổi" : "Chưa có gói PT");
+            buyPackage.setVisibility(View.VISIBLE);
+        }
         else {
             long left = chosen.getLong("totalSessions") - chosen.getLong("usedSessions")
                     - chosen.getLong("reservedSessions");
-            entitlementNotice.setText("Gói PT còn " + left + " lượt đặt");
+            entitlementNotice.setText("Gói PT còn " + left + " buổi");
+            buyPackage.setVisibility(View.GONE);
         }
     }
 
@@ -198,6 +223,7 @@ public final class PtBookingFragment extends Fragment {
             selectedTrainerId = null;
             selectedHours.clear();
         }
+        trainerDetails.setVisibility(selectedTrainerId == null ? View.GONE : View.VISIBLE);
         trainerAdapter.notifyDataSetChanged();
         if (trainerPicker.getSelectedItemPosition() != selectedPosition)
             trainerPicker.setSelection(selectedPosition);
@@ -245,6 +271,22 @@ public final class PtBookingFragment extends Fragment {
             if (isFree(trainerId, day, hour)) return true;
         }
         return false;
+    }
+
+    private void showTrainerDetails() {
+        for (DocumentSnapshot trainer : trainers) {
+            if (!trainer.getId().equals(selectedTrainerId)) continue;
+            String specialty = trainer.getString("specialty");
+            String phone = trainer.getString("phone");
+            String description = trainer.getString("description");
+            String details = "Chuyên môn: " + (specialty == null ? "Chưa cập nhật" : specialty)
+                    + "\nSố điện thoại: " + (phone == null ? "Chưa cập nhật" : phone)
+                    + "\n\n" + (description == null || description.isBlank()
+                    ? "Chưa có giới thiệu" : description);
+            new AlertDialog.Builder(requireContext()).setTitle(trainer.getString("name"))
+                    .setMessage(details).setPositiveButton("Đóng", null).show();
+            return;
+        }
     }
 
     private boolean isFree(String trainerId, Calendar day, int hour) {
