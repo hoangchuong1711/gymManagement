@@ -70,6 +70,7 @@
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_admin_qr"
                 android:drawableTop="@drawable/ic_account_qr"
                 android:text="@string/account_scan" />
         </LinearLayout>

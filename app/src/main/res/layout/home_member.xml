@@ -41,6 +41,7 @@
 
             <TextView
                 style="@style/AccountTile"
+                android:id="@+id/open_qr"
                 android:drawableTop="@drawable/ic_account_qr"
                 android:text="@string/account_qr" />
         </LinearLayout>

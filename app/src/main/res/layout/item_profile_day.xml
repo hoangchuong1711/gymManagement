@@ -1,7 +1,20 @@
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="32dp"
-    android:background="@drawable/home_tile"
-    android:gravity="center"
-    android:textColor="@color/account_ink"
-    android:textSize="12sp" />
+    android:layout_height="40dp">
+    <TextView
+        android:id="@+id/profile_day_label"
+        android:layout_width="match_parent"
+        android:layout_height="32dp"
+        android:layout_gravity="top"
+        android:background="@drawable/home_tile"
+        android:gravity="center"
+        android:textColor="@color/account_ink"
+        android:textSize="12sp" />
+    <View
+        android:id="@+id/profile_day_today_marker"
+        android:layout_width="32dp"
+        android:layout_height="3dp"
+        android:layout_gravity="bottom|center_horizontal"
+        android:background="@drawable/profile_day_today_marker"
+        android:visibility="gone" />
+</FrameLayout>

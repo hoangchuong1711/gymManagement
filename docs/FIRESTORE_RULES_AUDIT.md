@@ -1,4 +1,4 @@
-# Rà soát quyền Firestore cho tuần 1
+# Rà soát quyền Firestore
 
 - `packages`: Member query `active == true`; Admin đọc mọi gói, tạo/sửa. Không xóa.
 - `trainers`: Member query `active == true`; Admin đọc mọi PT, tạo/sửa. Không xóa.
@@ -6,7 +6,9 @@
 - `purchases/{uid_requestId}`: chủ tài khoản đọc và tạo đúng một lần; giá và thông tin gói phải bằng catalog, thời gian gần thời gian server.
 - `ptEntitlements/{purchaseId}`: chủ tài khoản đọc; transaction mua PT/COMBO tạo.
 - `users/{uid}`: đăng ký MEMBER; chủ tài khoản chỉ sửa tên/số điện thoại; Admin tạo tay trên Console.
-- Các collection khác chưa có luồng ghi tuần 1: mặc định từ chối.
+- `qrTokens/{uid}`: Member phát hành mã ngắn hạn của chính mình; Admin chỉ có thể tiêu thụ mã trong cùng giao dịch tạo check-in.
+- `checkIns/{id}`: Admin tạo theo hai slot/ngày; Member chỉ đọc lịch sử của mình.
+- Các collection khác không có luồng ghi được khai báo thì mặc định từ chối.
 
 Kiểm tra lạm dụng cần chặn: đọc gói/PT ẩn qua query, mua hộ UID khác, tự đặt giá thấp, tự tăng hạn, mua trùng requestId, ghi entitlement không có purchase, sửa role/locked, thêm trường lạ, chuỗi quá dài, xóa dữ liệu lịch sử. Quy tắc xác thực giao dịch bằng `getAfter` và so sánh giá/gói trong `packages`.
 
@@ -20,5 +22,8 @@ Kiểm tra lạm dụng cần chặn: đọc gói/PT ẩn qua query, mua hộ UI
 | Tự tăng hạn hoặc tạo entitlement riêng | Bắt buộc purchase mới trong cùng transaction, đối chiếu `getAfter` |
 | Mua lặp cùng requestId | ID purchase xác định; transaction trả lại giao dịch cũ |
 | Thêm trường lạ, mô tả quá dài, số âm | Validator giới hạn trường, độ dài và phạm vi |
+| Member tự tạo check-in, dùng lại QR đã tiêu thụ hoặc QR hết hạn | Chỉ Admin được ghi; token và check-in phải liên kết bằng `getAfter`, thời hạn token tối đa 2 phút |
+| Check-in thứ ba trong ngày | ID chỉ có slot `_1` và `_2`; transaction đọc cả hai trước khi ghi |
+| Combo thiếu membership hoặc entitlement | Purchase phải được đối chiếu với cả hai tài liệu trong cùng transaction |
 
-Firestore emulator đã biên dịch rules thành công. Chưa chạy kiểm thử giao dịch có tài khoản giả lập; cần thử luồng mua thật trên Firebase sau khi đăng nhập CLI và triển khai rules. Client time hiện được chấp nhận trong khoảng ±5 phút quanh `request.time`, nên hạn mua có thể lệch tối đa 5 phút; nếu cần thời gian tuyệt đối từ server, phải chuyển giao dịch sang backend tin cậy.
+Firebase CLI đã biên dịch và triển khai rules lên `(default)` của `gymmanagerment-57a90` ngày 14/12/2026. Rules dùng thời điểm client trong khoảng ±5 phút cho giao dịch mua; token QR được giới hạn tối đa 2 phút và cần còn hạn tại thời điểm tiêu thụ. Cần kiểm tra thao tác thực tế bằng tài khoản Member/Admin trên thiết bị trước khi dùng vận hành.

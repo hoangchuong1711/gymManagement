@@ -20,7 +20,7 @@ public final class HomeFragment extends Fragment {
         TextView card = requireView().findViewById(R.id.membership_status);
         String uid = com.google.firebase.auth.FirebaseAuth.getInstance().getUid();
         if (card == null || uid == null) return;
-        card.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
+        card.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberPackages());
         membership = new com.example.gymmanagement.data.repository.PackageRepository().membership(uid)
                 .addSnapshotListener((doc, error) -> {
                     if (error != null) { card.setText("Không tải được trạng thái gói"); return; }
@@ -49,6 +49,12 @@ public final class HomeFragment extends Fragment {
         }
         view.findViewById(R.id.open_packages).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
+        View qr = view.findViewById(R.id.open_qr);
+        if (qr != null) qr.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberQr());
+        View adminQr = view.findViewById(R.id.open_admin_qr);
+        if (adminQr != null) adminQr.setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminQr());
         View trainers = view.findViewById(R.id.open_trainers);
         if (trainers != null) trainers.setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openTrainers());

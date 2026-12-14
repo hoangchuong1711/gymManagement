@@ -46,6 +46,13 @@ public final class MemberRepository {
                 .whereLessThan("checkedInAt", end);
     }
 
+    public Query checkInsBetween(String uid, Timestamp start, Timestamp end) {
+        return db.collection("checkIns")
+                .whereEqualTo("memberId", uid)
+                .whereGreaterThanOrEqualTo("checkedInAt", start)
+                .whereLessThan("checkedInAt", end);
+    }
+
     public Query ptBookings() {
         return db.collection("ptBookings");
     }

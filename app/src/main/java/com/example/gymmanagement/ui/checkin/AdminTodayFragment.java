@@ -22,6 +22,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 public final class AdminTodayFragment extends Fragment {
     private final MemberRepository repository = new MemberRepository();
@@ -54,6 +55,7 @@ public final class AdminTodayFragment extends Fragment {
     public void onStart() {
         super.onStart();
         Calendar day = Calendar.getInstance();
+        day.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         day.set(Calendar.HOUR_OF_DAY, 0);
         day.set(Calendar.MINUTE, 0);
         day.set(Calendar.SECOND, 0);

@@ -80,6 +80,7 @@ public class MainActivity extends AppCompatActivity {
             int id = item.getItemId();
             open(id == PROFILE ? R.id.profile_screen
                     : id == R.id.nav_packages ? R.id.package_screen
+                    : id == R.id.nav_qr ? (admin ? R.id.admin_qr_scan_screen : R.id.member_qr_screen)
                     : admin ? R.id.admin_home : R.id.member_home);
             return true;
         });
@@ -96,6 +97,10 @@ public class MainActivity extends AppCompatActivity {
         else navigation.setSelectedItemId(R.id.nav_packages);
     }
 
+    public void openMemberPackages() {
+        if (currentRole == Role.MEMBER) open(R.id.member_packages_screen);
+    }
+
     public void openTrainers() {
         if (currentRole == Role.ADMIN) open(R.id.pt_list_screen);
     }
@@ -106,6 +111,14 @@ public class MainActivity extends AppCompatActivity {
 
     public void openHistory() {
         if (currentRole == Role.MEMBER) open(R.id.checkin_history_screen);
+    }
+
+    public void openMemberQr() {
+        if (currentRole == Role.MEMBER) open(R.id.member_qr_screen);
+    }
+
+    public void openAdminQr() {
+        if (currentRole == Role.ADMIN) open(R.id.admin_qr_scan_screen);
     }
 
     public void openTodayCheckIns() {
@@ -131,8 +144,12 @@ public class MainActivity extends AppCompatActivity {
     private void syncNavigation(int screen) {
         if (navigation.getVisibility() != View.VISIBLE) return;
         int item = screen == R.id.profile_screen ? PROFILE
+                : screen == R.id.admin_qr_scan_screen || screen == R.id.member_qr_screen
+                || (currentRole == Role.ADMIN && screen == R.id.checkin_result_screen)
+                ? R.id.nav_qr
                 : currentRole == Role.MEMBER
-                && (screen == R.id.package_screen || screen == R.id.package_form_screen)
+                && (screen == R.id.package_screen || screen == R.id.package_form_screen
+                || screen == R.id.member_packages_screen)
                 ? R.id.nav_packages : HOME;
         Menu menu = navigation.getMenu();
         if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);

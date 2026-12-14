@@ -34,6 +34,12 @@ service cloud.firestore {
     function slotPath(id) {
       return /databases/$(database)/documents/ptSlots/$(id);
     }
+    function qrTokenPath(uid) {
+      return /databases/$(database)/documents/qrTokens/$(uid);
+    }
+    function checkInPath(id) {
+      return /databases/$(database)/documents/checkIns/$(id);
+    }
     match /packages/{id} {
       allow read: if enabledUser() && (resource.data.active == true || admin());
       allow create, update: if admin() && validPackage(request.resource.data);
@@ -43,11 +49,61 @@ service cloud.firestore {
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && d.description is string && d.description.size() <= 2000
         && d.active is bool && d.priceVnd is int && d.priceVnd > 0 && d.priceVnd <= 1000000000
-        && d.type in ['GYM','PT'] && d.durationDays is int && d.ptSessions is int
+        && d.type in ['GYM','PT','COMBO'] && d.durationDays is int && d.ptSessions is int
         && d.durationDays >= 0 && d.durationDays <= 3650
         && d.ptSessions >= 0 && d.ptSessions <= 1000
         && (d.type == 'PT' ? d.durationDays == 0 : d.durationDays > 0)
         && (d.type == 'GYM' ? d.ptSessions == 0 : d.ptSessions > 0);
+    }
+    function validQrToken(d, uid) {
+      let membership = get(membershipPath(uid)).data;
+      return member() && request.auth.uid == uid
+        && d.keys().hasAll(['memberId','token','issuedAt','expiresAt','consumed','consumedAt','checkInId'])
+        && d.keys().hasOnly(['memberId','token','issuedAt','expiresAt','consumed','consumedAt','checkInId'])
+        && d.memberId == uid && d.token is string && d.token.size() >= 32 && d.token.size() <= 64
+        && d.issuedAt is timestamp && d.expiresAt is timestamp
+        && d.issuedAt >= request.time - duration.value(2, 'm')
+        && d.issuedAt <= request.time + duration.value(30, 's')
+        && d.expiresAt > d.issuedAt
+        && d.expiresAt <= d.issuedAt + duration.value(2, 'm')
+        && d.consumed == false && d.consumedAt == null && d.checkInId == null
+        && membership.expiresAt > request.time;
+    }
+    function validQrConsumption(d, uid) {
+      return admin() && resource.data.memberId == uid && resource.data.consumed == false
+        && d.keys().hasAll(['memberId','token','issuedAt','expiresAt','consumed','consumedAt','checkInId'])
+        && d.keys().hasOnly(['memberId','token','issuedAt','expiresAt','consumed','consumedAt','checkInId'])
+        && d.diff(resource.data).affectedKeys().hasOnly(['consumed','consumedAt','checkInId'])
+        && d.memberId == resource.data.memberId && d.token == resource.data.token
+        && d.issuedAt == resource.data.issuedAt && d.expiresAt == resource.data.expiresAt
+        && d.expiresAt > request.time
+        && d.consumed == true && d.consumedAt is timestamp
+        && d.consumedAt >= request.time - duration.value(2, 'm')
+        && d.consumedAt <= request.time + duration.value(30, 's')
+        && d.checkInId is string && existsAfter(checkInPath(d.checkInId))
+        && getAfter(checkInPath(d.checkInId)).data.memberId == uid
+        && getAfter(checkInPath(d.checkInId)).data.checkedInAt == d.consumedAt;
+    }
+    function validCheckIn(d, id) {
+      let user = get(/databases/$(database)/documents/users/$(d.memberId)).data;
+      let membership = get(membershipPath(d.memberId)).data;
+      let token = getAfter(qrTokenPath(d.memberId)).data;
+      return admin()
+        && d.keys().hasAll(['memberId','checkedInAt','dayKey','memberName','packageName','remainingDays'])
+        && d.keys().hasOnly(['memberId','checkedInAt','dayKey','memberName','packageName','remainingDays'])
+        && d.memberId is string && d.memberId.size() > 0 && d.memberId.size() <= 128
+        && d.checkedInAt is timestamp
+        && d.checkedInAt >= request.time - duration.value(2, 'm')
+        && d.checkedInAt <= request.time + duration.value(30, 's')
+        && d.dayKey is string && d.dayKey.matches('^[0-9]{8}$')
+        && (id == d.memberId + '_' + d.dayKey + '_1' || id == d.memberId + '_' + d.dayKey + '_2')
+        && d.memberName is string && d.memberName.size() <= 254
+        && d.packageName is string && d.packageName.size() <= 120
+        && d.remainingDays is int && d.remainingDays >= 0 && d.remainingDays <= 3650
+        && user.role == 'MEMBER' && user.locked == false
+        && membership.expiresAt > d.checkedInAt
+        && token.consumed == true && token.checkInId == id
+        && token.consumedAt == d.checkedInAt;
     }
     function validTrainer(d) {
       return d.keys().hasAll(['name','phone','specialty','description','active'])
@@ -88,7 +144,7 @@ service cloud.firestore {
         && d.keys().hasOnly(['memberId','packageId','packageName','expiresAt','updatedAt','lastPurchaseId'])
         && d.memberId == uid && d.lastPurchaseId is string && d.lastPurchaseId.size() <= 200
         && !exists(purchasePath(d.lastPurchaseId))
-        && purchase.memberId == uid && purchase.type == 'GYM'
+        && purchase.memberId == uid && purchase.type in ['GYM','COMBO']
         && d.packageId == purchase.packageId && d.packageName == purchase.packageName
         && d.updatedAt == purchase.purchasedAt && d.expiresAt is timestamp
         && d.expiresAt == base + duration.value(purchase.durationDays, 'd');
@@ -101,7 +157,7 @@ service cloud.firestore {
           'totalSessions','usedSessions','reservedSessions'])
         && d.memberId == request.auth.uid && d.purchaseId == id
         && !exists(purchasePath(id)) && purchase.memberId == d.memberId
-        && purchase.type == 'PT'
+        && purchase.type in ['PT','COMBO']
         && d.totalSessions == purchase.ptSessions
         && d.usedSessions == 0 && d.reservedSessions == 0;
     }
@@ -224,6 +280,13 @@ service cloud.firestore {
     match /checkIns/{id} {
       allow get, list: if admin() || (enabledUser()
         && resource.data.memberId == request.auth.uid);
+      allow create: if validCheckIn(request.resource.data, id);
+    }
+    match /qrTokens/{uid} {
+      allow get: if enabledUser() && (request.auth.uid == uid || admin());
+      allow create: if validQrToken(request.resource.data, uid);
+      allow update: if validQrToken(request.resource.data, uid)
+        || validQrConsumption(request.resource.data, uid);
     }
     match /ptBookings/{id} {
       allow get, list: if admin() || (enabledUser()

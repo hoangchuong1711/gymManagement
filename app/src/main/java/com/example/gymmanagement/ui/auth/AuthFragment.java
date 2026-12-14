@@ -9,6 +9,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.ui.profile.ContactFields;
+import com.example.gymmanagement.ui.profile.NameFormat;
+import android.os.LocaleList;
 
 public final class AuthFragment extends Fragment {
     private boolean registering;
@@ -19,6 +21,9 @@ public final class AuthFragment extends Fragment {
         registering = state != null && state.getBoolean("registering");
         AccountViewModel model = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
         render(view);
+        EditText nameField = view.findViewById(R.id.name);
+        nameField.setImeHintLocales(LocaleList.forLanguageTags("vi-VN"));
+        NameFormat.capitalizeOnBlur(nameField);
         view.findViewById(R.id.switch_mode).setOnClickListener(v -> {
             registering = !registering;
             render(view);
@@ -70,6 +75,7 @@ public final class AuthFragment extends Fragment {
             return;
         }
         EditText name = view.findViewById(R.id.name);
+        name.setText(NameFormat.titleCase(name.getText().toString()));
         EditText phone = view.findViewById(R.id.phone);
         if (ContactFields.validContact(name, phone)) {
             model.register(name.getText().toString().trim(), phone.getText().toString().trim(), address, secret);

@@ -103,7 +103,8 @@ public final class PackagesFragment extends Fragment {
         rows.clear();
         for (DocumentSnapshot item : source) {
             if (!"GYM".equals(item.getString("type"))
-                    && !"PT".equals(item.getString("type"))) continue;
+                    && !"PT".equals(item.getString("type"))
+                    && !"COMBO".equals(item.getString("type"))) continue;
             boolean active = Boolean.TRUE.equals(item.getBoolean("active"));
             String name = item.getString("name");
             if (admin && filterIndex == 1 && !active) continue;
@@ -246,7 +247,7 @@ public final class PackagesFragment extends Fragment {
             if (task.isSuccessful()) {
                 pendingKey = null;
                 toast("Đăng ký gói thành công");
-                if ("PT".equals(type) && isAdded()) {
+                if (("PT".equals(type) || "COMBO".equals(type)) && isAdded()) {
                     Bundle bookingArgs = new Bundle();
                     bookingArgs.putString("entitlementId", (String) task.getResult());
                     androidx.navigation.fragment.NavHostFragment.findNavController(this)

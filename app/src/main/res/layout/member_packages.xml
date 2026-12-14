@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <TextView
+        android:id="@+id/member_packages_back"
+        style="@style/PackageFormTitle"
+        android:text="‹  Gói tập của tôi" />
+    <TextView
+        android:id="@+id/member_packages_notice"
+        style="@style/AccountBody"
+        android:layout_marginTop="8dp" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/member_packages_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1" />
+</LinearLayout>

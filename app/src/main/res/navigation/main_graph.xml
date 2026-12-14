@@ -15,6 +15,9 @@
         android:id="@+id/package_screen"
         android:name="com.example.gymmanagement.ui.packages.PackagesFragment" />
     <fragment
+        android:id="@+id/member_packages_screen"
+        android:name="com.example.gymmanagement.ui.packages.MemberPackagesFragment" />
+    <fragment
         android:id="@+id/package_form_screen"
         android:name="com.example.gymmanagement.ui.packages.PackageFormFragment" />
     <fragment
@@ -38,6 +41,12 @@
     <fragment
         android:id="@+id/checkin_history_screen"
         android:name="com.example.gymmanagement.ui.member.CheckInHistoryFragment" />
+    <fragment
+        android:id="@+id/member_qr_screen"
+        android:name="com.example.gymmanagement.ui.checkin.MemberQrFragment" />
+    <fragment
+        android:id="@+id/admin_qr_scan_screen"
+        android:name="com.example.gymmanagement.ui.checkin.AdminQrScanFragment" />
     <fragment
         android:id="@+id/checkin_today_screen"
         android:name="com.example.gymmanagement.ui.checkin.AdminTodayFragment" />

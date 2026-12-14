@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.data.repository.TrainerRepository;
+import com.example.gymmanagement.ui.profile.NameFormat;
 import com.google.firebase.firestore.FirebaseFirestoreException;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +49,7 @@ public final class TrainerFormFragment extends Fragment {
         description = page.findViewById(R.id.pt_description_input);
         LocaleList vietnamese = LocaleList.forLanguageTags("vi-VN");
         name.setImeHintLocales(vietnamese);
+        NameFormat.capitalizeOnBlur(name);
         specialty.setImeHintLocales(vietnamese);
         description.setImeHintLocales(vietnamese);
         active = page.findViewById(R.id.pt_active_input);
@@ -76,7 +78,8 @@ public final class TrainerFormFragment extends Fragment {
     }
 
     private void save(View button) {
-        String fullName = name.getText().toString().trim();
+        String fullName = NameFormat.titleCase(name.getText().toString());
+        name.setText(fullName);
         String number = phone.getText().toString().trim();
         String focus = specialty.getText().toString().trim();
         String bio = description.getText().toString().trim();
