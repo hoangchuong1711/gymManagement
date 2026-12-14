@@ -139,10 +139,6 @@
                 android:horizontalSpacing="6dp"
                 android:verticalSpacing="6dp"
                 android:stretchMode="columnWidth" />
-            <TextView
-                android:id="@+id/profile_progress_count"
-                style="@style/AccountBody"
-                android:text="Chưa có dữ liệu tập luyện" />
         </LinearLayout>
 
         <LinearLayout

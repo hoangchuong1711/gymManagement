@@ -10,7 +10,6 @@ import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 import com.example.gymmanagement.MainActivity;
@@ -22,6 +21,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Calendar;
 import java.util.HashSet;
 import java.util.List;
@@ -37,13 +37,14 @@ public final class PtBookingFragment extends Fragment {
     private final List<Calendar> days = new ArrayList<>();
     private ListenerRegistration trainerListener, slotListener, entitlementListener;
     private String selectedTrainerId, selectedEntitlementId, preferredEntitlementId;
-    private int selectedDay, selectedHour = -1;
+    private int selectedDay;
     private boolean slotsReady, submitting;
+    private final Set<Integer> selectedHours = new java.util.LinkedHashSet<>();
     private LinearLayout dayContainer;
     private Spinner trainerPicker;
     private TrainerAdapter trainerAdapter;
     private GridLayout timeContainer;
-    private TextView trainerNotice, entitlementNotice, summary;
+    private TextView trainerNotice, entitlementNotice, summary, bookingNotice;
     private View confirm;
 
     public PtBookingFragment() {
@@ -57,7 +58,8 @@ public final class PtBookingFragment extends Fragment {
         if (state != null) {
             selectedTrainerId = state.getString("trainerId");
             selectedDay = state.getInt("day");
-            selectedHour = state.getInt("hour", -1);
+            int[] savedHours = state.getIntArray("hours");
+            if (savedHours != null) for (int hour : savedHours) selectedHours.add(hour);
         }
         trainerPicker = view.findViewById(R.id.booking_trainer_picker);
         trainerAdapter = new TrainerAdapter();
@@ -68,7 +70,7 @@ public final class PtBookingFragment extends Fragment {
                 String trainerId = position == 0 ? null : trainers.get(position - 1).getId();
                 if (java.util.Objects.equals(selectedTrainerId, trainerId)) return;
                 selectedTrainerId = trainerId;
-                selectedHour = -1;
+                selectedHours.clear();
                 renderDays();
                 renderTimes();
                 renderSummary();
@@ -80,6 +82,7 @@ public final class PtBookingFragment extends Fragment {
         trainerNotice = view.findViewById(R.id.booking_trainers_empty);
         entitlementNotice = view.findViewById(R.id.booking_entitlement);
         summary = view.findViewById(R.id.booking_summary);
+        bookingNotice = view.findViewById(R.id.booking_notice);
         confirm = view.findViewById(R.id.booking_confirm);
         view.findViewById(R.id.booking_back).setOnClickListener(v -> goBack());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -141,7 +144,10 @@ public final class PtBookingFragment extends Fragment {
         super.onSaveInstanceState(state);
         state.putString("trainerId", selectedTrainerId);
         state.putInt("day", selectedDay);
-        state.putInt("hour", selectedHour);
+        int[] hours = new int[selectedHours.size()];
+        int index = 0;
+        for (int hour : selectedHours) hours[index++] = hour;
+        state.putIntArray("hours", hours);
     }
 
     private void render() {
@@ -190,7 +196,7 @@ public final class PtBookingFragment extends Fragment {
         }
         if (selectedPosition == 0) {
             selectedTrainerId = null;
-            selectedHour = -1;
+            selectedHours.clear();
         }
         trainerAdapter.notifyDataSetChanged();
         if (trainerPicker.getSelectedItemPosition() != selectedPosition)
@@ -272,7 +278,7 @@ public final class PtBookingFragment extends Fragment {
             chip.setOnClickListener(v -> {
                 if (!dayAvailable) return;
                 selectedDay = position;
-                selectedHour = -1;
+                selectedHours.clear();
                 render();
             });
             dayContainer.addView(chip);
@@ -291,10 +297,11 @@ public final class PtBookingFragment extends Fragment {
                 chip.setBackgroundResource(R.drawable.pt_booking_unavailable);
                 chip.setTextColor(requireContext().getColor(R.color.account_ink));
                 chip.setAlpha(0.55f);
-            } else if (hour == selectedHour) select(chip);
+            } else if (selectedHours.contains(hour)) select(chip);
             chip.setOnClickListener(v -> {
                 if (!free) return;
-                selectedHour = hour;
+                if (selectedHours.contains(hour)) selectedHours.remove(hour);
+                else selectedHours.add(hour);
                 renderTimes();
                 renderSummary();
             });
@@ -303,15 +310,24 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void renderSummary() {
-        if (selectedHour >= 0 && selectedTrainerId != null
-                && !isFree(selectedTrainerId, days.get(selectedDay), selectedHour)) {
-            selectedHour = -1;
-        }
+        selectedHours.removeIf(hour -> selectedTrainerId == null
+                || !isFree(selectedTrainerId, days.get(selectedDay), hour));
+        int remaining = remainingSessions();
+        boolean overLimit = selectedHours.size() > remaining;
         boolean ready = !submitting && selectedEntitlementId != null
-                && selectedTrainerId != null && selectedHour >= 0 && slotsReady;
+                && selectedTrainerId != null && !selectedHours.isEmpty() && slotsReady && !overLimit;
         confirm.setEnabled(ready);
+        if (overLimit) {
+            bookingNotice.setText("Bạn chỉ còn " + remaining + " buổi PT, hãy bỏ bớt "
+                    + (selectedHours.size() - remaining) + " ca đã chọn.");
+            bookingNotice.setVisibility(View.VISIBLE);
+            return;
+        }
+        bookingNotice.setVisibility(View.GONE);
         if (!ready) {
-            summary.setText("Chọn PT, ngày và giờ để xem tóm tắt");
+            summary.setText(selectedHours.isEmpty()
+                    ? "Chọn PT, ngày và giờ để xem tóm tắt"
+                    : "Đang tải hoặc chưa đủ thông tin đặt lịch");
             return;
         }
         String trainerName = "PT";
@@ -322,33 +338,80 @@ public final class PtBookingFragment extends Fragment {
         Calendar day = days.get(selectedDay);
         SimpleDateFormat date = new SimpleDateFormat("dd/MM/yyyy", Locale.forLanguageTag("vi-VN"));
         date.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-        long end = PtBookingRepository.startMillis(day, selectedHour)
-                + GymRules.PT_DURATION_MINUTES * 60_000L;
         SimpleDateFormat clock = new SimpleDateFormat("HH:mm", Locale.ROOT);
         clock.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        List<Integer> hours = new ArrayList<>(selectedHours);
+        Collections.sort(hours);
+        StringBuilder times = new StringBuilder();
+        for (int hour : hours) {
+            if (times.length() > 0) times.append(", ");
+            long end = PtBookingRepository.startMillis(day, hour)
+                    + GymRules.PT_DURATION_MINUTES * 60_000L;
+            times.append(String.format(Locale.ROOT, "%02d:00", hour)).append("–").append(clock.format(end));
+        }
         summary.setText("TÓM TẮT ĐẶT LỊCH\n" + date.format(day.getTime()) + " · "
-                + String.format(Locale.ROOT, "%02d:00", selectedHour) + "–"
-                + clock.format(end) + "\nHLV " + trainerName);
+                + hours.size() + "/" + remaining + " buổi\n" + times + "\nHLV " + trainerName);
     }
 
     private void book() {
         if (submitting || selectedEntitlementId == null || selectedTrainerId == null
-                || selectedHour < 0) return;
+                || selectedHours.isEmpty() || selectedHours.size() > remainingSessions()) return;
         submitting = true;
+        bookingNotice.setVisibility(View.GONE);
         renderSummary();
-        repository.book(selectedEntitlementId, selectedTrainerId, days.get(selectedDay), selectedHour)
+        List<Integer> hours = new ArrayList<>(selectedHours);
+        Collections.sort(hours);
+        bookNext(hours, 0, 0);
+    }
+
+    private void bookNext(List<Integer> hours, int index, int booked) {
+        if (!isAdded()) return;
+        if (index >= hours.size()) {
+            submitting = false;
+            selectedHours.clear();
+            render();
+            bookingNotice.setText("Đặt lịch PT thành công");
+            bookingNotice.setVisibility(View.VISIBLE);
+            return;
+        }
+        repository.book(selectedEntitlementId, selectedTrainerId, days.get(selectedDay), hours.get(index))
                 .addOnCompleteListener(task -> {
-                    submitting = false;
                     if (!isAdded()) return;
                     if (task.isSuccessful()) {
-                        selectedHour = -1;
-                        Toast.makeText(requireContext(), "Đặt lịch PT thành công", Toast.LENGTH_LONG).show();
-                    } else {
-                        Toast.makeText(requireContext(), "Ca này không còn trống hoặc gói PT đã hết lượt",
-                                Toast.LENGTH_LONG).show();
+                        bookNext(hours, index + 1, booked + 1);
+                        return;
                     }
-                    render();
+                    submitting = false;
+                    if (booked > 0) {
+                        selectedHours.clear();
+                        render();
+                        bookingNotice.setText("Đã đặt " + booked + "/" + hours.size()
+                                + " buổi. Ca còn lại không đặt được.");
+                        bookingNotice.setVisibility(View.VISIBLE);
+                    } else {
+                        renderSummary();
+                        bookingNotice.setText("Ca này không còn trống hoặc gói PT đã hết lượt.");
+                        bookingNotice.setVisibility(View.VISIBLE);
+                    }
                 });
+    }
+
+    private int remainingSessions() {
+        for (DocumentSnapshot item : entitlements) {
+            if (!item.getId().equals(selectedEntitlementId)) continue;
+            Long total = item.getLong("totalSessions");
+            Long used = item.getLong("usedSessions");
+            Long reserved = item.getLong("reservedSessions");
+            if (total == null || used == null || reserved == null) return 0;
+            return (int) Math.max(0, total - used - reserved);
+        }
+        return 0;
+    }
+
+    private String remainingNotice() {
+        int remaining = remainingSessions();
+        return "Bạn chỉ còn " + remaining + " buổi PT, hãy bỏ bớt "
+                + Math.max(1, selectedHours.size() - remaining) + " ca đã chọn.";
     }
 
     private void select(TextView chip) {

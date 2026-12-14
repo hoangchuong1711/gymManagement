@@ -1,0 +1,43 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/home_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:id="@+id/member_package_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:textColor="@color/account_ink"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/member_package_type"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/account_orange"
+            android:textStyle="bold" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/member_package_price"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/account_ink"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/member_package_benefits"
+        style="@style/AccountBody"
+        android:layout_marginTop="4dp" />
+    <TextView
+        android:id="@+id/member_package_date"
+        style="@style/AccountBody"
+        android:layout_marginTop="4dp" />
+</LinearLayout>

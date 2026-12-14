@@ -45,6 +45,7 @@ public final class CheckInResultFragment extends Fragment {
         String code = value(result, "reasonCode");
         switch (code) {
             case "QR_EXPIRED": return "QR đã hết hạn";
+            case "QR_USED": return "QR này đã được sử dụng. Hãy làm mới mã.";
             case "ACCOUNT_LOCKED": return "Tài khoản đã bị khóa";
             case "PACKAGE_EXPIRED": return "Gói tập đã hết hạn";
             case "DAILY_LIMIT": return "Đã đủ lượt check-in hôm nay";

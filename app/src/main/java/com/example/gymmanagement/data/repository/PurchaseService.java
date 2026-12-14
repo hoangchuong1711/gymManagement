@@ -61,19 +61,21 @@ public final class PurchaseService {
 
             String type = gymPackage.getString("type");
             boolean hasGym = "GYM".equals(type);
-            boolean hasPt = "PT".equals(type);
-            if (!hasGym && !hasPt) {
+            boolean hasPt = "PT".equals(type) || "COMBO".equals(type);
+            boolean hasDuration = hasGym || "COMBO".equals(type);
+            if (!hasDuration && !hasPt) {
                 throw new IllegalArgumentException("Loại gói không còn được hỗ trợ");
             }
             Long price = gymPackage.getLong("priceVnd");
             Long days = gymPackage.getLong("durationDays");
             Long sessions = gymPackage.getLong("ptSessions");
             if (price == null || price <= 0 || days == null || sessions == null
-                    || (hasGym && days <= 0) || (hasPt && sessions <= 0)) {
+                    || (hasDuration && days <= 0) || (!hasDuration && days != 0)
+                    || (hasPt && sessions <= 0) || (!hasPt && sessions != 0)) {
                 throw new IllegalStateException("Thông tin gói chưa hợp lệ");
             }
 
-            DocumentSnapshot membership = hasGym ? transaction.get(membershipRef) : null;
+            DocumentSnapshot membership = hasDuration ? transaction.get(membershipRef) : null;
             long now = System.currentTimeMillis();
             Timestamp purchasedAt = new Timestamp(new java.util.Date(now));
 
@@ -89,7 +91,7 @@ public final class PurchaseService {
             purchase.put("purchasedAt", purchasedAt);
             transaction.set(purchaseRef, purchase);
 
-            if (hasGym) {
+            if (hasDuration) {
                 Timestamp old = membership == null ? null : membership.getTimestamp("expiresAt");
                 long current = old == null ? 0 : old.toDate().getTime();
                 long expiry = PurchaseRules.expiry(current, now, Math.toIntExact(days));

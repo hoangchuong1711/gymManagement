@@ -62,6 +62,12 @@
             style="@style/AccountCard"
             android:layout_marginTop="24dp"
             android:text="Chọn PT, ngày và giờ để xem tóm tắt" />
+        <TextView
+            android:id="@+id/booking_notice"
+            style="@style/AccountBody"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/account_orange"
+            android:visibility="gone" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/booking_confirm"
             style="@style/AccountButton"

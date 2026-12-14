@@ -15,15 +15,20 @@ import com.example.gymmanagement.data.logic.GymRules;
 import com.example.gymmanagement.data.model.Role;
 import com.example.gymmanagement.data.model.UserProfile;
 import com.example.gymmanagement.data.repository.PackageRepository;
+import com.example.gymmanagement.data.repository.MemberRepository;
 import com.example.gymmanagement.ui.auth.AccountViewModel;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.ListenerRegistration;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TimeZone;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Locale;
 
 public final class ProfileFragment extends Fragment {
     private ListenerRegistration membershipListener;
+    private ListenerRegistration checkInListener;
 
     public ProfileFragment() { super(R.layout.profile_details); }
 
@@ -34,7 +39,7 @@ public final class ProfileFragment extends Fragment {
         View editor = view.findViewById(R.id.editor);
         TextView edit = view.findViewById(R.id.edit);
         editor.setVisibility(View.GONE);
-        showCalendar(view);
+        showCalendar(view, null);
 
         model.session().observe(getViewLifecycleOwner(), user -> {
             if (user == null) return;
@@ -53,7 +58,14 @@ public final class ProfileFragment extends Fragment {
             view.findViewById(R.id.profile_progress_section)
                     .setVisibility(member ? View.VISIBLE : View.GONE);
             if (membershipListener != null) membershipListener.remove();
-            if (member) observeMembership(view, user.id);
+            if (checkInListener != null) {
+                checkInListener.remove();
+                checkInListener = null;
+            }
+            if (member) {
+                observeMembership(view, user.id);
+                observeCheckIns(view, user.id);
+            }
             editor.setVisibility(View.GONE);
             edit.setText("Sửa hồ sơ");
         });
@@ -117,33 +129,68 @@ public final class ProfileFragment extends Fragment {
                 });
     }
 
-    private void showCalendar(View view) {
-        Calendar today = Calendar.getInstance();
+    private void showCalendar(View view, Set<Integer> checkedDays) {
+        Calendar today = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         int month = today.get(Calendar.MONTH) + 1;
         int year = today.get(Calendar.YEAR);
+        int todayOfMonth = today.get(Calendar.DAY_OF_MONTH);
         int count = today.getActualMaximum(Calendar.DAY_OF_MONTH);
         ((TextView) view.findViewById(R.id.profile_progress_month))
                 .setText("Tháng " + month + "/" + year);
-        ((TextView) view.findViewById(R.id.profile_progress_count))
-                .setText("Chưa có dữ liệu điểm danh tháng này");
         GridView grid = view.findViewById(R.id.profile_calendar);
         grid.setAdapter(new BaseAdapter() {
             public int getCount() { return count; }
             public Object getItem(int position) { return position + 1; }
             public long getItemId(int position) { return position + 1; }
             public View getView(int position, View convertView, ViewGroup parent) {
-                TextView day = (TextView) (convertView == null
-                        ? getLayoutInflater().inflate(R.layout.item_profile_day, parent, false) : convertView);
+                View dayView = convertView == null
+                        ? getLayoutInflater().inflate(R.layout.item_profile_day, parent, false) : convertView;
+                TextView day = dayView.findViewById(R.id.profile_day_label);
+                View marker = dayView.findViewById(R.id.profile_day_today_marker);
                 day.setText(String.format(Locale.ROOT, "%02d", position + 1));
-                return day;
+                boolean checkedIn = checkedDays != null && checkedDays.contains(position + 1);
+                boolean isToday = position + 1 == todayOfMonth;
+                day.setBackgroundResource(checkedIn ? R.drawable.profile_day_checked : R.drawable.home_tile);
+                day.setTextColor(requireContext().getColor(checkedIn
+                        ? R.color.account_white : isToday ? R.color.account_blue : R.color.account_ink));
+                marker.setVisibility(isToday ? View.VISIBLE : View.GONE);
+                return dayView;
             }
         });
+    }
+
+    private void observeCheckIns(View view, String uid) {
+        checkInListener = new MemberRepository().checkIns(uid)
+                .addSnapshotListener((snapshots, error) -> {
+                    if (getView() != view) return;
+                    if (error != null) {
+                        return;
+                    }
+                    Set<Integer> days = new HashSet<>();
+                    Calendar currentMonth = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                    if (snapshots != null) for (com.google.firebase.firestore.DocumentSnapshot item
+                            : snapshots.getDocuments()) {
+                        Timestamp checkedInAt = item.getTimestamp("checkedInAt");
+                        if (checkedInAt == null) continue;
+                        Calendar localDay = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                        localDay.setTime(checkedInAt.toDate());
+                        if (localDay.get(Calendar.YEAR) == currentMonth.get(Calendar.YEAR)
+                                && localDay.get(Calendar.MONTH) == currentMonth.get(Calendar.MONTH)) {
+                            days.add(localDay.get(Calendar.DAY_OF_MONTH));
+                        }
+                    }
+                    showCalendar(view, days);
+                });
     }
 
     @Override public void onDestroyView() {
         if (membershipListener != null) {
             membershipListener.remove();
             membershipListener = null;
+        }
+        if (checkInListener != null) {
+            checkInListener.remove();
+            checkInListener = null;
         }
         super.onDestroyView();
     }

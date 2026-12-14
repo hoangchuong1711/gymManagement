@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/member_qr_back"
+            style="@style/AccountTitle"
+            android:layout_width="match_parent"
+            android:text="‹  Mã QR vào phòng" />
+
+        <TextView
+            android:id="@+id/member_qr_name"
+            style="@style/AccountHeading"
+            android:layout_width="match_parent"
+            android:paddingTop="8dp" />
+
+        <TextView
+            android:id="@+id/member_qr_membership"
+            style="@style/AccountBody"
+            android:layout_width="match_parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/home_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="20dp">
+
+            <ImageView
+                android:id="@+id/member_qr_image"
+                android:layout_width="240dp"
+                android:layout_height="240dp"
+                android:contentDescription="Mã QR check-in"
+                android:scaleType="fitCenter" />
+
+            <TextView
+                android:id="@+id/member_qr_status"
+                style="@style/AccountBody"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="Đang tạo mã QR..."
+                android:textStyle="bold" />
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/member_qr_buy_package"
+            style="@style/AccountButton"
+            android:layout_marginTop="16dp"
+            android:text="Thêm gói tập"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/member_qr_refresh"
+            style="@style/AccountButton"
+            android:layout_marginTop="16dp"
+            android:text="Làm mới mã" />
+    </LinearLayout>
+</ScrollView>

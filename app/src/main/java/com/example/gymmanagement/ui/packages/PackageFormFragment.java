@@ -15,7 +15,7 @@ import java.util.Map;
 
 public final class PackageFormFragment extends Fragment {
     private final PackageRepository repository = new PackageRepository();
-    private final String[] types = {"GYM", "PT"};
+    private final String[] types = {"GYM", "PT", "COMBO"};
     private EditText name, price, days, sessions, description;
     private RadioGroup typeGroup;
     private Switch active;
@@ -57,11 +57,15 @@ public final class PackageFormFragment extends Fragment {
         return page;
     }
     private String selectedType() {
-        return typeGroup.getCheckedRadioButtonId() == R.id.package_type_pt ? "PT" : "GYM";
+        int selectedId = typeGroup.getCheckedRadioButtonId();
+        if (selectedId == R.id.package_type_pt) return "PT";
+        if (selectedId == R.id.package_type_combo) return "COMBO";
+        return "GYM";
     }
     private void updateFields() {
-        ((View) days.getParent()).setVisibility("PT".equals(selectedType()) ? View.GONE : View.VISIBLE);
-        ((View) sessions.getParent()).setVisibility("GYM".equals(selectedType()) ? View.GONE : View.VISIBLE);
+        String type = selectedType();
+        ((View) days.getParent()).setVisibility("PT".equals(type) ? View.GONE : View.VISIBLE);
+        ((View) sessions.getParent()).setVisibility("GYM".equals(type) ? View.GONE : View.VISIBLE);
     }
     private void load() {
         repository.catalog(false).get().addOnSuccessListener(result -> {
