@@ -40,4 +40,10 @@
         android:id="@+id/member_package_date"
         style="@style/AccountBody"
         android:layout_marginTop="4dp" />
+    <TextView
+        android:id="@+id/member_package_status"
+        style="@style/AccountBody"
+        android:layout_marginTop="4dp"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold" />
 </LinearLayout>

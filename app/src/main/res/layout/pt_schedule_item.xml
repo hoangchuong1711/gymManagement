@@ -17,4 +17,9 @@
 
     <TextView android:id="@+id/pt_schedule_names" style="@style/AccountBody" />
     <TextView android:id="@+id/pt_schedule_status" style="@style/AccountBody" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/pt_schedule_complete"
+        style="@style/AccountButton"
+        android:layout_marginTop="8dp"
+        android:text="Xác nhận đã tập" />
 </LinearLayout>

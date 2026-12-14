@@ -133,6 +133,10 @@ public class MainActivity extends AppCompatActivity {
         if (currentRole == Role.MEMBER) open(R.id.pt_booking_screen);
     }
 
+    public void openMyPtBookings() {
+        if (currentRole == Role.MEMBER) open(R.id.member_pt_bookings_screen);
+    }
+
     public void openMemberHome() {
         if (currentRole == Role.MEMBER) open(R.id.member_home);
     }
@@ -148,8 +152,7 @@ public class MainActivity extends AppCompatActivity {
                 || (currentRole == Role.ADMIN && screen == R.id.checkin_result_screen)
                 ? R.id.nav_qr
                 : currentRole == Role.MEMBER
-                && (screen == R.id.package_screen || screen == R.id.package_form_screen
-                || screen == R.id.member_packages_screen)
+                && (screen == R.id.package_screen || screen == R.id.package_form_screen)
                 ? R.id.nav_packages : HOME;
         Menu menu = navigation.getMenu();
         if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);

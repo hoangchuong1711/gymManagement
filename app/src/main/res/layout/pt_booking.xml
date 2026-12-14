@@ -14,13 +14,18 @@
             style="@style/PackageFormTitle"
             android:text="‹  Đặt buổi tập PT" />
         <TextView
-            style="@style/AccountBody"
-            android:text="Chọn HLV, ngày và giờ" />
-        <TextView
             android:id="@+id/booking_entitlement"
             style="@style/AccountBody"
             android:layout_marginTop="8dp"
             android:text="Đang tải gói PT..." />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/booking_buy_package"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Mua gói PT"
+            android:visibility="gone" />
 
         <TextView style="@style/AccountHeading" android:text="01 Chọn PT" />
         <Spinner
@@ -30,6 +35,13 @@
             android:background="@drawable/pt_booking_trainer_selected"
             android:popupBackground="@color/account_white"
             android:spinnerMode="dropdown" />
+        <TextView
+            android:id="@+id/booking_trainer_details"
+            style="@style/AccountBody"
+            android:layout_marginTop="6dp"
+            android:text="Xem thông tin PT  ›"
+            android:textColor="@color/account_blue"
+            android:visibility="gone" />
         <TextView
             android:id="@+id/booking_trainers_empty"
             style="@style/AccountBody"
