@@ -9,8 +9,6 @@ import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.TextView;
-import android.widget.Toast;
-import androidx.appcompat.app.AlertDialog;
 import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 import com.example.gymmanagement.MainActivity;
@@ -19,7 +17,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.data.repository.MemberRepository;
 import com.example.gymmanagement.data.repository.TrainerRepository;
-import com.example.gymmanagement.data.repository.PtBookingManagementRepository;
 import com.google.firebase.Timestamp;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -187,39 +184,23 @@ public final class AdminPtScheduleFragment extends Fragment {
             row.names.setText("PT " + booking.getString("trainerName") + " · "
                     + memberNames.getOrDefault(booking.getString("memberId"), "Hội viên"));
             String status = booking.getString("status");
-            row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"
-                    : "CANCELLED".equals(status) ? "Đã hủy" : "Đã đặt");
             boolean booked = "BOOKED".equals(status);
-            row.complete.setVisibility(booked ? View.VISIBLE : View.GONE);
             boolean ended = end != null && end.toDate().getTime() <= System.currentTimeMillis();
-            row.complete.setEnabled(ended);
-            row.complete.setText(ended ? "Xác nhận đã tập" : "Chưa kết thúc buổi tập");
-            row.complete.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                    .setMessage("Xác nhận hội viên đã hoàn thành buổi tập này?")
-                    .setNegativeButton("Hủy", null)
-                    .setPositiveButton("Xác nhận", (dialog, which) -> {
-                        row.complete.setEnabled(false);
-                        new PtBookingManagementRepository().complete(booking.getId())
-                                .addOnCompleteListener(task -> {
-                                    if (!isAdded()) return;
-                                    if (!task.isSuccessful()) row.complete.setEnabled(ended);
-                                    Toast.makeText(requireContext(), task.isSuccessful()
-                                            ? "Đã xác nhận buổi tập và trừ 1 lượt PT"
-                                            : "Không thể xác nhận buổi tập", Toast.LENGTH_SHORT).show();
-                                });
-                    }).show());
+            row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"
+                    : "CANCELLED".equals(status) ? "Đã hủy · hoàn lượt"
+                    : booked && ended ? "Đã qua · mất lượt"
+                    : booked && Boolean.TRUE.equals(booking.getBoolean("sessionCharged"))
+                    ? "Đã đặt · đã trừ lượt" : "Đã đặt");
         }
     }
 
     private static final class BookingRow extends RecyclerView.ViewHolder {
         final TextView time, names, status;
-        final TextView complete;
         BookingRow(View view) {
             super(view);
             time = view.findViewById(R.id.pt_schedule_time);
             names = view.findViewById(R.id.pt_schedule_names);
             status = view.findViewById(R.id.pt_schedule_status);
-            complete = view.findViewById(R.id.pt_schedule_complete);
         }
     }
 }

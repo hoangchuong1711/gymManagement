@@ -134,17 +134,22 @@ public final class MemberPtBookingsFragment extends Fragment {
                     DateFormat.getTimeInstance(DateFormat.SHORT, Locale.forLanguageTag("vi-VN")).format(endsAt)));
             row.trainer.setText("HLV " + booking.getString("trainerName"));
             String status = booking.getString("status");
-            row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"
-                    : "CANCELLED".equals(status) ? "Đã hủy" : "Đã đặt");
             boolean booked = "BOOKED".equals(status);
+            Date endForStatus = endsAt;
+            boolean sessionEnded = endForStatus != null && endForStatus.getTime() <= System.currentTimeMillis();
+            row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"
+                    : "CANCELLED".equals(status) ? "Đã hủy · hoàn lượt"
+                    : sessionEnded ? "Đã qua · mất lượt"
+                    : Boolean.TRUE.equals(booking.getBoolean("sessionCharged"))
+                    ? "Đã đặt · đã trừ lượt" : "Đã đặt");
             long cutoff = startsAt == null ? Long.MIN_VALUE
                     : startsAt.getTime() - 24L * 60 * 60 * 1_000;
             boolean canCancel = booked && cutoff > System.currentTimeMillis();
             row.cancel.setVisibility(booked ? View.VISIBLE : View.GONE);
-            row.cancel.setText(canCancel ? "Hủy lịch · Hoàn lại buổi" : "Chỉ hủy trước giờ tập 24 giờ");
+            row.cancel.setText(canCancel ? "Hủy lịch · Hoàn lại lượt" : "Quá hạn hủy · đã mất lượt");
             row.cancel.setEnabled(canCancel);
             row.cancel.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                    .setMessage("Hủy lịch PT này? Buổi tập sẽ được hoàn lại vào gói của bạn.")
+                    .setMessage("Hủy lịch PT này? Lượt đã trừ khi đặt sẽ được hoàn lại vào gói.")
                     .setNegativeButton("Giữ lịch", null)
                     .setPositiveButton("Hủy lịch", (dialog, which) -> {
                         row.cancel.setEnabled(false);

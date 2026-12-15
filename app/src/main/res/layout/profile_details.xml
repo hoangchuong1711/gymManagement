@@ -17,6 +17,19 @@
         <TextView
             style="@style/AccountBody"
             android:text="Thông tin hội viên và tiến độ tập luyện" />
+        <TextView
+            android:id="@+id/profile_data_state"
+            style="@style/AccountBody"
+            android:text="Đang tải hồ sơ..." />
+        <TextView
+            android:id="@+id/profile_retry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="Thử tải lại"
+            android:textColor="@color/account_blue"
+            android:textStyle="bold"
+            android:visibility="gone" />
 
         <LinearLayout
             android:layout_width="match_parent"

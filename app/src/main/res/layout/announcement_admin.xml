@@ -1,0 +1,63 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="16dp">
+    <TextView
+        android:id="@+id/announcement_admin_back"
+        style="@style/PackageFormTitle"
+        android:text="‹  Quản lý thông báo" />
+    <TextView
+        android:id="@+id/announcement_admin_state"
+        style="@style/AccountBody"
+        android:layout_marginTop="4dp" />
+    <TextView
+        android:id="@+id/announcement_admin_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Thử lại"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <EditText
+        android:id="@+id/announcement_admin_title"
+        style="@style/PackageFormInput"
+        android:layout_marginTop="8dp"
+        android:hint="Tiêu đề thông báo"
+        android:inputType="text"
+        android:maxLength="120"
+        android:singleLine="true" />
+    <Spinner
+        android:id="@+id/announcement_admin_type"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/pt_booking_trainer_selected" />
+    <EditText
+        android:id="@+id/announcement_admin_body"
+        style="@style/PackageFormInput"
+        android:layout_marginTop="6dp"
+        android:gravity="top|start"
+        android:hint="Nội dung thông báo"
+        android:inputType="textMultiLine"
+        android:minLines="3"
+        android:maxLength="2000" />
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/announcement_admin_publish"
+        style="@style/AccountButton"
+        android:text="Đăng thông báo" />
+    <Spinner
+        android:id="@+id/announcement_admin_filter"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/pt_booking_trainer_selected" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/announcement_admin_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1" />
+</LinearLayout>

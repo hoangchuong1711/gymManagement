@@ -40,7 +40,9 @@ public final class PackagesFragment extends Fragment {
         }
         View page = inflater.inflate(R.layout.package_list, parent, false);
         ((TextView) page.findViewById(R.id.package_list_title))
-                .setText(admin ? "Quản lý gói tập" : "Gói tập");
+                .setText(admin ? "‹  Quản lý gói tập" : "Gói tập");
+        if (admin) page.findViewById(R.id.package_list_title).setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminHome());
         page.findViewById(R.id.package_admin_controls)
                 .setVisibility(admin ? View.VISIBLE : View.GONE);
         page.findViewById(R.id.package_add)

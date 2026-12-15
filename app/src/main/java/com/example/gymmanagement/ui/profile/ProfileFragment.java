@@ -29,6 +29,10 @@ import java.util.Locale;
 public final class ProfileFragment extends Fragment {
     private ListenerRegistration membershipListener;
     private ListenerRegistration checkInListener;
+    private TextView dataState;
+    private View retry;
+    private boolean membershipLoaded, checkInsLoaded, profileDataError;
+    private String activeUid;
 
     public ProfileFragment() { super(R.layout.profile_details); }
 
@@ -36,6 +40,8 @@ public final class ProfileFragment extends Fragment {
         AccountViewModel model = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
         EditText name = view.findViewById(R.id.name);
         EditText phone = view.findViewById(R.id.phone);
+        dataState = view.findViewById(R.id.profile_data_state);
+        retry = view.findViewById(R.id.profile_retry);
         View editor = view.findViewById(R.id.editor);
         TextView edit = view.findViewById(R.id.edit);
         editor.setVisibility(View.GONE);
@@ -63,8 +69,11 @@ public final class ProfileFragment extends Fragment {
                 checkInListener = null;
             }
             if (member) {
-                observeMembership(view, user.id);
-                observeCheckIns(view, user.id);
+                activeUid = user.id;
+                loadMemberData(view, user.id);
+            } else {
+                dataState.setVisibility(View.GONE);
+                retry.setVisibility(View.GONE);
             }
             editor.setVisibility(View.GONE);
             edit.setText("Sửa hồ sơ");
@@ -88,7 +97,36 @@ public final class ProfileFragment extends Fragment {
         model.busy().observe(getViewLifecycleOwner(), busy -> {
             edit.setEnabled(!busy);
             view.findViewById(R.id.logout).setEnabled(!busy);
+            if (Boolean.TRUE.equals(busy)) dataState.setText("Đang xử lý...");
+            else if (!profileDataError && membershipLoaded && checkInsLoaded) dataState.setVisibility(View.GONE);
         });
+        retry.setOnClickListener(v -> {
+            if (activeUid != null) loadMemberData(view, activeUid);
+        });
+    }
+
+    private void loadMemberData(View view, String uid) {
+        if (membershipListener != null) membershipListener.remove();
+        if (checkInListener != null) checkInListener.remove();
+        membershipLoaded = false;
+        checkInsLoaded = false;
+        profileDataError = false;
+        dataState.setVisibility(View.VISIBLE);
+        dataState.setText("Đang tải dữ liệu hồ sơ...");
+        retry.setVisibility(View.GONE);
+        observeMembership(view, uid);
+        observeCheckIns(view, uid);
+    }
+
+    private void updateDataState() {
+        if (profileDataError) {
+            dataState.setVisibility(View.VISIBLE);
+            dataState.setText("Không tải được một số dữ liệu hồ sơ.");
+            retry.setVisibility(View.VISIBLE);
+        } else if (membershipLoaded && checkInsLoaded) {
+            dataState.setVisibility(View.GONE);
+            retry.setVisibility(View.GONE);
+        }
     }
 
     private static String initials(String name) {
@@ -110,6 +148,9 @@ public final class ProfileFragment extends Fragment {
                         title.setText(error == null ? "Chưa có gói tập" : "Chưa tải được gói tập");
                         expiry.setText(error == null ? "Đăng ký gói để bắt đầu tập luyện" : "Thử lại sau");
                         progress.setProgress(0);
+                        membershipLoaded = true;
+                        profileDataError |= error != null;
+                        updateDataState();
                         return;
                     }
                     Timestamp end = document.getTimestamp("expiresAt");
@@ -126,6 +167,8 @@ public final class ProfileFragment extends Fragment {
                     Long duration = document.getLong("durationDays");
                     progress.setProgress(duration == null || duration <= 0 ? 0
                             : (int) Math.min(100, days * 100 / duration));
+                    membershipLoaded = true;
+                    updateDataState();
                 });
     }
 
@@ -164,6 +207,9 @@ public final class ProfileFragment extends Fragment {
                 .addSnapshotListener((snapshots, error) -> {
                     if (getView() != view) return;
                     if (error != null) {
+                        checkInsLoaded = true;
+                        profileDataError = true;
+                        updateDataState();
                         return;
                     }
                     Set<Integer> days = new HashSet<>();
@@ -180,6 +226,8 @@ public final class ProfileFragment extends Fragment {
                         }
                     }
                     showCalendar(view, days);
+                    checkInsLoaded = true;
+                    updateDataState();
                 });
     }
 

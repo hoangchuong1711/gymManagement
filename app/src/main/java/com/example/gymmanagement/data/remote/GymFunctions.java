@@ -11,7 +11,6 @@ public interface GymFunctions {
     void bookPt(String entitlementId, long startsAtMillis, String requestId, Result.Callback<String> callback);
     void issueQr(Result.Callback<QrToken> callback);
     void checkIn(String opaqueToken, String requestId, Result.Callback<String> callback);
-    void completePtBooking(String bookingId, String requestId, Result.Callback<String> callback);
     final class QrToken {
         public final String token;
         public final long expiresAtMillis;

@@ -8,8 +8,9 @@
     android:padding="16dp">
 
     <TextView
+        android:id="@+id/member_back"
         style="@style/PackageFormTitle"
-        android:text="Hội viên" />
+        android:text="‹  Hội viên" />
 
     <TextView
         style="@style/AccountBody"
@@ -65,6 +66,16 @@
         style="@style/AccountBody"
         android:layout_marginTop="12dp"
         android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/member_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Thử lại"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold"
+        android:visibility="gone" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/member_list"
