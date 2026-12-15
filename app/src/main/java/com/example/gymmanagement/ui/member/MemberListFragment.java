@@ -35,10 +35,12 @@ public final class MemberListFragment extends Fragment {
     private ListenerRegistration memberListener;
     private ListenerRegistration membershipListener;
     private TextView notice;
+    private TextView retry;
     private String search = "";
     private int filter = R.id.member_filter_all;
     private boolean membershipLoaded;
     private boolean membershipError;
+    private boolean membersError;
 
     public MemberListFragment() {
         super(R.layout.member_list);
@@ -47,6 +49,10 @@ public final class MemberListFragment extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle state) {
         notice = view.findViewById(R.id.member_notice);
+        view.findViewById(R.id.member_back).setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminHome());
+        retry = view.findViewById(R.id.member_retry);
+        retry.setOnClickListener(v -> loadMembers());
         RecyclerView list = view.findViewById(R.id.member_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
@@ -69,15 +75,26 @@ public final class MemberListFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        loadMembers();
+    }
+
+    private void loadMembers() {
+        if (memberListener != null) memberListener.remove();
+        if (membershipListener != null) membershipListener.remove();
         membershipLoaded = false;
         membershipError = false;
+        membersError = false;
+        retry.setVisibility(View.GONE);
         notice.setText("Đang tải hội viên...");
         memberListener = repository.members().addSnapshotListener((result, error) -> {
             if (getView() == null) return;
             if (error != null || result == null) {
-                notice.setText("Không tải được hội viên");
+                membersError = true;
+                notice.setText("Không tải được danh sách hội viên");
+                retry.setVisibility(View.VISIBLE);
                 return;
             }
+            membersError = false;
             members.clear();
             members.addAll(result.getDocuments());
             adapter.refresh();
@@ -88,8 +105,10 @@ public final class MemberListFragment extends Fragment {
             membershipError = error != null || result == null;
             if (membershipError) {
                 adapter.refresh();
+                retry.setVisibility(View.VISIBLE);
                 return;
             }
+            retry.setVisibility(View.GONE);
             memberships.clear();
             for (DocumentSnapshot document : result.getDocuments()) {
                 memberships.put(document.getId(), document);
@@ -119,7 +138,8 @@ public final class MemberListFragment extends Fragment {
                         && matchesFilter(member, expiry)) visible.add(member);
             }
             if (notice != null) {
-                notice.setText(membershipError ? "Không tải được gói hội viên"
+                notice.setText(membersError ? "Không tải được hội viên"
+                        : membershipError ? "Không tải được gói hội viên"
                         : visible.isEmpty() ? "Chưa có hội viên phù hợp"
                         : String.format(Locale.forLanguageTag("vi-VN"), "%,d HỘI VIÊN", visible.size()));
             }

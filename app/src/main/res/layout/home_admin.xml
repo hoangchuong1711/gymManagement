@@ -27,13 +27,13 @@
             android:id="@+id/open_today_checkins"
             style="@style/AccountCard"
             android:layout_marginTop="8dp"
-            android:text="Xem check-in hôm nay  ›" />
+            android:text="Xem check-in hôm nay" />
 
         <TextView
             android:id="@+id/open_pt_schedule"
             style="@style/AccountCard"
             android:layout_marginTop="8dp"
-            android:text="Xem lịch PT  ›" />
+            android:text="Xem lịch PT" />
 
         <TextView
             style="@style/AccountHeading"
@@ -74,5 +74,11 @@
                 android:drawableTop="@drawable/ic_account_qr"
                 android:text="@string/account_scan" />
         </LinearLayout>
+
+        <TextView
+            android:id="@+id/open_admin_announcements"
+            style="@style/AccountCard"
+            android:layout_marginTop="8dp"
+            android:text="Quản lý thông báo" />
     </LinearLayout>
 </ScrollView>

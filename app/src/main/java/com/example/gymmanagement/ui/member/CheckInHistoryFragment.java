@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.fragment.app.Fragment;
-import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.gymmanagement.R;
@@ -36,7 +35,7 @@ public final class CheckInHistoryFragment extends Fragment {
     public void onViewCreated(View view, Bundle state) {
         notice = view.findViewById(R.id.checkin_notice);
         view.findViewById(R.id.checkin_back).setOnClickListener(v ->
-                NavHostFragment.findNavController(this).popBackStack());
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberHome());
         RecyclerView list = view.findViewById(R.id.checkin_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);

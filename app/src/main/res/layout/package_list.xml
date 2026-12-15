@@ -9,7 +9,7 @@
     <TextView
         android:id="@+id/package_list_title"
         style="@style/PackageFormTitle"
-        android:text="@string/account_packages" />
+        android:text="‹  Quản lý gói tập" />
 
     <LinearLayout
         android:id="@+id/package_admin_controls"

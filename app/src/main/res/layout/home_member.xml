@@ -70,12 +70,69 @@
                 android:text="@string/account_history" />
         </LinearLayout>
 
-        <TextView
-            style="@style/AccountHeading"
-            android:text="@string/account_announcements" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/AccountHeading"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="0dp"
+                android:text="@string/account_announcements" />
+            <FrameLayout
+                android:id="@+id/home_announcements_bell"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/home_card"
+                android:clickable="true"
+                android:contentDescription="Mở thông báo"
+                android:focusable="true">
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:contentDescription=""
+                    android:src="@drawable/ic_notification_bell"
+                    android:tint="@color/account_ink" />
+                <TextView
+                    android:id="@+id/home_announcements_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top|end"
+                    android:background="@drawable/notification_badge"
+                    android:minWidth="17dp"
+                    android:gravity="center"
+                    android:paddingHorizontal="4dp"
+                    android:textColor="@color/account_white"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </FrameLayout>
+        </LinearLayout>
 
         <TextView
+            android:id="@+id/home_announcements_state"
             style="@style/AccountBody"
-            android:text="@string/account_announcements_empty" />
+            android:text="Đang tải thông báo..." />
+
+        <LinearLayout
+            android:id="@+id/home_announcements_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView
+            android:id="@+id/home_announcements_retry"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="Thử lại"
+            android:textColor="@color/account_blue"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

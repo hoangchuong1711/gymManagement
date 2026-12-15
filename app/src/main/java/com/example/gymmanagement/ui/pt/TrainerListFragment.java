@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.data.repository.TrainerRepository;
+import com.google.android.material.chip.ChipGroup;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
@@ -19,14 +20,25 @@ import java.util.List;
 public final class TrainerListFragment extends Fragment {
     private final TrainerRepository repository = new TrainerRepository();
     private final List<DocumentSnapshot> trainers = new ArrayList<>();
+    private final List<DocumentSnapshot> visibleTrainers = new ArrayList<>();
     private final TrainerAdapter adapter = new TrainerAdapter();
     private ListenerRegistration listener;
     private TextView notice;
+    private int filterIndex;
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         View page = inflater.inflate(R.layout.pt_list, parent, false);
+        page.findViewById(R.id.pt_list_back).setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminHome());
         notice = page.findViewById(R.id.pt_notice);
+        ChipGroup filters = page.findViewById(R.id.pt_filters);
+        filters.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            int selected = checkedIds.isEmpty() ? R.id.pt_filter_all : checkedIds.get(0);
+            filterIndex = selected == R.id.pt_filter_active ? 1
+                    : selected == R.id.pt_filter_hidden ? 2 : 0;
+            applyFilter();
+        });
         RecyclerView list = page.findViewById(R.id.pt_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
@@ -48,9 +60,21 @@ public final class TrainerListFragment extends Fragment {
             if (result != null) {
                 trainers.addAll(result.getDocuments());
             }
-            notice.setText(trainers.isEmpty() ? "Chưa có PT. Hãy thêm PT đầu tiên." : trainers.size() + " PT");
-            adapter.notifyDataSetChanged();
+            applyFilter();
         });
+    }
+
+    private void applyFilter() {
+        visibleTrainers.clear();
+        for (DocumentSnapshot trainer : trainers) {
+            boolean active = Boolean.TRUE.equals(trainer.getBoolean("active"));
+            if (filterIndex == 1 && !active || filterIndex == 2 && active) continue;
+            visibleTrainers.add(trainer);
+        }
+        notice.setText(visibleTrainers.isEmpty()
+                ? trainers.isEmpty() ? "Chưa có PT. Hãy thêm PT đầu tiên." : "Không có PT phù hợp."
+                : visibleTrainers.size() + " PT");
+        adapter.notifyDataSetChanged();
     }
     @Override
     public void onStop() {
@@ -73,12 +97,12 @@ public final class TrainerListFragment extends Fragment {
         }
         @Override
         public int getItemCount() {
-            return trainers.size();
+            return visibleTrainers.size();
         }
 
         @Override
         public void onBindViewHolder(Row row, int position) {
-            DocumentSnapshot trainer = trainers.get(position);
+            DocumentSnapshot trainer = visibleTrainers.get(position);
             row.name.setText(trainer.getString("name"));
             row.specialty.setText(trainer.getString("specialty"));
             boolean active = Boolean.TRUE.equals(trainer.getBoolean("active"));

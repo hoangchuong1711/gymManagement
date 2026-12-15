@@ -102,6 +102,7 @@ public final class PtBookingRepository {
             booking.put("startsAt", startsAt);
             booking.put("endsAt", endsAt);
             booking.put("status", "BOOKED");
+            booking.put("sessionCharged", true);
             Map<String, Object> lock = new HashMap<>();
             lock.put("trainerId", trainerId);
             lock.put("slotGroup", group(hour));
@@ -109,7 +110,7 @@ public final class PtBookingRepository {
             lock.put("startsAt", startsAt);
             tx.set(bookingRef, booking);
             tx.set(slotRef, lock);
-            tx.update(entitlementRef, "reservedSessions", reserved + 1,
+            tx.update(entitlementRef, "usedSessions", used + 1,
                     "lastBookingId", slotId);
             return slotId;
         });

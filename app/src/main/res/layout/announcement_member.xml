@@ -1,0 +1,30 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="20dp">
+    <TextView
+        android:id="@+id/announcement_member_back"
+        style="@style/PackageFormTitle"
+        android:text="‹  Bảng tin" />
+    <TextView
+        android:id="@+id/announcement_member_state"
+        style="@style/AccountBody"
+        android:layout_marginTop="8dp" />
+    <TextView
+        android:id="@+id/announcement_member_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Thử lại"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/announcement_member_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1" />
+</LinearLayout>

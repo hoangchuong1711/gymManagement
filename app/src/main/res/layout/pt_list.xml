@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/account_background"
@@ -6,12 +7,35 @@
     android:padding="16dp">
 
     <TextView
+        android:id="@+id/pt_list_back"
         style="@style/PackageFormTitle"
-        android:text="Quản lý PT" />
+        android:text="‹  Quản lý PT" />
 
     <TextView
         style="@style/AccountBody"
         android:text="Thêm và cập nhật huấn luyện viên" />
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/pt_filters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:singleSelection="true">
+        <com.google.android.material.chip.Chip
+            android:id="@+id/pt_filter_all"
+            style="@style/PackageFilter"
+            android:checked="true"
+            android:text="Tất cả" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/pt_filter_active"
+            style="@style/PackageFilter"
+            android:text="Đang làm" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/pt_filter_hidden"
+            style="@style/PackageFilter"
+            android:text="Đã ẩn" />
+    </com.google.android.material.chip.ChipGroup>
 
     <TextView
         android:id="@+id/pt_notice"

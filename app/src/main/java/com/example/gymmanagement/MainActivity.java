@@ -137,6 +137,14 @@ public class MainActivity extends AppCompatActivity {
         if (currentRole == Role.MEMBER) open(R.id.member_pt_bookings_screen);
     }
 
+    public void openAdminAnnouncements() {
+        if (currentRole == Role.ADMIN) open(R.id.admin_announcements_screen);
+    }
+
+    public void openMemberAnnouncements() {
+        if (currentRole == Role.MEMBER) open(R.id.member_announcements_screen);
+    }
+
     public void openMemberHome() {
         if (currentRole == Role.MEMBER) open(R.id.member_home);
     }
