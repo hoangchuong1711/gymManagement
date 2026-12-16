@@ -26,6 +26,7 @@ public final class PackagesFragment extends Fragment {
     private int filterIndex;
     private String search = "";
     private TextView notice;
+    private View retry;
     private String pendingKey, pendingId;
     private boolean submitting;
 
@@ -48,6 +49,8 @@ public final class PackagesFragment extends Fragment {
         page.findViewById(R.id.package_add)
                 .setVisibility(admin ? View.VISIBLE : View.GONE);
         notice = page.findViewById(R.id.package_notice);
+        retry = page.findViewById(R.id.package_retry);
+        retry.setOnClickListener(v -> listen());
         RecyclerView list = page.findViewById(R.id.package_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
@@ -92,11 +95,22 @@ public final class PackagesFragment extends Fragment {
 
     private void listen() {
         if (listener != null) listener.remove();
+        notice.setText("Đang tải danh sách gói...");
+        retry.setVisibility(View.GONE);
         listener = repo.catalog(!admin).addSnapshotListener((snapshot, error) -> {
+            if (!isAdded() || notice == null) return;
+            if (error != null || snapshot == null) {
+                source.clear();
+                rows.clear();
+                adapter.notifyDataSetChanged();
+                notice.setText("Không tải được danh sách gói");
+                retry.setVisibility(View.VISIBLE);
+                return;
+            }
             source.clear();
-            if (snapshot != null) source.addAll(snapshot.getDocuments());
-            if (error != null) notice.setText("Không tải được danh sách gói");
-            else applyFilter();
+            source.addAll(snapshot.getDocuments());
+            retry.setVisibility(View.GONE);
+            applyFilter();
         });
     }
 
@@ -115,7 +129,8 @@ public final class PackagesFragment extends Fragment {
                     .contains(search.toLowerCase(Locale.ROOT))) continue;
             rows.add(item);
         }
-        notice.setText(rows.isEmpty() ? "Không có gói phù hợp" : rows.size() + " gói tập");
+        notice.setText(rows.isEmpty() ? source.isEmpty() ? "Chưa có gói tập" : "Không có gói phù hợp"
+                : rows.size() + " gói tập");
         adapter.notifyDataSetChanged();
     }
 
@@ -208,10 +223,8 @@ public final class PackagesFragment extends Fragment {
             ((TextView) view.findViewById(R.id.dialog_timing)).setText(timing);
             AlertDialog dialog = packageDialog(view);
             view.findViewById(R.id.dialog_secondary).setOnClickListener(v -> dialog.dismiss());
-            view.findViewById(R.id.dialog_primary).setOnClickListener(v -> {
-                dialog.dismiss();
-                purchase(d.getId(), d.getString("type"));
-            });
+            TextView confirm = view.findViewById(R.id.dialog_primary);
+            confirm.setOnClickListener(v -> purchase(d.getId(), d.getString("type"), dialog, confirm));
         }).addOnFailureListener(e -> toast("Không tải được thời hạn gói"));
     }
 
@@ -233,7 +246,7 @@ public final class PackagesFragment extends Fragment {
         }
         return dialog;
     }
-    private void purchase(String id, String type) {
+    private void purchase(String id, String type, AlertDialog dialog, TextView confirm) {
         if (submitting) return;
         String key = id;
         if (!key.equals(pendingKey)) {
@@ -244,10 +257,13 @@ public final class PackagesFragment extends Fragment {
         args.put("packageId", id);
         args.put("requestId", pendingId);
         submitting = true;
+        confirm.setEnabled(false);
+        confirm.setText("Đang xử lý...");
         repo.purchase(args).addOnCompleteListener(task -> {
             submitting = false;
             if (task.isSuccessful()) {
                 pendingKey = null;
+                dialog.dismiss();
                 toast("Đăng ký gói thành công");
                 if (("PT".equals(type) || "COMBO".equals(type)) && isAdded()) {
                     Bundle bookingArgs = new Bundle();
@@ -255,7 +271,11 @@ public final class PackagesFragment extends Fragment {
                     androidx.navigation.fragment.NavHostFragment.findNavController(this)
                             .navigate(R.id.pt_booking_screen, bookingArgs);
                 }
-            } else toast("Đăng ký chưa thành công. Vui lòng thử lại.");
+            } else {
+                confirm.setEnabled(true);
+                confirm.setText("Xác nhận");
+                toast("Đăng ký chưa thành công. Kiểm tra mạng rồi thử lại.");
+            }
         });
     }
 }

@@ -30,6 +30,7 @@ public final class AdminTodayFragment extends Fragment {
     private ListenerRegistration checkInListener;
     private ListenerRegistration memberListener;
     private TextView notice;
+    private View retry;
 
     public AdminTodayFragment() {
         super(R.layout.checkin_admin_today);
@@ -38,6 +39,8 @@ public final class AdminTodayFragment extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle state) {
         notice = view.findViewById(R.id.checkin_today_notice);
+        retry = view.findViewById(R.id.checkin_today_retry);
+        retry.setOnClickListener(v -> loadCheckIns());
         view.findViewById(R.id.checkin_today_back).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).openAdminHome());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -54,6 +57,17 @@ public final class AdminTodayFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        loadCheckIns();
+        memberListener = repository.members().addSnapshotListener((result, error) -> {
+            if (getView() == null || error != null || result == null) return;
+            adapter.setMembers(result.getDocuments());
+        });
+    }
+
+    private void loadCheckIns() {
+        if (checkInListener != null) checkInListener.remove();
+        notice.setText("Đang tải check-in hôm nay...");
+        retry.setVisibility(View.GONE);
         Calendar day = Calendar.getInstance();
         day.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         day.set(Calendar.HOUR_OF_DAY, 0);
@@ -67,15 +81,13 @@ public final class AdminTodayFragment extends Fragment {
             if (getView() == null) return;
             if (error != null || result == null) {
                 notice.setText("Không tải được check-in hôm nay");
+                retry.setVisibility(View.VISIBLE);
                 return;
             }
             adapter.setRows(result.getDocuments());
             notice.setText(result.isEmpty() ? "Hôm nay chưa có lượt check-in"
                     : result.size() + " lượt check-in hôm nay");
-        });
-        memberListener = repository.members().addSnapshotListener((result, error) -> {
-            if (getView() == null || error != null || result == null) return;
-            adapter.setMembers(result.getDocuments());
+            retry.setVisibility(View.GONE);
         });
     }
 

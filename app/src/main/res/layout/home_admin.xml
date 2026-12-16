@@ -19,9 +19,109 @@
             style="@style/AccountHeading"
             android:text="@string/account_metrics" />
 
-        <TextView
-            style="@style/AccountCard"
-            android:text="@string/account_metrics_empty" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/home_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <Spinner
+                    android:id="@+id/stats_month"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Chọn tháng thống kê" />
+
+                <Spinner
+                    android:id="@+id/stats_year"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:contentDescription="Chọn năm thống kê" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/stats_state"
+                style="@style/AccountBody"
+                android:layout_marginTop="8dp"
+                android:text="Đang tải thống kê..." />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Doanh thu"
+                        android:textColor="@color/account_ink"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/stats_revenue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="6dp"
+                        android:text="—"
+                        android:textColor="@color/account_ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/stats_purchases"
+                        style="@style/AccountBody"
+                        android:text="Giao dịch: —" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical"
+                    android:padding="8dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Hội viên mới"
+                        android:textColor="@color/account_ink"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/stats_new_members"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="6dp"
+                        android:text="—"
+                        android:textColor="@color/account_ink"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/stats_retry"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="8dp"
+                android:text="Thử tải lại"
+                android:textColor="@color/account_blue"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/open_today_checkins"
