@@ -10,6 +10,7 @@ import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.ImageButton;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
@@ -47,7 +48,7 @@ public final class PtBookingFragment extends Fragment {
     private TrainerAdapter trainerAdapter;
     private GridLayout timeContainer;
     private TextView trainerNotice, entitlementNotice, summary, bookingNotice;
-    private TextView trainerDetails;
+    private ImageButton trainerDetails;
     private View buyPackage;
     private View confirm;
 
@@ -78,6 +79,7 @@ public final class PtBookingFragment extends Fragment {
                 renderDays();
                 renderTimes();
                 renderSummary();
+                trainerDetails.setVisibility(selectedTrainerId == null ? View.GONE : View.VISIBLE);
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
@@ -274,19 +276,34 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void showTrainerDetails() {
-        for (DocumentSnapshot trainer : trainers) {
-            if (!trainer.getId().equals(selectedTrainerId)) continue;
-            String specialty = trainer.getString("specialty");
-            String phone = trainer.getString("phone");
-            String description = trainer.getString("description");
-            String details = "Chuyên môn: " + (specialty == null ? "Chưa cập nhật" : specialty)
-                    + "\nSố điện thoại: " + (phone == null ? "Chưa cập nhật" : phone)
-                    + "\n\n" + (description == null || description.isBlank()
-                    ? "Chưa có giới thiệu" : description);
-            new AlertDialog.Builder(requireContext()).setTitle(trainer.getString("name"))
-                    .setMessage(details).setPositiveButton("Đóng", null).show();
+        if (selectedTrainerId == null) {
+            android.widget.Toast.makeText(requireContext(), "Chọn PT để xem thông tin",
+                    android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
+        for (DocumentSnapshot trainer : trainers) {
+            if (!trainer.getId().equals(selectedTrainerId)) continue;
+            View profile = getLayoutInflater().inflate(R.layout.pt_trainer_profile_dialog, null);
+            ((TextView) profile.findViewById(R.id.trainer_profile_name))
+                    .setText(displayValue(trainer.getString("name")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_phone))
+                    .setText(displayValue(trainer.getString("phone")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_specialty))
+                    .setText(displayValue(trainer.getString("specialty")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_notes))
+                    .setText(displayValue(trainer.getString("description")));
+            AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(profile).create();
+            dialog.show();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            }
+            profile.findViewById(R.id.trainer_profile_close).setOnClickListener(v -> dialog.dismiss());
+            return;
+        }
+    }
+
+    private static String displayValue(String value) {
+        return value == null || value.isBlank() ? "Chưa cập nhật" : value;
     }
 
     private boolean isFree(String trainerId, Calendar day, int hour) {

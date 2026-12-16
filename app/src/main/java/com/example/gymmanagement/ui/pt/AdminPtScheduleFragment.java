@@ -2,13 +2,15 @@ package com.example.gymmanagement.ui.pt;
 
 import android.app.DatePickerDialog;
 import android.os.Bundle;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Spinner;
+import android.widget.Filter;
+import android.widget.Filterable;
 import android.widget.TextView;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.fragment.app.Fragment;
 import com.example.gymmanagement.MainActivity;
@@ -32,12 +34,13 @@ public final class AdminPtScheduleFragment extends Fragment {
     private final MemberRepository members = new MemberRepository();
     private final TrainerRepository trainers = new TrainerRepository();
     private final BookingAdapter adapter = new BookingAdapter();
-    private final List<String> trainerIds = new ArrayList<>();
-    private final List<String> trainerNames = new ArrayList<>();
+    private final List<TrainerOption> trainerOptions = new ArrayList<>();
     private ListenerRegistration bookingListener, trainerListener, memberListener;
     private Calendar day = Calendar.getInstance();
     private TextView notice;
-    private Spinner trainerFilter;
+    private MaterialAutoCompleteTextView trainerFilter;
+    private TrainerFilterAdapter trainerFilterAdapter;
+    private String selectedTrainerId = "";
 
     public AdminPtScheduleFragment() {
         super(R.layout.pt_admin_schedule);
@@ -47,6 +50,30 @@ public final class AdminPtScheduleFragment extends Fragment {
     public void onViewCreated(View view, Bundle state) {
         notice = view.findViewById(R.id.pt_schedule_notice);
         trainerFilter = view.findViewById(R.id.pt_schedule_trainer);
+        trainerFilter.setThreshold(0);
+        trainerFilter.setOnClickListener(v -> trainerFilter.showDropDown());
+        trainerFilterAdapter = new TrainerFilterAdapter(requireContext());
+        trainerFilter.setAdapter(trainerFilterAdapter);
+        trainerFilterAdapter.setOptions(trainerOptions);
+        trainerFilter.setText("", false);
+        trainerFilter.setOnItemClickListener((parent, itemView, position, id) -> {
+            TrainerOption selected = trainerFilterAdapter.getItem(position);
+            if (selected == null) return;
+            selectedTrainerId = selected.id;
+            trainerFilter.setText(selected.name, false);
+            trainerFilter.dismissDropDown();
+            adapter.filter();
+        });
+        trainerFilter.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 0 && !selectedTrainerId.isEmpty()) {
+                    selectedTrainerId = "";
+                    adapter.filter();
+                }
+            }
+            @Override public void afterTextChanged(android.text.Editable s) { }
+        });
         view.findViewById(R.id.pt_schedule_back).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).openAdminHome());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
@@ -62,12 +89,6 @@ public final class AdminPtScheduleFragment extends Fragment {
             adapter.filter();
         }, day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH)).show());
         showDate(date);
-        trainerFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override public void onItemSelected(AdapterView<?> parent, View item, int position, long id) {
-                adapter.filter();
-            }
-            @Override public void onNothingSelected(AdapterView<?> parent) {}
-        });
         RecyclerView list = view.findViewById(R.id.pt_schedule_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
@@ -91,18 +112,22 @@ public final class AdminPtScheduleFragment extends Fragment {
         });
         trainerListener = trainers.list(false).addSnapshotListener((result, error) -> {
             if (getView() == null || error != null || result == null) return;
-            trainerIds.clear();
-            trainerNames.clear();
-            trainerIds.add("");
-            trainerNames.add("Tất cả PT");
+            trainerOptions.clear();
             for (DocumentSnapshot trainer : result.getDocuments()) {
-                trainerIds.add(trainer.getId());
-                trainerNames.add(trainer.getString("name"));
+                trainerOptions.add(new TrainerOption(trainer.getId(), trainer.getString("name")));
             }
-            ArrayAdapter<String> filterAdapter = new ArrayAdapter<>(requireContext(),
-                    R.layout.pt_filter_item, trainerNames);
-            filterAdapter.setDropDownViewResource(R.layout.pt_filter_item);
-            trainerFilter.setAdapter(filterAdapter);
+            boolean selectedStillExists = false;
+            for (TrainerOption option : trainerOptions) {
+                if (selectedTrainerId.equals(option.id)) selectedStillExists = true;
+            }
+            if (!selectedStillExists) selectedTrainerId = "";
+            trainerFilterAdapter.setOptions(trainerOptions);
+            String displayedName = "";
+            for (TrainerOption option : trainerOptions) {
+                if (selectedTrainerId.equals(option.id)) displayedName = option.name;
+            }
+            trainerFilter.setText(displayedName, false);
+            adapter.filter();
         });
         memberListener = members.members().addSnapshotListener((result, error) -> {
             if (getView() == null || error != null || result == null) return;
@@ -145,15 +170,13 @@ public final class AdminPtScheduleFragment extends Fragment {
             long from = start.getTimeInMillis();
             start.add(Calendar.DAY_OF_MONTH, 1);
             long to = start.getTimeInMillis();
-            int selected = trainerFilter.getSelectedItemPosition();
-            String trainerId = selected > 0 && selected < trainerIds.size()
-                    ? trainerIds.get(selected) : "";
             for (DocumentSnapshot booking : all) {
                 Timestamp time = booking.getTimestamp("startsAt");
                 if (time == null) continue;
                 long millis = time.toDate().getTime();
                 if (millis >= from && millis < to
-                        && (trainerId.isEmpty() || trainerId.equals(booking.getString("trainerId")))) {
+                        && (selectedTrainerId.isEmpty()
+                        || selectedTrainerId.equals(booking.getString("trainerId")))) {
                     visible.add(booking);
                 }
             }
@@ -192,6 +215,64 @@ public final class AdminPtScheduleFragment extends Fragment {
                     : booked && Boolean.TRUE.equals(booking.getBoolean("sessionCharged"))
                     ? "Đã đặt · đã trừ lượt" : "Đã đặt");
         }
+    }
+
+    private static final class TrainerOption {
+        final String id;
+        final String name;
+        TrainerOption(String id, String name) {
+            this.id = id;
+            this.name = name == null || name.isBlank() ? "PT" : name;
+        }
+        @Override public String toString() { return name; }
+    }
+
+    private static final class TrainerFilterAdapter extends ArrayAdapter<TrainerOption>
+            implements Filterable {
+        private final List<TrainerOption> allOptions = new ArrayList<>();
+        private final List<TrainerOption> visibleOptions = new ArrayList<>();
+        private final Filter filter = new Filter() {
+            @Override protected FilterResults performFiltering(CharSequence constraint) {
+                String query = constraint == null ? "" : constraint.toString().trim();
+                List<TrainerOption> matches = new ArrayList<>();
+                for (TrainerOption option : allOptions) {
+                    if (query.isEmpty() || option.name.toLowerCase(Locale.ROOT)
+                            .contains(query.toLowerCase(Locale.ROOT))) matches.add(option);
+                }
+                FilterResults results = new FilterResults();
+                results.values = matches;
+                results.count = matches.size();
+                return results;
+            }
+
+            @Override protected void publishResults(CharSequence constraint, FilterResults results) {
+                visibleOptions.clear();
+                if (results.values instanceof List<?>) {
+                    for (Object value : (List<?>) results.values) {
+                        if (value instanceof TrainerOption) visibleOptions.add((TrainerOption) value);
+                    }
+                }
+                clear();
+                addAll(visibleOptions);
+                notifyDataSetChanged();
+            }
+
+            @Override public CharSequence convertResultToString(Object resultValue) {
+                return resultValue instanceof TrainerOption ? ((TrainerOption) resultValue).name : "";
+            }
+        };
+
+        TrainerFilterAdapter(Context context) {
+            super(context, R.layout.pt_filter_item, new ArrayList<>());
+        }
+
+        void setOptions(List<TrainerOption> options) {
+            allOptions.clear();
+            allOptions.addAll(options);
+            filter.filter("");
+        }
+
+        @Override public Filter getFilter() { return filter; }
     }
 
     private static final class BookingRow extends RecyclerView.ViewHolder {

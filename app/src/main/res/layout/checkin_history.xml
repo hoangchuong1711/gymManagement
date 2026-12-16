@@ -17,6 +17,15 @@
         android:layout_marginTop="12dp"
         android:text="Đang tải lịch sử..." />
 
+    <TextView
+        android:id="@+id/checkin_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Thử tải lại"
+        android:textColor="@color/account_blue"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/checkin_list"
         android:layout_width="match_parent"

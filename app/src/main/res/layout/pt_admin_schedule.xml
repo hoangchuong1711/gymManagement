@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/account_background"
@@ -17,12 +18,25 @@
         android:layout_marginTop="8dp"
         android:text="Chọn ngày" />
 
-    <Spinner
-        android:id="@+id/pt_schedule_trainer"
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/AccountInput"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:background="@drawable/home_tile" />
+        android:hint="Tất cả"
+        app:endIconMode="dropdown_menu">
+
+        <com.google.android.material.textfield.MaterialAutoCompleteTextView
+            android:id="@+id/pt_schedule_trainer"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:completionThreshold="0"
+            android:gravity="center_vertical"
+            android:inputType="text"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true" />
+    </com.google.android.material.textfield.TextInputLayout>
 
     <TextView
         android:id="@+id/pt_schedule_notice"

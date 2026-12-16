@@ -28,20 +28,32 @@
             android:visibility="gone" />
 
         <TextView style="@style/AccountHeading" android:text="01 Chọn PT" />
-        <Spinner
-            android:id="@+id/booking_trainer_picker"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:background="@drawable/pt_booking_trainer_selected"
-            android:popupBackground="@color/account_white"
-            android:spinnerMode="dropdown" />
-        <TextView
-            android:id="@+id/booking_trainer_details"
-            style="@style/AccountBody"
-            android:layout_marginTop="6dp"
-            android:text="Xem thông tin PT  ›"
-            android:textColor="@color/account_blue"
-            android:visibility="gone" />
+            android:layout_height="64dp">
+
+            <Spinner
+                android:id="@+id/booking_trainer_picker"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/pt_booking_trainer_selected"
+                android:paddingEnd="64dp"
+                android:popupBackground="@color/account_white"
+                android:spinnerMode="dropdown" />
+
+            <ImageButton
+                android:id="@+id/booking_trainer_details"
+                android:layout_width="68dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="6dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Xem thông tin PT"
+                android:padding="1dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_trainer_info"
+                android:visibility="gone" />
+        </FrameLayout>
         <TextView
             android:id="@+id/booking_trainers_empty"
             style="@style/AccountBody"

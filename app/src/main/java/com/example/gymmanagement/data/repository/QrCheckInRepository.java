@@ -7,6 +7,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentReference;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.example.gymmanagement.data.logic.CheckInRules;
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -107,31 +108,15 @@ public final class QrCheckInRepository {
             String packageName = membership.getString("packageName");
             Timestamp expiry = membership.getTimestamp("expiresAt");
             int count = (first.exists() ? 1 : 0) + (second.exists() ? 1 : 0);
-            if (!token.exists()) {
-                return CheckInOutcome.rejected("QR chưa được đồng bộ. Mở lại mã trên Member rồi quét lại.",
-                        "QR_INVALID");
-            }
-            if (!memberId.equals(token.getString("memberId"))
-                    || !scannedToken.equals(token.getString("token"))) {
-                return CheckInOutcome.rejected("Mã QR cũ không khớp với mã hiện tại. Làm mới QR rồi quét lại.",
-                        "QR_INVALID");
-            }
             Timestamp tokenExpiry = token.getTimestamp("expiresAt");
-            if (Boolean.TRUE.equals(token.getBoolean("consumed"))) {
-                return CheckInOutcome.rejected("QR này đã được sử dụng. Hãy làm mới mã.", "QR_USED");
-            }
-            if (tokenExpiry == null || tokenExpiry.toDate().getTime() <= now) {
-                return CheckInOutcome.rejected("QR đã hết hạn, hãy tạo mã mới", "QR_EXPIRED");
-            }
-            if (!user.exists() || Boolean.TRUE.equals(user.getBoolean("locked"))) {
-                return CheckInOutcome.rejected("Tài khoản hội viên đã bị khóa", "ACCOUNT_LOCKED");
-            }
-            if (!membership.exists() || expiry == null || expiry.toDate().getTime() <= now) {
-                return CheckInOutcome.rejected("Hội viên không có gói GYM còn hạn", "PACKAGE_EXPIRED");
-            }
-            if (count >= 2) {
-                return CheckInOutcome.rejected("Hội viên đã đủ 2 lượt check-in hôm nay", "DAILY_LIMIT");
-            }
+            String rejection = CheckInRules.rejectionCode(token.exists(),
+                    memberId.equals(token.getString("memberId")),
+                    scannedToken.equals(token.getString("token")),
+                    Boolean.TRUE.equals(token.getBoolean("consumed")),
+                    tokenExpiry == null ? 0 : tokenExpiry.toDate().getTime(),
+                    user.exists(), Boolean.TRUE.equals(user.getBoolean("locked")),
+                    membership.exists(), expiry == null ? 0 : expiry.toDate().getTime(), count, now);
+            if (rejection != null) return CheckInOutcome.rejected(messageFor(rejection), rejection);
 
             DocumentReference checkInRef = first.exists() ? secondCheckIn : firstCheckIn;
             Timestamp checkedInAt = new Timestamp(new Date(now));
@@ -156,6 +141,18 @@ public final class QrCheckInRepository {
 
     private static long daysRemaining(Timestamp expiry, long now) {
         return Math.max(0, (long) Math.ceil((expiry.toDate().getTime() - now) / 86_400_000d));
+    }
+
+    private static String messageFor(String code) {
+        switch (code) {
+            case "QR_INVALID": return "QR không hợp lệ hoặc chưa được đồng bộ. Hãy mở lại mã trên Member.";
+            case "QR_USED": return "QR này đã được sử dụng. Hãy làm mới mã.";
+            case "QR_EXPIRED": return "QR đã hết hạn, hãy tạo mã mới";
+            case "ACCOUNT_LOCKED": return "Tài khoản hội viên đã bị khóa";
+            case "PACKAGE_EXPIRED": return "Hội viên không có gói GYM còn hạn";
+            case "DAILY_LIMIT": return "Hội viên đã đủ 2 lượt check-in hôm nay";
+            default: return "Không thể kiểm tra check-in";
+        }
     }
 
     private static String dayKey(long millis) {
