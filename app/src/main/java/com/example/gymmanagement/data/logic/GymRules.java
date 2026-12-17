@@ -1,5 +1,5 @@
 package com.example.gymmanagement.data.logic;
-/** UI previews only. Cloud Functions must revalidate against authoritative data. */
+/** Shared calculations; Firestore Rules revalidate purchase writes. */
 public final class GymRules {
     public static final int PT_DURATION_MINUTES = 90;
     public static final long DAY_MILLIS = 86_400_000L;

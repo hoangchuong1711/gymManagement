@@ -1,0 +1,123 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <TextView
+            android:id="@+id/booking_back"
+            style="@style/PackageFormTitle"
+            android:text="‹  Đặt buổi tập PT" />
+        <TextView
+            android:id="@+id/booking_entitlement"
+            style="@style/AccountBody"
+            android:layout_marginTop="8dp"
+            android:text="Đang tải gói PT..." />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/booking_buy_package"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="Mua gói PT"
+            android:visibility="gone" />
+
+        <TextView style="@style/AccountHeading" android:text="01 Chọn HLV" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="98dp"
+            android:background="@drawable/pt_booking_card">
+
+            <Spinner
+                android:id="@+id/booking_trainer_picker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="98dp"
+                android:layout_marginEnd="58dp"
+                android:background="@android:color/transparent"
+                android:popupBackground="@color/account_white"
+                android:spinnerMode="dropdown" />
+
+            <ImageButton
+                android:id="@+id/booking_trainer_details"
+                android:layout_width="54dp"
+                android:layout_height="48dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="6dp"
+                android:background="@android:color/transparent"
+                android:contentDescription="Xem thông tin PT"
+                android:padding="1dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_trainer_info"
+                android:visibility="gone" />
+        </FrameLayout>
+        <TextView
+            android:id="@+id/booking_trainers_empty"
+            style="@style/AccountBody"
+            android:text="Đang tải huấn luyện viên..." />
+
+        <TextView style="@style/AccountHeading" android:text="02 Chọn ngày" />
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:scrollbars="none">
+            <LinearLayout
+                android:id="@+id/booking_days"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <TextView style="@style/AccountHeading" android:text="03 Chọn giờ" />
+        <TextView
+            style="@style/AccountBody"
+            android:textSize="11sp"
+            android:textColor="#718096"
+            android:text="07:00, 10:00, 13:00, 17:00, 20:00 · 90 phút/buổi" />
+        <GridLayout
+            android:id="@+id/booking_times"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:columnCount="3" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:background="@drawable/pt_booking_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView
+                style="@style/AccountBody"
+                android:text="TÓM TẮT ĐẶT LỊCH"
+                android:textColor="#64748B"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/booking_summary"
+                style="@style/AccountBody"
+                android:paddingBottom="0dp"
+                android:text="Chọn PT, ngày và giờ để xem tóm tắt" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/booking_notice"
+            style="@style/AccountBody"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/account_orange"
+            android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/booking_confirm"
+            style="@style/AccountButton"
+            android:layout_marginTop="16dp"
+            android:layout_height="52dp"
+            app:cornerRadius="12dp"
+            android:text="Xác nhận đặt lịch" />
+    </LinearLayout>
+</ScrollView>

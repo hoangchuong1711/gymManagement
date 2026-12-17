@@ -1,0 +1,11 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/booking_time_label"
+    android:layout_width="0dp"
+    android:layout_height="50dp"
+    android:layout_margin="4dp"
+    android:layout_columnWeight="1"
+    android:background="@drawable/pt_booking_card"
+    android:gravity="center"
+    android:textColor="@color/account_ink"
+    android:textSize="14sp"
+    android:textStyle="bold" />

@@ -72,9 +72,12 @@ goto fail
 
 set CLASSPATH=
 
+@rem Keep the wrapper JAR path ASCII-safe when the project directory has Unicode characters.
+pushd "%APP_HOME%"
 
 @rem Execute Gradle
-"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "%APP_HOME%\gradle\wrapper\gradle-wrapper.jar" %*
+"%JAVA_EXE%" %DEFAULT_JVM_OPTS% %JAVA_OPTS% %GRADLE_OPTS% "-Dorg.gradle.appname=%APP_BASE_NAME%" -classpath "%CLASSPATH%" -jar "gradle\wrapper\gradle-wrapper.jar" %*
+popd
 
 :end
 @rem End local scope for the variables with windows NT shell

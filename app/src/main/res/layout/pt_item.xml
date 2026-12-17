@@ -1,0 +1,78 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/pt_admin_card"
+    android:orientation="horizontal"
+    android:padding="16dp">
+    <TextView
+        android:id="@+id/pt_initials"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:background="@drawable/pt_admin_avatar"
+        android:gravity="center"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold" />
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/pt_name"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/account_ink"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/pt_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/pt_admin_status"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/pt_admin_status"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/pt_specialty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textColor="#8893A0"
+            android:textSize="12sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pt_view"
+                style="@style/PtAdminAction"
+                android:text="Xem" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pt_edit"
+                style="@style/PtAdminAction"
+                android:layout_marginHorizontal="6dp"
+                android:text="Sửa"
+                android:textColor="@color/account_blue"
+                app:backgroundTint="#EAF2FF" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pt_toggle"
+                style="@style/PtAdminAction"
+                android:text="Ẩn PT"
+                android:textColor="@color/account_orange"
+                app:backgroundTint="#FFF0E9" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,18 @@
+<resources>
+    <style name="AnnouncementFilter" parent="PackageFilter">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">center</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipEndPadding">4dp</item>
+        <item name="chipCornerRadius">24dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+    <style name="AnnouncementInput" parent="PackageFormInput">
+        <item name="android:background">@drawable/announcement_card</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/account_ink</item>
+    </style>
+</resources>

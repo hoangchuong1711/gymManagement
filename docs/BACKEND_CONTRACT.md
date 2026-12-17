@@ -1,13 +1,11 @@
-# Hợp đồng backend dự kiến
+# Hợp đồng backend và transaction
 
-Đây là thiết kế cho bước tích hợp, **chưa có Cloud Functions triển khai/deploy**.
-Interface Android: `data/remote/GymFunctions.java`.
-Hiện chỉ giữ interface; chưa có implementation gọi máy chủ.
+Tuần 1 đã chốt **không dùng Cloud Functions**. `PurchaseService` dùng Firestore transaction phía Android và `firestore.rules` kiểm tra giá, quyền, hạn, số buổi cùng các tài liệu ghi. Sơ đồ trường thực tế ở [FIRESTORE_SCHEMA.md](FIRESTORE_SCHEMA.md). Các thao tác QR và lịch PT bên dưới là hợp đồng dự kiến cho tuần 2; `GymFunctions` hiện vẫn chỉ là interface cũ, chưa được gọi.
 
 ## Quy tắc chung
 
-- Mỗi callable phải xác thực Firebase Auth, tài khoản bị khóa và quyền trên server.
-- UID lấy từ auth context; không tin role, memberId, số dư, giá hoặc thời gian điện thoại gửi.
+- Mỗi transaction phải xác thực Firebase Auth, tài khoản bị khóa và quyền qua Security Rules.
+- UID lấy từ auth; Rules đối chiếu `users`, giá gói và các tài liệu ghi cùng transaction. Thời gian máy được đối chiếu với `request.time` trong khoảng 5 phút.
 - Timestamp do server quyết định. Múi giờ nghiệp vụ: Asia/Ho_Chi_Minh.
 - requestId là khóa idempotency theo UID + thao tác; retry phải giữ nguyên.
   Lưu fingerprint payload để cùng key nhưng payload khác bị từ chối.
@@ -18,9 +16,9 @@ Hiện chỉ giữ interface; chưa có implementation gọi máy chủ.
 ## purchasePackage(packageId, trainerId?, requestId)
 
 Member nhấn Xác nhận là thanh toán mô phỏng; chưa có payment gateway.
-Server kiểm tra gói active, PT active nếu có phần PT, tài khoản không khóa.
+Transaction kiểm tra gói active, PT active nếu có phần PT, tài khoản không khóa; Rules kiểm tra lại dữ liệu ghi.
 Lưu snapshot tên, loại, giá, số ngày, số buổi tại lúc mua.
-Phần gym: expiresAt = max(serverNow, currentExpiry) + durationDays.
+Phần gym: expiresAt = max(purchasedAt, currentExpiry) + durationDays. `purchasedAt` được Rules giới hạn gần thời gian server.
 Phần PT: tạo quyền lợi gắn đúng ptId, không ghi đè quyền lợi của PT khác.
 Combo ghi purchase + membership + PT entitlement nguyên tử.
 Không cho client truyền giá hoặc hạn gói mới.
@@ -62,12 +60,18 @@ MEMBERSHIP_EXPIRED, DAILY_LIMIT_REACHED, FORBIDDEN.
 Request retry hợp lệ trả lại kết quả cũ.
 **Không cập nhật bất kỳ số buổi PT nào ở checkIn.**
 
-## completePtBooking(bookingId, requestId)
+## Trừ và hoàn lượt PT
 
-Đề xuất Admin xác nhận Member đã sử dụng buổi tập.
-Chỉ server đổi BOOKED → COMPLETED, giảm reservedSessions và tăng usedSessions
-trong cùng transaction. Xác nhận lặp không trừ thêm. Không hoàn thành lịch CANCELLED.
-Không tự coi thời gian đã trôi qua hoặc QR check-in là bằng chứng sử dụng buổi PT.
+Khi transaction đặt lịch thành công, cập nhật booking `status=BOOKED` và
+`sessionCharged=true`, tăng `usedSessions` một lượt, giữ nguyên
+`reservedSessions`. Vì vậy buổi bị trừ ngay, kể cả Member không đến.
+
+Member được hủy khi `startsAt` còn hơn 24 giờ. Nếu booking mới có
+`sessionCharged=true`, transaction hủy đổi trạng thái sang `CANCELLED`, giảm
+`usedSessions` một lượt và xóa slot. Booking cũ không có trường này được hoàn
+theo kiểu cũ bằng cách giảm `reservedSessions`. Firestore Rules kiểm tra cả hai
+nhánh để các lịch cũ vẫn dùng được. Sau hạn 24 giờ, cả app lẫn Rules từ chối
+hủy và lượt không được hoàn. Không cần Cloud Functions; check-in QR độc lập.
 
 ## Các endpoint cần bổ sung khi triển khai Admin
 
@@ -84,9 +88,10 @@ Member mới đếm theo thời điểm tạo hồ sơ trên server.
 Member chỉ đọc hồ sơ/quyền lợi/lịch/check-in của mình; được xem catalog active và bảng tin.
 Kế hoạch cá nhân tách khỏi lịch PT; chỉnh kế hoạch không được thay đổi booking.
 Không cho client tự ghi role, locked, expiresAt, purchase, PT balances,
-check-in hoặc trạng thái COMPLETED. Backend Admin SDK phải tự kiểm quyền
-vì không được bảo vệ bởi client security rules.
+check-in hoặc tự đặt trạng thái tùy ý cho booking. Rules chỉ cho Member đặt
+booking cùng slot hợp lệ và hủy booking của mình trước 24 giờ.
 
 Kiểm thử bắt buộc khi có backend: hai lượt mua retry, hai Member tranh giờ PT,
 hai Admin quét cùng QR, token hết hạn, Member khóa, hết gói, chạm giới hạn ngày,
-combo thất bại giữa chừng, hoàn thành lịch PT lặp.
+combo thất bại giữa chừng, hai Member tranh cùng slot, hủy trước hạn/hủy quá
+hạn, hoàn lượt của booking cũ và booking mới.

@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/announcement_card"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView
+        android:id="@+id/announcement_item_type"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:background="@drawable/catalog_details_background"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="3dp"
+        android:textColor="@color/account_orange"
+        android:textSize="10sp" />
+    <TextView
+        android:id="@+id/announcement_item_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="@color/account_ink"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/announcement_item_meta"
+        style="@style/AccountBody"
+        android:textColor="#8893A0"
+        android:textSize="11sp"
+        android:layout_marginTop="4dp" />
+    <TextView
+        android:id="@+id/announcement_item_body"
+        style="@style/AccountBody"
+        android:textColor="#8893A0"
+        android:textSize="12sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:layout_marginTop="6dp" />
+    <TextView
+        android:id="@+id/announcement_item_action"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:padding="8dp"
+        android:text="Ẩn thông báo"
+        android:textColor="@color/account_red"
+        android:textStyle="bold" />
+</LinearLayout>

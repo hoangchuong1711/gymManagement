@@ -1,0 +1,43 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/account_background">
+    <LinearLayout android:id="@+id/announcement_list_panel" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="24dp">
+        <TextView android:id="@+id/announcement_admin_back" style="@style/PackageFormTitle" android:text="‹  Thông báo" android:textSize="26sp" />
+        <TextView style="@style/AccountBody" android:text="Đăng và quản lý bảng tin hội viên" android:textColor="#8893A0" android:textSize="12sp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/announcement_open_form" style="@style/AccountButton" android:layout_marginTop="12dp" android:text="+ Đăng thông báo" app:cornerRadius="10dp" />
+        <LinearLayout
+            android:id="@+id/announcement_visibility"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal">
+            <com.google.android.material.chip.Chip android:id="@+id/announcement_all" style="@style/AnnouncementFilter" android:checked="true" android:text="Tất cả" />
+            <com.google.android.material.chip.Chip android:id="@+id/announcement_visible" style="@style/AnnouncementFilter" android:layout_marginHorizontal="8dp" android:text="Đang hiện" />
+            <com.google.android.material.chip.Chip android:id="@+id/announcement_hidden" style="@style/AnnouncementFilter" android:text="Đã ẩn" />
+        </LinearLayout>
+        <Spinner android:id="@+id/announcement_admin_filter" android:layout_width="match_parent" android:layout_height="44dp" android:background="@drawable/announcement_card" />
+        <TextView android:id="@+id/announcement_admin_state" style="@style/AccountBody" android:layout_marginTop="12dp" android:textSize="11sp" android:textColor="#8893A0" />
+        <TextView android:id="@+id/announcement_admin_retry" style="@style/AccountBody" android:text="Thử lại" android:visibility="gone" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/announcement_admin_list" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    </LinearLayout>
+    <ScrollView android:id="@+id/announcement_form_panel" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+            <TextView android:id="@+id/announcement_form_back" style="@style/PackageFormTitle" android:text="‹  Đăng thông báo" android:textSize="24sp" />
+            <TextView style="@style/AccountBody" android:text="Nội dung sẽ hiển thị trong bảng tin" android:textColor="#8893A0" android:textSize="12sp" />
+            <TextView style="@style/PackageFormLabel" android:text="TIÊU ĐỀ" />
+            <EditText android:id="@+id/announcement_admin_title" style="@style/AnnouncementInput" android:hint="Ví dụ: Thay đổi giờ hoạt động" android:inputType="text" android:maxLength="120" android:singleLine="true" />
+            <TextView style="@style/PackageFormLabel" android:text="LOẠI THÔNG BÁO" />
+            <com.google.android.material.chip.ChipGroup android:id="@+id/announcement_types" android:layout_width="match_parent" android:layout_height="wrap_content" app:singleSelection="true" app:selectionRequired="true">
+                <com.google.android.material.chip.Chip android:id="@+id/announcement_type_0" style="@style/PackageFilter" android:text="Tạm nghỉ" />
+                <com.google.android.material.chip.Chip android:id="@+id/announcement_type_1" style="@style/PackageFilter" android:text="Bảo trì" />
+                <com.google.android.material.chip.Chip android:id="@+id/announcement_type_2" style="@style/PackageFilter" android:text="Đổi giờ" />
+                <com.google.android.material.chip.Chip android:id="@+id/announcement_type_3" style="@style/PackageFilter" android:text="Ưu đãi" />
+                <com.google.android.material.chip.Chip android:id="@+id/announcement_type_4" style="@style/PackageFilter" android:text="Khác" />
+            </com.google.android.material.chip.ChipGroup>
+            <TextView style="@style/PackageFormLabel" android:text="NỘI DUNG" />
+            <EditText android:id="@+id/announcement_admin_body" style="@style/AnnouncementInput" android:layout_height="220dp" android:gravity="top|start" android:hint="Nhập nội dung thông báo..." android:inputType="textMultiLine" android:maxLength="2000" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/announcement_admin_publish" style="@style/AccountButton" android:layout_marginTop="20dp" android:text="Đăng ngay" app:cornerRadius="10dp" />
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

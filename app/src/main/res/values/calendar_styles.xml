@@ -1,0 +1,9 @@
+<resources>
+    <style name="CalendarPlanDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/CalendarPlanDialogShape</item>
+    </style>
+    <style name="CalendarPlanDialogShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+</resources>

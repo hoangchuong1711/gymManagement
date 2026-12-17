@@ -1,0 +1,294 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <TextView
+            android:id="@+id/title"
+            style="@style/AccountTitle"
+            android:text="Tổng quan quản trị" />
+        <TextView
+            android:id="@+id/admin_overview_date"
+            style="@style/AdminOverviewLabel"
+            android:text="" />
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="16dp"
+            android:background="#E2E8F0" />
+        <TextView
+            style="@style/AdminOverviewLabel"
+            android:text="TỔNG QUAN" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout style="@style/AdminOverviewMetric">
+                <TextView
+                    style="@style/AdminOverviewLabel"
+                    android:text="Tổng hội viên" />
+                <TextView
+                    android:id="@+id/admin_total_members"
+                    style="@style/AdminOverviewValue"
+                    android:text="—" />
+                <TextView
+                    style="@style/AdminOverviewAccent"
+                    android:text="Hôm nay" />
+            </LinearLayout>
+            <LinearLayout style="@style/AdminOverviewMetric">
+                <TextView
+                    style="@style/AdminOverviewLabel"
+                    android:text="Lượt vào hôm nay" />
+                <TextView
+                    android:id="@+id/admin_today_visits"
+                    style="@style/AdminOverviewValue"
+                    android:text="—" />
+                <TextView
+                    style="@style/AdminOverviewAccent"
+                    android:text="Hôm nay" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <LinearLayout style="@style/AdminOverviewMetric">
+                <TextView
+                    style="@style/AdminOverviewLabel"
+                    android:text="Doanh thu tháng" />
+                <TextView
+                    android:id="@+id/admin_month_revenue"
+                    style="@style/AdminOverviewValue"
+                    android:text="—" />
+                <TextView
+                    style="@style/AdminOverviewAccent"
+                    android:text="Tháng này" />
+            </LinearLayout>
+            <LinearLayout style="@style/AdminOverviewMetric">
+                <TextView
+                    style="@style/AdminOverviewLabel"
+                    android:text="Hội viên mới" />
+                <TextView
+                    android:id="@+id/admin_new_members"
+                    style="@style/AdminOverviewValue"
+                    android:text="—" />
+                <TextView
+                    style="@style/AdminOverviewAccent"
+                    android:text="Tháng này" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            style="@style/AccountHeading"
+            android:text="Tổng quan doanh thu" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/admin_overview_card">
+            <TextView
+                android:id="@+id/admin_revenue_total"
+                style="@style/AdminOverviewValue"
+                android:text="—" />
+            <TextView
+                style="@style/AdminOverviewLabel"
+                android:text="Doanh thu theo tuần · Tháng này" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="132dp"
+                    android:layout_weight="1"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="104dp">
+                        <View
+                            android:id="@+id/admin_bar_0"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/admin_revenue_bar"
+                            android:scaleY="0" />
+                    </FrameLayout>
+                    <TextView
+                        style="@style/AdminOverviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="T1" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="132dp"
+                    android:layout_weight="1"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="104dp">
+                        <View
+                            android:id="@+id/admin_bar_1"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/admin_revenue_bar"
+                            android:scaleY="0" />
+                    </FrameLayout>
+                    <TextView
+                        style="@style/AdminOverviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="T2" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="132dp"
+                    android:layout_weight="1"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="104dp">
+                        <View
+                            android:id="@+id/admin_bar_2"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/admin_revenue_bar"
+                            android:scaleY="0" />
+                    </FrameLayout>
+                    <TextView
+                        style="@style/AdminOverviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="T3" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="132dp"
+                    android:layout_weight="1"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="104dp">
+                        <View
+                            android:id="@+id/admin_bar_3"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/admin_revenue_bar"
+                            android:scaleY="0" />
+                    </FrameLayout>
+                    <TextView
+                        style="@style/AdminOverviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="T4" />
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="132dp"
+                    android:layout_weight="1"
+                    android:gravity="bottom|center_horizontal"
+                    android:orientation="vertical">
+                    <FrameLayout
+                        android:layout_width="24dp"
+                        android:layout_height="104dp">
+                        <View
+                            android:id="@+id/admin_bar_4"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:background="@drawable/admin_revenue_bar"
+                            android:scaleY="0" />
+                    </FrameLayout>
+                    <TextView
+                        style="@style/AdminOverviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="T5" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/AccountHeading"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="Lần vào gần đây" />
+            <TextView
+                android:id="@+id/open_today_checkins"
+                style="@style/AdminOverviewAccent"
+                android:textSize="16sp"
+                android:layout_width="wrap_content"
+                android:paddingVertical="16dp"
+                android:text="Xem tất cả" />
+        </LinearLayout>
+        <TextView
+            android:id="@+id/admin_recent_state"
+            style="@style/AdminOverviewLabel"
+            android:text="Đang tải lượt vào..." />
+        <LinearLayout
+            android:id="@+id/admin_recent_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+        <TextView
+            style="@style/AccountHeading"
+            android:text="@string/account_shortcuts" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_package"
+                android:id="@+id/open_packages"
+                android:text="@string/account_packages" />
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_members"
+                android:drawableTop="@drawable/ic_account_profile"
+                android:text="@string/account_members" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_trainers"
+                android:drawableTop="@drawable/ic_account_profile"
+                android:text="@string/account_trainers" />
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_admin_qr"
+                android:drawableTop="@drawable/ic_account_qr"
+                android:text="@string/account_scan" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/open_pt_schedule"
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_account_calendar"
+                android:text="Lịch PT" />
+            <TextView
+                android:id="@+id/open_admin_announcements"
+                style="@style/AccountTile"
+                android:drawableTop="@drawable/ic_notification_bell"
+                android:text="Thông báo" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

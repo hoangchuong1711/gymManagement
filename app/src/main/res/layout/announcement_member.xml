@@ -1,0 +1,67 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/account_background"
+    android:orientation="vertical"
+    android:padding="24dp">
+    <TextView
+        android:id="@+id/announcement_member_back"
+        style="@style/PackageFormTitle"
+        android:text="‹  Thông báo"
+        android:contentDescription="Quay lại Trang chủ"
+        android:minHeight="48dp"
+        android:gravity="center_vertical" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="Thông báo mới nhất từ phòng tập"
+        android:textColor="#7C8CA5"
+        android:textSize="14sp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:background="@drawable/bulletin_note"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Lưu ý"
+            android:textColor="#2563EB"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Theo dõi giờ hoạt động và lịch tạm nghỉ."
+            android:textColor="#7C8CA5"
+            android:textSize="12sp" />
+    </LinearLayout>
+    <TextView
+        android:id="@+id/announcement_member_state"
+        style="@style/AccountBody"
+        android:layout_marginTop="24dp"
+        android:textColor="#64748B"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+    <TextView
+        android:id="@+id/announcement_member_retry"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:padding="8dp"
+        android:text="Thử lại"
+        android:textColor="@color/account_blue"
+        android:textStyle="bold"
+        android:visibility="gone" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/announcement_member_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:clipToPadding="false"
+        android:layout_weight="1" />
+</LinearLayout>
