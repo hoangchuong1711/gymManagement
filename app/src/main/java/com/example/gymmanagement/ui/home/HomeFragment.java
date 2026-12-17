@@ -4,6 +4,9 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.TextView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -22,6 +25,9 @@ public final class HomeFragment extends Fragment {
     private View announcementBell, announcementRetry;
     private TextView announcementBadge;
     private TextView announcementState;
+    private Spinner statsMonth, statsYear;
+    private TextView statsState, statsRevenue, statsPurchases, statsNewMembers, statsRetry;
+    private int statsRequest;
     private final java.util.Set<String> announcementReadIds = new java.util.HashSet<>();
     private final java.util.List<com.google.firebase.firestore.DocumentSnapshot> homeAnnouncements =
             new java.util.ArrayList<>();
@@ -33,6 +39,7 @@ public final class HomeFragment extends Fragment {
             adminOverview.start();
         }
         TextView card = requireView().findViewById(R.id.membership_status);
+        setupAdminStats(requireView());
         String uid = com.google.firebase.auth.FirebaseAuth.getInstance().getUid();
         if (card != null && uid != null) {
             TextView expiryLabel = requireView().findViewById(R.id.home_membership_expiry);
@@ -102,7 +109,84 @@ public final class HomeFragment extends Fragment {
         if (announcementReads != null) announcementReads.remove();
         announcements = null;
         announcementReads = null;
+        statsRequest++;
         super.onStop();
+    }
+
+    private void setupAdminStats(View view) {
+        statsMonth = view.findViewById(R.id.stats_month);
+        statsYear = view.findViewById(R.id.stats_year);
+        statsState = view.findViewById(R.id.stats_state);
+        statsRevenue = view.findViewById(R.id.stats_revenue);
+        statsPurchases = view.findViewById(R.id.stats_purchases);
+        statsNewMembers = view.findViewById(R.id.stats_new_members);
+        statsRetry = view.findViewById(R.id.stats_retry);
+        if (statsMonth == null || statsYear == null) return;
+
+        String[] months = {"Tháng 1", "Tháng 2", "Tháng 3", "Tháng 4", "Tháng 5", "Tháng 6",
+                "Tháng 7", "Tháng 8", "Tháng 9", "Tháng 10", "Tháng 11", "Tháng 12"};
+        java.util.Calendar now = java.util.Calendar.getInstance(
+                java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        int currentYear = now.get(java.util.Calendar.YEAR);
+        java.util.List<String> years = new java.util.ArrayList<>();
+        for (int year = currentYear - 5; year <= currentYear + 1; year++) years.add(String.valueOf(year));
+        ArrayAdapter<String> monthAdapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, months);
+        monthAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        statsMonth.setAdapter(monthAdapter);
+        ArrayAdapter<String> yearAdapter = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, years);
+        yearAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        statsYear.setAdapter(yearAdapter);
+        statsMonth.setSelection(now.get(java.util.Calendar.MONTH));
+        statsYear.setSelection(years.indexOf(String.valueOf(currentYear)));
+        AdapterView.OnItemSelectedListener selectionChanged = new AdapterView.OnItemSelectedListener() {
+            @Override public void onItemSelected(AdapterView<?> parent, View item, int position, long id) {
+                loadAdminStats();
+            }
+            @Override public void onNothingSelected(AdapterView<?> parent) { }
+        };
+        statsMonth.setOnItemSelectedListener(selectionChanged);
+        statsYear.setOnItemSelectedListener(selectionChanged);
+        statsRetry.setOnClickListener(v -> loadAdminStats());
+        loadAdminStats();
+    }
+
+    private void loadAdminStats() {
+        if (statsMonth == null || statsYear == null || !isAdded()) return;
+        int month = statsMonth.getSelectedItemPosition();
+        Object selectedYear = statsYear.getSelectedItem();
+        if (month < 0 || selectedYear == null) return;
+        int request = ++statsRequest;
+        statsState.setText("Đang tải thống kê...");
+        statsRetry.setVisibility(View.GONE);
+        statsRevenue.setText("—");
+        statsPurchases.setText("Giao dịch: —");
+        statsNewMembers.setText("—");
+        new com.example.gymmanagement.data.repository.AdminStatsRepository()
+                .loadMonth(Integer.parseInt(selectedYear.toString()), month)
+                .addOnCompleteListener(task -> {
+                    if (!isAdded() || getView() == null || request != statsRequest) return;
+                    if (!task.isSuccessful() || task.getResult() == null) {
+                        statsState.setText("Không tải được thống kê tháng này");
+                        statsRetry.setVisibility(View.VISIBLE);
+                        return;
+                    }
+                    com.example.gymmanagement.data.repository.AdminStatsRepository.MonthlyStats result =
+                            task.getResult();
+                    java.text.NumberFormat number = java.text.NumberFormat.getNumberInstance(
+                            java.util.Locale.forLanguageTag("vi-VN"));
+                    statsRevenue.setText(number.format(result.revenueVnd) + " ₫");
+                    statsPurchases.setText("Giao dịch: " + result.purchaseCount);
+                    statsNewMembers.setText(String.valueOf(result.newMemberCount));
+                    statsState.setText(result.purchaseCount == 0 && result.newMemberCount == 0
+                            ? "Chưa có giao dịch hoặc hội viên mới trong tháng này"
+                            : monthsLabel(month) + " " + selectedYear);
+                });
+    }
+
+    private static String monthsLabel(int month) {
+        return "Tháng " + (month + 1);
     }
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         AccountViewModel model = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);

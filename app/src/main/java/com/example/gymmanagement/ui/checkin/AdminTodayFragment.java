@@ -73,6 +73,17 @@ public final class AdminTodayFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        loadCheckIns();
+        memberListener = repository.members().addSnapshotListener((result, error) -> {
+            if (getView() == null || error != null || result == null) return;
+            adapter.setMembers(result.getDocuments());
+        });
+    }
+
+    private void loadCheckIns() {
+        if (checkInListener != null) checkInListener.remove();
+        notice.setText("Đang tải check-in hôm nay...");
+        retry.setVisibility(View.GONE);
         Calendar day = Calendar.getInstance();
         day.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
         day.set(Calendar.HOUR_OF_DAY, 0);
@@ -87,6 +98,7 @@ public final class AdminTodayFragment extends Fragment {
             if (error != null || result == null) {
                 notice.setVisibility(View.VISIBLE);
                 notice.setText("Không tải được check-in hôm nay");
+                retry.setVisibility(View.VISIBLE);
                 return;
             }
             adapter.setRows(result.getDocuments());

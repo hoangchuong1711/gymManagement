@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/account_background"
@@ -56,10 +57,10 @@
             android:contentDescription="Tuần sau" />
     </LinearLayout>
 
-    <Spinner
-        android:id="@+id/pt_schedule_trainer"
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/AccountInput"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:background="@drawable/pt_schedule_card" />
 

@@ -26,6 +26,7 @@ public final class CheckInHistoryFragment extends Fragment {
     private final CheckInAdapter adapter = new CheckInAdapter();
     private ListenerRegistration listener;
     private TextView notice;
+    private View retry;
 
     public CheckInHistoryFragment() {
         super(R.layout.checkin_history);
@@ -34,6 +35,8 @@ public final class CheckInHistoryFragment extends Fragment {
     @Override
     public void onViewCreated(View view, Bundle state) {
         notice = view.findViewById(R.id.checkin_notice);
+        retry = view.findViewById(R.id.checkin_retry);
+        retry.setOnClickListener(v -> loadHistory());
         view.findViewById(R.id.checkin_back).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberHome());
         RecyclerView list = view.findViewById(R.id.checkin_list);
@@ -44,16 +47,25 @@ public final class CheckInHistoryFragment extends Fragment {
     @Override
     public void onStart() {
         super.onStart();
+        loadHistory();
+    }
+
+    private void loadHistory() {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
+        if (listener != null) listener.remove();
+        notice.setText("Đang tải lịch sử check-in...");
+        retry.setVisibility(View.GONE);
         listener = repository.checkIns(uid).addSnapshotListener((result, error) -> {
             if (getView() == null) return;
             if (error != null || result == null) {
                 notice.setText("Không tải được lịch sử check-in");
+                retry.setVisibility(View.VISIBLE);
                 return;
             }
             adapter.setRows(result.getDocuments());
             notice.setText(result.isEmpty() ? "Chưa có lượt check-in" : "");
+            retry.setVisibility(View.GONE);
         });
     }
 

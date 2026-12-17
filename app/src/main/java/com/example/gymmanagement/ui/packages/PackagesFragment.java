@@ -44,6 +44,8 @@ public final class PackagesFragment extends Fragment {
         page.findViewById(R.id.package_add)
                 .setVisibility(admin ? View.VISIBLE : View.GONE);
         notice = page.findViewById(R.id.package_notice);
+        retry = page.findViewById(R.id.package_retry);
+        retry.setOnClickListener(v -> listen());
         RecyclerView list = page.findViewById(R.id.package_list);
         catalogLayout = new GridLayoutManager(requireContext(), !admin && memberFilter == 1 ? 2 : 1);
         list.setLayoutManager(catalogLayout);
@@ -106,12 +108,14 @@ public final class PackagesFragment extends Fragment {
 
     private void listen() {
         if (listener != null) listener.remove();
+        notice.setText("Đang tải danh sách gói...");
+        retry.setVisibility(View.GONE);
         listener = repo.catalog(!admin).addSnapshotListener((snapshot, error) -> {
             if (getView() == null) return;
             source.clear();
-            if (snapshot != null) source.addAll(snapshot.getDocuments());
-            if (error != null) notice.setText("Không tải được danh sách gói");
-            else applyFilter();
+            source.addAll(snapshot.getDocuments());
+            retry.setVisibility(View.GONE);
+            applyFilter();
         });
     }
 

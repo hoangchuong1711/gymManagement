@@ -91,6 +91,11 @@ public class MainActivity extends AppCompatActivity {
             open(admin ? R.id.admin_home : R.id.member_home);
         }
         syncNavigation(nav.getCurrentDestination().getId());
+        navigation.post(() -> {
+            if (currentRole != null && nav.getCurrentDestination() != null) {
+                syncNavigation(nav.getCurrentDestination().getId());
+            }
+        });
     }
 
     public void openPackages() {
@@ -171,7 +176,11 @@ public class MainActivity extends AppCompatActivity {
                 || screen == R.id.package_purchase_screen)
                 ? R.id.nav_packages : HOME;
         Menu menu = navigation.getMenu();
-        if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);
+        if (menu.findItem(item) != null) {
+            menu.findItem(item).setChecked(true);
+            navigation.refreshDrawableState();
+            navigation.invalidate();
+        }
     }
 
     private void open(int screen) {
