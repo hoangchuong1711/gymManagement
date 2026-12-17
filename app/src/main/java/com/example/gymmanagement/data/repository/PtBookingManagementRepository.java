@@ -27,13 +27,21 @@ public final class PtBookingManagementRepository {
             }
             DocumentReference entitlementRef = db.collection("ptEntitlements")
                     .document(booking.getString("entitlementId"));
-            DocumentReference slotRef = db.collection("ptSlots").document(bookingId);
+            String slotId = booking.getString("slotId");
+            // Old reservations used their slot ID as the booking ID.
+            DocumentReference slotRef = db.collection("ptSlots")
+                    .document(slotId == null ? bookingId : slotId);
+            DocumentReference memberSlotRef = db.collection("ptMemberSlots").document(uid)
+                    .collection("slots").document(PtBookingRepository.memberSlotId(startsAt));
             DocumentSnapshot entitlement = transaction.get(entitlementRef);
             DocumentSnapshot slot = transaction.get(slotRef);
+            DocumentSnapshot memberSlot = transaction.get(memberSlotRef);
             Long used = entitlement.getLong("usedSessions");
             Long reserved = entitlement.getLong("reservedSessions");
             boolean sessionCharged = Boolean.TRUE.equals(booking.getBoolean("sessionCharged"));
             if (!entitlement.exists() || used == null || reserved == null || !slot.exists()
+                    || !bookingId.equals(slot.getString("bookingId"))
+                    || (memberSlot.exists() && !bookingId.equals(memberSlot.getString("bookingId")))
                     || sessionCharged && used <= 0 || !sessionCharged && reserved <= 0) {
                 throw new IllegalStateException("Không thể hoàn lại buổi PT cho lịch này");
             }
@@ -46,6 +54,7 @@ public final class PtBookingManagementRepository {
                         "lastBookingId", bookingId);
             }
             transaction.delete(slotRef);
+            if (memberSlot.exists()) transaction.delete(memberSlotRef);
             return null;
         });
     }

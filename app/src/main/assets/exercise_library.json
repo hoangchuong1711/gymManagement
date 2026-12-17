@@ -1,0 +1,152 @@
+[
+  {
+    "group": "Ngực",
+    "name": "Đẩy ngực tạ đòn",
+    "detail": "Tạ đòn · Đa khớp"
+  },
+  {
+    "group": "Ngực",
+    "name": "Đẩy ngực dốc tạ đơn",
+    "detail": "Tạ đơn · Đa khớp"
+  },
+  {
+    "group": "Ngực",
+    "name": "Ép ngực dây cáp",
+    "detail": "Dây cáp · Cô lập"
+  },
+  {
+    "group": "Ngực",
+    "name": "Chống đẩy",
+    "detail": "Trọng lượng cơ thể"
+  },
+  {
+    "group": "Ngực",
+    "name": "Nhún xà kép",
+    "detail": "Trọng lượng cơ thể · Đa khớp"
+  },
+  {
+    "group": "Lưng",
+    "name": "Kéo xô trước",
+    "detail": "Máy cáp · Đa khớp"
+  },
+  {
+    "group": "Lưng",
+    "name": "Kéo cáp ngồi",
+    "detail": "Dây cáp · Đa khớp"
+  },
+  {
+    "group": "Lưng",
+    "name": "Kéo tạ đơn một tay",
+    "detail": "Tạ đơn · Đa khớp"
+  },
+  {
+    "group": "Lưng",
+    "name": "Hít xà đơn",
+    "detail": "Trọng lượng cơ thể"
+  },
+  {
+    "group": "Lưng",
+    "name": "Kéo tạ đòn gập người",
+    "detail": "Tạ đòn · Đa khớp"
+  },
+  {
+    "group": "Vai",
+    "name": "Đẩy vai tạ đơn",
+    "detail": "Tạ đơn · Đa khớp"
+  },
+  {
+    "group": "Vai",
+    "name": "Nâng tạ ngang",
+    "detail": "Tạ đơn · Cô lập"
+  },
+  {
+    "group": "Vai",
+    "name": "Nâng tạ trước",
+    "detail": "Tạ đơn · Cô lập"
+  },
+  {
+    "group": "Vai",
+    "name": "Kéo cáp ngang mặt",
+    "detail": "Dây cáp · Cô lập"
+  },
+  {
+    "group": "Vai",
+    "name": "Ép vai sau trên máy",
+    "detail": "Máy tập · Cô lập"
+  },
+  {
+    "group": "Tay",
+    "name": "Cuốn tay trước tạ đơn",
+    "detail": "Tạ đơn · Cô lập"
+  },
+  {
+    "group": "Tay",
+    "name": "Cuốn tay trước tạ đòn",
+    "detail": "Tạ đòn · Cô lập"
+  },
+  {
+    "group": "Tay",
+    "name": "Cuốn tạ kiểu búa",
+    "detail": "Tạ đơn · Cô lập"
+  },
+  {
+    "group": "Tay",
+    "name": "Duỗi tay sau dây cáp",
+    "detail": "Dây cáp · Cô lập"
+  },
+  {
+    "group": "Tay",
+    "name": "Duỗi tay sau qua đầu",
+    "detail": "Tạ đơn · Cô lập"
+  },
+  {
+    "group": "Chân",
+    "name": "Squat tạ đòn",
+    "detail": "Tạ đòn · Đa khớp"
+  },
+  {
+    "group": "Chân",
+    "name": "Đạp đùi",
+    "detail": "Máy tập · Đa khớp"
+  },
+  {
+    "group": "Chân",
+    "name": "Chùng chân tạ đơn",
+    "detail": "Tạ đơn · Đa khớp"
+  },
+  {
+    "group": "Chân",
+    "name": "Gập đùi sau",
+    "detail": "Máy tập · Cô lập"
+  },
+  {
+    "group": "Chân",
+    "name": "Nhón bắp chân",
+    "detail": "Máy tập · Cô lập"
+  },
+  {
+    "group": "Bụng",
+    "name": "Gập bụng",
+    "detail": "Trọng lượng cơ thể"
+  },
+  {
+    "group": "Bụng",
+    "name": "Nâng gối treo xà",
+    "detail": "Trọng lượng cơ thể"
+  },
+  {
+    "group": "Bụng",
+    "name": "Gập bụng dây cáp",
+    "detail": "Dây cáp · Cô lập"
+  },
+  {
+    "group": "Bụng",
+    "name": "Gập bụng đạp xe",
+    "detail": "Trọng lượng cơ thể"
+  },
+  {
+    "group": "Bụng",
+    "name": "Gập bụng ngược",
+    "detail": "Trọng lượng cơ thể"
+  }
+]

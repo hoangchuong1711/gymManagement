@@ -32,6 +32,12 @@ public final class MemberAnnouncementsFragment extends Fragment {
     @Override public void onViewCreated(View view, Bundle savedState) {
         view.findViewById(R.id.announcement_member_back).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).openMemberHome());
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() {
+                        ((MainActivity) requireActivity()).openMemberHome();
+                    }
+                });
         state = view.findViewById(R.id.announcement_member_state);
         retry = view.findViewById(R.id.announcement_member_retry);
         RecyclerView list = view.findViewById(R.id.announcement_member_list);
@@ -79,14 +85,14 @@ public final class MemberAnnouncementsFragment extends Fragment {
         announcementsListener = repository.activeAnnouncements().addSnapshotListener((snapshot, error) -> {
             if (getView() == null) return;
             if (error != null || snapshot == null) {
-                state.setText("Không tải được bảng tin.");
+                state.setText("Không tải được thông báo.");
                 retry.setVisibility(View.VISIBLE);
                 return;
             }
             List<DocumentSnapshot> items = new ArrayList<>(snapshot.getDocuments());
             items.sort(Comparator.comparingLong(MemberAnnouncementsFragment::createdAt).reversed());
             adapter.submit(items);
-            state.setText(items.isEmpty() ? "Chưa có thông báo mới." : "Thông báo mới nhất");
+            state.setText(items.isEmpty() ? "Chưa có thông báo mới." : "MỚI NHẤT");
             retry.setVisibility(View.GONE);
         });
     }
@@ -102,8 +108,7 @@ public final class MemberAnnouncementsFragment extends Fragment {
                 if (getView() != null) adapter.notifyDataSetChanged();
             });
         }
-        new AlertDialog.Builder(requireContext()).setTitle(item.getString("title"))
-                .setMessage(item.getString("body")).setPositiveButton("Đóng", null).show();
+        AnnouncementDetails.show(requireContext(), item);
     }
 
     private static long createdAt(DocumentSnapshot item) {

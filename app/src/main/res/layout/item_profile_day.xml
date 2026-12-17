@@ -1,10 +1,10 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="40dp">
+    android:layout_height="32dp">
     <TextView
         android:id="@+id/profile_day_label"
         android:layout_width="match_parent"
-        android:layout_height="32dp"
+        android:layout_height="26dp"
         android:layout_gravity="top"
         android:background="@drawable/home_tile"
         android:gravity="center"

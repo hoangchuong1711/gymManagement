@@ -37,6 +37,7 @@ public final class MemberQrFragment extends Fragment {
     private int issueGeneration;
     private long expiresAtMillis;
     private boolean issuing;
+    private final java.util.List<com.google.firebase.firestore.ListenerRegistration> readinessListeners = new java.util.ArrayList<>();
     private final Runnable countdown = new Runnable() {
         @Override public void run() {
             if (!isAdded() || status == null || expiresAtMillis == 0) return;
@@ -54,6 +55,71 @@ public final class MemberQrFragment extends Fragment {
     };
 
     public MemberQrFragment() { super(R.layout.checkin_member_qr); }
+
+    @Override public void onStart() {
+        super.onStart();
+        observeReadiness();
+    }
+
+    @Override public void onStop() {
+        for (com.google.firebase.firestore.ListenerRegistration listener : readinessListeners) listener.remove();
+        readinessListeners.clear();
+        super.onStop();
+    }
+
+    private void observeReadiness() {
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) return;
+        com.example.gymmanagement.data.repository.MemberRepository members =
+                new com.example.gymmanagement.data.repository.MemberRepository();
+        readinessListeners.add(members.member(uid).addSnapshotListener((doc, error) -> {
+            if (getView() == null) return;
+            Boolean active = error != null || doc == null ? null
+                    : doc.exists() && "MEMBER".equals(doc.getString("role")) && !Boolean.TRUE.equals(doc.getBoolean("locked"));
+            setCheck(R.id.member_qr_check_account, active, "Tài khoản hoạt động", "Tài khoản không thể check-in", "Chưa xác minh được tài khoản");
+            if (doc != null && doc.exists()) name.setText(doc.getString("name"));
+        }));
+        readinessListeners.add(members.membership(uid).addSnapshotListener((doc, error) -> {
+            if (getView() == null) return;
+            com.google.firebase.Timestamp expiry = doc == null ? null : doc.getTimestamp("expiresAt");
+            Boolean active = error != null || doc == null ? null
+                    : doc.exists() && expiry != null && expiry.toDate().getTime() > System.currentTimeMillis();
+            setCheck(R.id.member_qr_check_package, active, "Gói tập còn hiệu lực", "Chưa có gói GYM còn hạn", "Chưa xác minh được gói tập");
+            TextView badge = getView().findViewById(R.id.member_qr_active);
+            badge.setSelected(Boolean.TRUE.equals(active));
+            badge.setActivated(Boolean.FALSE.equals(active));
+            badge.setText(active == null ? "CHƯA XÁC MINH" : active ? "ĐANG HOẠT ĐỘNG" : "KHÔNG CÒN HẠN");
+            if (error == null && doc != null) {
+                membership.setText(doc.exists() ? doc.getString("packageName") : "Chưa có gói tập");
+                long days = expiry == null ? 0 : com.example.gymmanagement.data.logic.GymRules.remainingDays(
+                        expiry.toDate().getTime(), System.currentTimeMillis());
+                ((TextView) getView().findViewById(R.id.member_qr_days)).setText(Boolean.TRUE.equals(active) ? "Còn " + days + " ngày" : "");
+            }
+        }));
+        readinessListeners.add(members.checkIns(uid).addSnapshotListener((rows, error) -> {
+            if (getView() == null) return;
+            if (error != null || rows == null) {
+                setCheck(R.id.member_qr_check_visits, null, "", "", "Chưa xác minh được lượt vào");
+                return;
+            }
+            java.text.SimpleDateFormat dayFormat = new java.text.SimpleDateFormat("yyyyMMdd", Locale.ROOT);
+            dayFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            String today = dayFormat.format(new java.util.Date());
+            int count = 0;
+            for (com.google.firebase.firestore.DocumentSnapshot row : rows) {
+                if (today.equals(row.getString("dayKey"))) count++;
+            }
+            setCheck(R.id.member_qr_check_visits, count < 2, "Còn " + Math.max(0, 2 - count) + " lượt vào hôm nay",
+                    "Đã hết 2 lượt vào hôm nay", "");
+        }));
+    }
+
+    private void setCheck(int id, Boolean passed, String yes, String no, String unknown) {
+        TextView line = getView().findViewById(id);
+        line.setSelected(Boolean.TRUE.equals(passed));
+        line.setActivated(Boolean.FALSE.equals(passed));
+        line.setText(passed == null ? "• " + unknown : passed ? "✓ " + yes : "✕ " + no);
+    }
 
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         name = view.findViewById(R.id.member_qr_name);
@@ -135,7 +201,8 @@ public final class MemberQrFragment extends Fragment {
             expiresAtMillis = info.expiresAtMillis;
             String uid = FirebaseAuth.getInstance().getUid();
             name.setText(info.memberName);
-            membership.setText(info.packageName + " · Còn " + info.remainingDays + " ngày");
+            membership.setText(info.packageName);
+            ((TextView) getView().findViewById(R.id.member_qr_days)).setText("Còn " + info.remainingDays + " ngày");
             try {
                 image.setImageBitmap(makeQr(QrCheckInRepository.qrValue(uid, info.token)));
                 handler.removeCallbacks(countdown);

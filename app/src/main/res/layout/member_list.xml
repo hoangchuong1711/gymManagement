@@ -45,19 +45,23 @@
         <com.google.android.material.chip.Chip
             android:id="@+id/member_filter_all"
             style="@style/PackageFilter"
+            app:chipCornerRadius="20dp"
             android:checked="true"
             android:text="Tất cả" />
         <com.google.android.material.chip.Chip
             android:id="@+id/member_filter_active"
             style="@style/PackageFilter"
+            app:chipCornerRadius="20dp"
             android:text="Hoạt động" />
         <com.google.android.material.chip.Chip
             android:id="@+id/member_filter_locked"
             style="@style/PackageFilter"
+            app:chipCornerRadius="20dp"
             android:text="Đã khóa" />
         <com.google.android.material.chip.Chip
             android:id="@+id/member_filter_expiring"
             style="@style/PackageFilter"
+            app:chipCornerRadius="20dp"
             android:text="Sắp hết hạn" />
     </com.google.android.material.chip.ChipGroup>
 

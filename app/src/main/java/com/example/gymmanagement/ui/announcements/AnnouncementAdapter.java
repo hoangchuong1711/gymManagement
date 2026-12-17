@@ -36,7 +36,7 @@ final class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapter
     }
 
     @NonNull @Override public Row onCreateViewHolder(@NonNull ViewGroup parent, int type) {
-        int layout = admin ? R.layout.announcement_admin_item : R.layout.announcement_member_item;
+        int layout = admin ? R.layout.announcement_admin_item : R.layout.bulletin_item;
         return new Row(LayoutInflater.from(parent.getContext()).inflate(layout, parent, false));
     }
 
@@ -52,15 +52,33 @@ final class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapter
         row.meta.setText(time + (admin && !Boolean.TRUE.equals(item.getBoolean("active")) ? " · Đã ẩn" : ""));
         row.body.setText(body == null ? "" : body);
         if (admin) {
+            String type = item.getString("type");
+            String label = "CLOSED".equals(type) ? "Tạm nghỉ" : "MAINTENANCE".equals(type) ? "Bảo trì"
+                    : "HOURS".equals(type) ? "Đổi giờ hoạt động" : "OFFER".equals(type) ? "Ưu đãi" : "Khác";
+            ((TextView) row.itemView.findViewById(R.id.announcement_item_type)).setText(label);
             TextView action = row.itemView.findViewById(R.id.announcement_item_action);
             boolean active = Boolean.TRUE.equals(item.getBoolean("active"));
             action.setVisibility(View.VISIBLE);
-            action.setText(active ? "Ẩn thông báo" : "Hiện lại thông báo");
+            action.setText(active ? "Đang hiện" : "Đã ẩn");
+            action.setContentDescription(active ? "Đang hiện. Nhấn để ẩn thông báo" : "Đã ẩn. Nhấn để hiện lại");
             action.setTextColor(row.itemView.getContext().getColor(
-                    active ? R.color.account_red : R.color.account_blue));
+                    active ? R.color.member_green : R.color.account_red));
             action.setOnClickListener(v -> actions.onToggleActive(item));
             row.itemView.setOnClickListener(v -> actions.onOpen(item));
         } else {
+            String type = item.getString("type");
+            TextView category = row.itemView.findViewById(R.id.bulletin_category);
+            category.setText("CLOSED".equals(type) ? "Tạm nghỉ"
+                    : "MAINTENANCE".equals(type) ? "Bảo trì"
+                    : "HOURS".equals(type) ? "Đổi giờ"
+                    : "OFFER".equals(type) ? "Ưu đãi" : "Khác");
+            category.setSelected("MAINTENANCE".equals(type));
+            if (created != null) {
+                java.text.SimpleDateFormat format = new java.text.SimpleDateFormat(
+                        "dd/MM/yyyy · HH:mm", java.util.Locale.forLanguageTag("vi-VN"));
+                format.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                row.meta.setText(format.format(created.toDate()));
+            }
             TextView badge = row.itemView.findViewById(R.id.announcement_member_new);
             badge.setVisibility(actions.isNew(item) ? View.VISIBLE : View.GONE);
             row.itemView.setOnClickListener(v -> actions.onOpen(item));

@@ -4,43 +4,65 @@
     android:layout_height="match_parent"
     android:background="@color/account_background"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="24dp">
 
     <TextView
         android:id="@+id/pt_list_back"
         style="@style/PackageFormTitle"
-        android:text="‹  Quản lý PT" />
+        android:text="‹  Quản lý PT"
+        android:textSize="26sp" />
 
     <TextView
         style="@style/AccountBody"
-        android:text="Thêm và cập nhật huấn luyện viên" />
+        android:text="Danh sách huấn luyện viên của phòng tập"
+        android:textColor="#8893A0"
+        android:textSize="12sp" />
 
-    <com.google.android.material.chip.ChipGroup
+    <EditText
+        android:id="@+id/pt_search"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/pt_admin_card"
+        android:hint="Tìm tên hoặc chuyên môn..."
+        android:inputType="text"
+        android:paddingHorizontal="16dp"
+        android:singleLine="true"
+        android:textColor="@color/account_ink"
+        android:textSize="12sp" />
+
+    <LinearLayout
         android:id="@+id/pt_filters"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        app:chipSpacingHorizontal="8dp"
-        app:singleSelection="true">
+        android:orientation="horizontal">
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_all"
-            style="@style/PackageFilter"
+            style="@style/PtAdminFilter"
             android:checked="true"
             android:text="Tất cả" />
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_active"
-            style="@style/PackageFilter"
+            style="@style/PtAdminFilter"
+            android:layout_marginHorizontal="8dp"
             android:text="Đang làm" />
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_hidden"
-            style="@style/PackageFilter"
+            style="@style/PtAdminFilter"
             android:text="Đã ẩn" />
-    </com.google.android.material.chip.ChipGroup>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/pt_notice"
         style="@style/AccountBody"
-        android:layout_marginTop="12dp" />
+        android:layout_marginTop="12dp"
+        android:layout_marginBottom="8dp"
+        android:textAllCaps="true"
+        android:textColor="#7B8795"
+        android:textSize="11sp"
+        android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/pt_list"
@@ -51,6 +73,8 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pt_add"
         style="@style/AccountButton"
+        android:layout_height="56dp"
         android:layout_marginTop="12dp"
+        app:cornerRadius="12dp"
         android:text="+ Thêm PT" />
 </LinearLayout>

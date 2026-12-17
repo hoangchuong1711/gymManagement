@@ -3,16 +3,13 @@ package com.example.gymmanagement.ui.packages;
 import android.os.Bundle;
 import android.view.*;
 import android.widget.*;
-import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.*;
 import com.example.gymmanagement.R;
-import com.example.gymmanagement.data.logic.GymRules;
 import com.example.gymmanagement.data.model.Role;
 import com.example.gymmanagement.data.repository.PackageRepository;
 import com.example.gymmanagement.ui.auth.AccountViewModel;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.*;
 import java.util.*;
 
@@ -26,8 +23,8 @@ public final class PackagesFragment extends Fragment {
     private int filterIndex;
     private String search = "";
     private TextView notice;
-    private String pendingKey, pendingId;
-    private boolean submitting;
+    private int memberFilter;
+    private GridLayoutManager catalogLayout;
 
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         var profile = new ViewModelProvider(requireActivity()).get(AccountViewModel.class).session().getValue();
@@ -35,10 +32,9 @@ public final class PackagesFragment extends Fragment {
         if (state != null) {
             filterIndex = state.getInt("filter");
             search = state.getString("search", "");
-            pendingKey = state.getString("key");
-            pendingId = state.getString("request");
+            memberFilter = state.getInt("memberFilter", 0);
         }
-        View page = inflater.inflate(R.layout.package_list, parent, false);
+        View page = inflater.inflate(admin ? R.layout.package_admin_list : R.layout.package_list, parent, false);
         ((TextView) page.findViewById(R.id.package_list_title))
                 .setText(admin ? "‹  Quản lý gói tập" : "Gói tập");
         if (admin) page.findViewById(R.id.package_list_title).setOnClickListener(v ->
@@ -49,8 +45,25 @@ public final class PackagesFragment extends Fragment {
                 .setVisibility(admin ? View.VISIBLE : View.GONE);
         notice = page.findViewById(R.id.package_notice);
         RecyclerView list = page.findViewById(R.id.package_list);
-        list.setLayoutManager(new LinearLayoutManager(requireContext()));
+        catalogLayout = new GridLayoutManager(requireContext(), !admin && memberFilter == 1 ? 2 : 1);
+        list.setLayoutManager(catalogLayout);
         list.setAdapter(adapter);
+        if (!admin) {
+            page.findViewById(R.id.package_member_controls).setVisibility(View.VISIBLE);
+            int[] memberIds = {R.id.catalog_filter_0, R.id.catalog_filter_1, R.id.catalog_filter_2};
+            for (int i = 0; i < memberIds.length; i++) {
+                final int selected = i;
+                ((com.google.android.material.button.MaterialButton) page.findViewById(memberIds[i])).setChecked(i == memberFilter);
+                page.findViewById(memberIds[i]).setOnClickListener(v -> {
+                    memberFilter = selected;
+                    for (int j = 0; j < memberIds.length; j++) {
+                        ((com.google.android.material.button.MaterialButton) page.findViewById(memberIds[j])).setChecked(j == selected);
+                    }
+                    catalogLayout.setSpanCount(selected == 1 ? 2 : 1);
+                    applyFilter();
+                });
+            }
+        }
         if (admin) {
             EditText searchField = page.findViewById(R.id.package_search);
             searchField.setText(search);
@@ -62,13 +75,15 @@ public final class PackagesFragment extends Fragment {
                 }
                 public void afterTextChanged(android.text.Editable s) {}
             });
-            com.google.android.material.chip.ChipGroup filters = page.findViewById(R.id.package_filters);
             int[] ids = {R.id.filter_all, R.id.filter_active, R.id.filter_hidden};
-            filters.check(ids[filterIndex]);
             for (int i = 0; i < ids.length; i++) {
                 final int selected = i;
+                ((com.google.android.material.chip.Chip) page.findViewById(ids[i])).setChecked(i == filterIndex);
                 page.findViewById(ids[i]).setOnClickListener(v -> {
                     filterIndex = selected;
+                    for (int j = 0; j < ids.length; j++) {
+                        ((com.google.android.material.chip.Chip) page.findViewById(ids[j])).setChecked(j == selected);
+                    }
                     applyFilter();
                 });
             }
@@ -85,14 +100,14 @@ public final class PackagesFragment extends Fragment {
     @Override public void onSaveInstanceState(Bundle state) {
         super.onSaveInstanceState(state);
         state.putInt("filter", filterIndex);
+        state.putInt("memberFilter", memberFilter);
         state.putString("search", search);
-        state.putString("key", pendingKey);
-        state.putString("request", pendingId);
     }
 
     private void listen() {
         if (listener != null) listener.remove();
         listener = repo.catalog(!admin).addSnapshotListener((snapshot, error) -> {
+            if (getView() == null) return;
             source.clear();
             if (snapshot != null) source.addAll(snapshot.getDocuments());
             if (error != null) notice.setText("Không tải được danh sách gói");
@@ -108,6 +123,7 @@ public final class PackagesFragment extends Fragment {
                     && !"PT".equals(item.getString("type"))
                     && !"COMBO".equals(item.getString("type"))) continue;
             boolean active = Boolean.TRUE.equals(item.getBoolean("active"));
+            if (!admin && !new String[]{"GYM", "PT", "COMBO"}[memberFilter].equals(item.getString("type"))) continue;
             String name = item.getString("name");
             if (admin && filterIndex == 1 && !active) continue;
             if (admin && filterIndex == 2 && active) continue;
@@ -115,33 +131,46 @@ public final class PackagesFragment extends Fragment {
                     .contains(search.toLowerCase(Locale.ROOT))) continue;
             rows.add(item);
         }
-        notice.setText(rows.isEmpty() ? "Không có gói phù hợp" : rows.size() + " gói tập");
+        if (!admin) rows.sort(Comparator.comparing((DocumentSnapshot d) -> !Boolean.TRUE.equals(d.getBoolean("featured")))
+                .thenComparing(d -> d.getString("name"), Comparator.nullsLast(String::compareToIgnoreCase)));
+        notice.setText(rows.isEmpty() ? "Không có gói phù hợp" : admin ? rows.size() + " gói tập"
+                : new String[]{"GÓI PHÒNG GYM", "GÓI PT · 90 PHÚT/BUỔI", "GÓI COMBO · GYM + PT"}[memberFilter]);
         adapter.notifyDataSetChanged();
     }
 
-    private String summary(DocumentSnapshot d) {
-        String type = d.getString("type");
-        return d.getString("name") + " · " + type + "\n"
-                + String.format(Locale.forLanguageTag("vi-VN"), "%,d ₫", d.getLong("priceVnd"))
-                + ("PT".equals(type) ? "" : " · " + d.getLong("durationDays") + " ngày")
-                + ("GYM".equals(type) ? "" : " · " + d.getLong("ptSessions") + " buổi");
-    }
-
     private final class CatalogAdapter extends RecyclerView.Adapter<Row> {
+        @Override public int getItemViewType(int position) {
+            return admin ? 0 : "PT".equals(rows.get(position).getString("type")) ? 2 : 1;
+        }
         public Row onCreateViewHolder(ViewGroup parent, int type) {
-            return new Row(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_package, parent, false));
+            return new Row(LayoutInflater.from(parent.getContext()).inflate(type == 0 ? R.layout.item_package
+                    : type == 2 ? R.layout.catalog_pt_item : R.layout.catalog_gym_item, parent, false));
         }
         public int getItemCount() { return rows.size(); }
         public void onBindViewHolder(Row row, int position) {
             DocumentSnapshot d = rows.get(position);
-            row.type.setText(d.getString("type"));
+            if (row.type != null) row.type.setText(d.getString("type"));
+            if (admin && row.type != null) {
+                row.type.setSelected("COMBO".equals(d.getString("type")));
+                row.type.setActivated("PT".equals(d.getString("type")));
+            }
             row.name.setText(d.getString("name"));
             Long price = d.getLong("priceVnd");
             row.price.setText(String.format(Locale.forLanguageTag("vi-VN"), "%,dđ", price == null ? 0 : price));
             row.duration.setText(duration(d));
-            row.status.setText(Boolean.TRUE.equals(d.getBoolean("active")) ? "Đang bán" : "Đã ẩn");
-            row.status.setTextColor(requireContext().getColor(
-                    Boolean.TRUE.equals(d.getBoolean("active")) ? R.color.account_blue : R.color.account_red));
+            if (row.status != null) {
+                row.status.setText(Boolean.TRUE.equals(d.getBoolean("active")) ? "Đang bán" : "Đã ẩn");
+                row.status.setSelected(Boolean.TRUE.equals(d.getBoolean("active")));
+            }
+            if (!admin) {
+                boolean featured = Boolean.TRUE.equals(d.getBoolean("featured"));
+                row.itemView.setSelected(featured);
+                row.name.setSelected(featured);
+                row.price.setSelected(featured);
+                row.duration.setSelected(featured);
+                row.itemView.findViewById(R.id.catalog_details).setSelected(featured);
+                row.itemView.findViewById(R.id.catalog_featured).setVisibility(featured ? View.VISIBLE : View.GONE);
+            }
             row.itemView.setOnClickListener(v -> { if (admin) edit(d); else details(d); });
         }
     }
@@ -172,90 +201,10 @@ public final class PackagesFragment extends Fragment {
         androidx.navigation.fragment.NavHostFragment.findNavController(this)
                 .navigate(R.id.package_form_screen, args);
     }
-    private void toast(String message) {
-        if (isAdded()) Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
-    }
     private void details(DocumentSnapshot d) {
-        View view = getLayoutInflater().inflate(R.layout.dialog_package_details, null);
-        bindPackage(view, d);
-        String description = d.getString("description");
-        ((TextView) view.findViewById(R.id.dialog_description)).setText(
-                description == null || description.isBlank() ? "Chưa có mô tả" : description);
-        AlertDialog dialog = packageDialog(view);
-        view.findViewById(R.id.dialog_secondary).setOnClickListener(v -> dialog.dismiss());
-        view.findViewById(R.id.dialog_primary).setOnClickListener(v -> {
-            dialog.dismiss();
-            preview(d);
-        });
-    }
-    private void preview(DocumentSnapshot d) {
-        String uid = FirebaseAuth.getInstance().getUid();
-        if (uid == null) return;
-        repo.membership(uid).get().addOnSuccessListener(member -> {
-            if (!isResumed()) return;
-            long now = System.currentTimeMillis();
-            long days = d.getLong("durationDays");
-            String timing = "Hiệu lực dự kiến từ hôm nay";
-            if (days > 0) {
-                var expiry = member.getTimestamp("expiresAt");
-                long current = expiry == null ? 0 : expiry.toDate().getTime();
-                long end = GymRules.extendedExpiry(current, now, (int) days);
-                timing = (current > now ? "Cộng dồn" : timing) + " đến "
-                        + android.text.format.DateFormat.format("dd/MM/yyyy", end);
-            }
-            View view = getLayoutInflater().inflate(R.layout.dialog_package_confirm, null);
-            bindPackage(view, d);
-            ((TextView) view.findViewById(R.id.dialog_timing)).setText(timing);
-            AlertDialog dialog = packageDialog(view);
-            view.findViewById(R.id.dialog_secondary).setOnClickListener(v -> dialog.dismiss());
-            view.findViewById(R.id.dialog_primary).setOnClickListener(v -> {
-                dialog.dismiss();
-                purchase(d.getId(), d.getString("type"));
-            });
-        }).addOnFailureListener(e -> toast("Không tải được thời hạn gói"));
-    }
-
-    private void bindPackage(View view, DocumentSnapshot d) {
-        TextView type = view.findViewById(R.id.dialog_type);
-        if (type != null) type.setText(d.getString("type"));
-        ((TextView) view.findViewById(R.id.dialog_name)).setText(d.getString("name"));
-        Long price = d.getLong("priceVnd");
-        ((TextView) view.findViewById(R.id.dialog_price)).setText(
-                String.format(Locale.forLanguageTag("vi-VN"), "%,d ₫", price == null ? 0 : price));
-        ((TextView) view.findViewById(R.id.dialog_duration)).setText(duration(d));
-    }
-
-    private AlertDialog packageDialog(View view) {
-        AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(view).create();
-        dialog.show();
-        if (dialog.getWindow() != null) {
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
-        }
-        return dialog;
-    }
-    private void purchase(String id, String type) {
-        if (submitting) return;
-        String key = id;
-        if (!key.equals(pendingKey)) {
-            pendingKey = key;
-            pendingId = UUID.randomUUID().toString();
-        }
-        Map<String,Object> args = new HashMap<>();
-        args.put("packageId", id);
-        args.put("requestId", pendingId);
-        submitting = true;
-        repo.purchase(args).addOnCompleteListener(task -> {
-            submitting = false;
-            if (task.isSuccessful()) {
-                pendingKey = null;
-                toast("Đăng ký gói thành công");
-                if (("PT".equals(type) || "COMBO".equals(type)) && isAdded()) {
-                    Bundle bookingArgs = new Bundle();
-                    bookingArgs.putString("entitlementId", (String) task.getResult());
-                    androidx.navigation.fragment.NavHostFragment.findNavController(this)
-                            .navigate(R.id.pt_booking_screen, bookingArgs);
-                }
-            } else toast("Đăng ký chưa thành công. Vui lòng thử lại.");
-        });
+        Bundle args = new Bundle();
+        args.putString("packageId", d.getId());
+        androidx.navigation.fragment.NavHostFragment.findNavController(this)
+                .navigate(R.id.package_purchase_screen, args);
     }
 }

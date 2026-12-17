@@ -1,0 +1,30 @@
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingVertical="8dp">
+    <TextView
+        android:id="@+id/admin_visit_name"
+        android:textSize="16sp"
+        style="@style/AdminOverviewLabel"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:textColor="@color/account_ink"
+        android:textStyle="bold"
+        android:maxLines="1"
+        android:ellipsize="end" />
+    <TextView
+        android:id="@+id/admin_visit_time"
+        android:textSize="16sp"
+        style="@style/AdminOverviewLabel"
+        android:layout_width="wrap_content"
+        android:layout_marginHorizontal="12dp" />
+    <TextView
+        style="@style/AdminOverviewAccent"
+        android:layout_width="wrap_content"
+        android:textColor="#15803D"
+        android:textSize="15sp"
+        android:text="Đã duyệt" />
+</LinearLayout>

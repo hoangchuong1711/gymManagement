@@ -97,6 +97,16 @@
                 android:minLines="3" />
 
             <Switch
+                android:id="@+id/package_featured_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/home_tile"
+                android:padding="14dp"
+                android:thumbTint="@color/package_switch_thumb"
+                android:text="Gói nổi bật" />
+
+            <Switch
                 android:id="@+id/package_active_input"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

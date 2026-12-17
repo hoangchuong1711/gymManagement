@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="24dp" android:background="@color/account_background">
+    <TextView style="@style/AccountTitle" android:text="Lịch tập" />
+    <TextView android:id="@+id/cal_range" style="@style/AccountBody" android:textSize="12sp" android:textColor="#718096" />
+    <LinearLayout android:id="@+id/cal_week_days" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginVertical="12dp" />
+    <TextView android:id="@+id/cal_selected_date" style="@style/AccountBody" android:textSize="12sp" android:textStyle="bold" />
+    <TextView android:id="@+id/cal_state" style="@style/AccountBody" />
+    <Button android:id="@+id/cal_retry" style="@style/AccountSecondary" android:text="Thử lại" android:visibility="gone" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:id="@+id/cal_days" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            <TextView android:id="@+id/cal_empty" style="@style/AccountCard" android:text="Chưa có lịch trong ngày" />
+            <Button android:id="@+id/cal_add" style="@style/AccountSecondary" android:text="+ Thêm kế hoạch tập" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

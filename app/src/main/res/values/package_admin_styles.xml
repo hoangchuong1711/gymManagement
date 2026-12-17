@@ -1,0 +1,14 @@
+<resources>
+    <style name="AdminPackageFilter" parent="PackageFilter">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">center</item>
+        <item name="chipCornerRadius">24dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipMinHeight">32dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/package_admin_filter_text</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipEndPadding">4dp</item>
+    </style>
+</resources>

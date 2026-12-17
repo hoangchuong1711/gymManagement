@@ -2,6 +2,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main_graph"
     app:startDestination="@id/auth_screen">
+    <fragment android:id="@+id/exercise_library_screen"
+        android:name="com.example.gymmanagement.ui.calendar.ExerciseLibraryFragment" />
+    <fragment android:id="@+id/workout_calendar_screen"
+        android:name="com.example.gymmanagement.ui.calendar.WorkoutCalendarFragment" />
     <fragment
         android:id="@+id/auth_screen"
         android:name="com.example.gymmanagement.ui.auth.AuthFragment" />
@@ -14,6 +18,9 @@
     <fragment
         android:id="@+id/package_screen"
         android:name="com.example.gymmanagement.ui.packages.PackagesFragment" />
+    <fragment
+        android:id="@+id/package_purchase_screen"
+        android:name="com.example.gymmanagement.ui.packages.PackagePurchaseFragment" />
     <fragment
         android:id="@+id/member_packages_screen"
         android:name="com.example.gymmanagement.ui.packages.MemberPackagesFragment" />

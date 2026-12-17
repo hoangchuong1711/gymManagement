@@ -1,42 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/account_ink"
-    android:orientation="vertical"
-    android:padding="16dp">
-
-    <TextView
-        android:id="@+id/scan_back"
-        style="@style/PackageFormTitle"
-        android:text="‹  Quét QR hội viên"
-        android:textColor="@color/account_white" />
-
-    <TextView
-        android:id="@+id/scan_status"
-        style="@style/AccountBody"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="Đưa mã QR vào trong khung"
-        android:textColor="@color/account_white" />
-
-    <FrameLayout
+    android:background="@color/account_background"
+    android:fillViewport="true">
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="16dp"
-        android:layout_weight="1">
-
-        <androidx.camera.view.PreviewView
-            android:id="@+id/scan_preview"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+        <TextView
+            android:id="@+id/scan_back"
+            style="@style/PackageFormTitle"
+            android:text="‹  Quét QR hội viên" />
+        <TextView
+            style="@style/AccountBody"
+            android:text="Xác nhận quyền vào phòng nhanh chóng"
+            android:textColor="#7B8A9D"
+            android:textSize="12sp" />
         <View
-            android:layout_width="260dp"
-            android:layout_height="260dp"
-            android:layout_gravity="center"
-            android:background="@drawable/scan_frame" />
-    </FrameLayout>
-
-</LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginVertical="12dp"
+            android:background="#E2E8F0" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintDimensionRatio="1:1"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            android:background="@drawable/admin_scan_camera"
+            android:clipToOutline="true"
+            android:orientation="vertical">
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+                <androidx.camera.view.PreviewView
+                    android:id="@+id/scan_preview"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+                <FrameLayout
+                    android:layout_width="180dp"
+                    android:layout_height="180dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/scan_frame">
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_gravity="center"
+                        android:background="@color/account_orange" />
+                </FrameLayout>
+            </FrameLayout>
+            <TextView
+                android:id="@+id/scan_status"
+                style="@style/AccountBody"
+                android:gravity="center"
+                android:padding="12dp"
+                android:text="Đặt mã QR vào giữa khung"
+                android:textColor="@color/account_white"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+        <include layout="@layout/admin_scan_outcome" />
+    </LinearLayout>
+</ScrollView>

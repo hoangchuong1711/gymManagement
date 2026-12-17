@@ -29,7 +29,18 @@ import java.util.Locale;
 public final class MemberPtBookingsFragment extends Fragment {
     private final List<DocumentSnapshot> bookings = new ArrayList<>();
     private ListenerRegistration listener, entitlementListener;
-    private BookingAdapter adapter;
+    private final List<DocumentSnapshot> activeBookings = new ArrayList<>();
+    private final List<DocumentSnapshot> expiredBookings = new ArrayList<>();
+    private BookingAdapter activeAdapter, expiredAdapter;
+    private SectionAdapter activeHeading, expiredHeading;
+    private final android.os.Handler refreshHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+    private final Runnable refreshSections = new Runnable() {
+        @Override public void run() {
+            if (getView() == null) return;
+            sortSections();
+            refreshHandler.postDelayed(this, 30_000);
+        }
+    };
     private TextView notice;
     private TextView addButton;
     private boolean hasPtPackage, hasAvailableSessions;
@@ -42,20 +53,25 @@ public final class MemberPtBookingsFragment extends Fragment {
         notice = view.findViewById(R.id.member_pt_bookings_notice);
         RecyclerView list = view.findViewById(R.id.member_pt_bookings_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
-        adapter = new BookingAdapter();
-        list.setAdapter(adapter);
+        activeAdapter = new BookingAdapter(activeBookings);
+        expiredAdapter = new BookingAdapter(expiredBookings);
+        activeHeading = new SectionAdapter("Còn hạn", activeBookings);
+        expiredHeading = new SectionAdapter("Hết hạn", expiredBookings);
+        list.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(
+                activeHeading, activeAdapter, expiredHeading, expiredAdapter));
         view.findViewById(R.id.member_pt_bookings_back).setOnClickListener(v ->
                 ((MainActivity) requireActivity()).openMemberHome());
         addButton = view.findViewById(R.id.member_pt_bookings_add);
         addButton.setOnClickListener(v -> {
             MainActivity activity = (MainActivity) requireActivity();
-            if (hasPtPackage) activity.openPtBooking();
+            if (hasAvailableSessions) activity.openPtBooking();
             else activity.openPackages();
         });
     }
 
     @Override public void onStart() {
         super.onStart();
+        refreshHandler.post(refreshSections);
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
         listener = new PtBookingRepository().memberBookings(uid).addSnapshotListener((result, error) -> {
@@ -63,11 +79,7 @@ public final class MemberPtBookingsFragment extends Fragment {
             bookingsLoadFailed = error != null;
             bookings.clear();
             if (result != null) bookings.addAll(result.getDocuments());
-            bookings.sort(Comparator.comparingLong(item -> {
-                if (item.getTimestamp("startsAt") == null) return Long.MIN_VALUE;
-                return item.getTimestamp("startsAt").toDate().getTime();
-            }));
-            adapter.notifyDataSetChanged();
+            sortSections();
             updateEmptyState();
         });
         entitlementListener = new PtBookingRepository().entitlements(uid).addSnapshotListener((result, error) -> {
@@ -91,6 +103,40 @@ public final class MemberPtBookingsFragment extends Fragment {
         });
     }
 
+    private static long startTime(DocumentSnapshot booking) {
+        var start = booking.getTimestamp("startsAt");
+        return start == null ? 0 : start.toDate().getTime();
+    }
+
+    private static boolean upcoming(DocumentSnapshot booking, long now) {
+        var end = booking.getTimestamp("endsAt");
+        long endTime = end == null ? startTime(booking) : end.toDate().getTime();
+        return "BOOKED".equals(booking.getString("status")) && endTime > now;
+    }
+
+    private static long endTime(DocumentSnapshot booking) {
+        var end = booking.getTimestamp("endsAt");
+        return end == null ? startTime(booking) : end.toDate().getTime();
+    }
+
+    private void sortSections() {
+        long now = System.currentTimeMillis();
+        activeBookings.clear();
+        expiredBookings.clear();
+        for (DocumentSnapshot booking : bookings) {
+            (upcoming(booking, now) ? activeBookings : expiredBookings).add(booking);
+        }
+        activeBookings.sort(Comparator.comparingLong(MemberPtBookingsFragment::startTime));
+        // Cancelled sessions stay in history, after sessions that have actually ended.
+        expiredBookings.sort(Comparator
+                .comparing((DocumentSnapshot b) -> "CANCELLED".equals(b.getString("status")))
+                .thenComparing(Comparator.comparingLong(MemberPtBookingsFragment::endTime).reversed()));
+        activeHeading.notifyDataSetChanged();
+        expiredHeading.notifyDataSetChanged();
+        activeAdapter.notifyDataSetChanged();
+        expiredAdapter.notifyDataSetChanged();
+    }
+
     private void updateEmptyState() {
         if (!entitlementsLoaded) {
             notice.setText("Đang kiểm tra gói PT...");
@@ -110,19 +156,22 @@ public final class MemberPtBookingsFragment extends Fragment {
     }
 
     @Override public void onStop() {
+        refreshHandler.removeCallbacks(refreshSections);
         if (listener != null) listener.remove();
         if (entitlementListener != null) entitlementListener.remove();
         super.onStop();
     }
 
     private final class BookingAdapter extends RecyclerView.Adapter<BookingRow> {
+        private final List<DocumentSnapshot> section;
+        BookingAdapter(List<DocumentSnapshot> section) { this.section = section; }
         @NonNull @Override public BookingRow onCreateViewHolder(@NonNull ViewGroup parent, int type) {
             View row = LayoutInflater.from(parent.getContext()).inflate(R.layout.pt_member_booking_item, parent, false);
             return new BookingRow(row);
         }
-        @Override public int getItemCount() { return bookings.size(); }
+        @Override public int getItemCount() { return section.size(); }
         @Override public void onBindViewHolder(@NonNull BookingRow row, int position) {
-            DocumentSnapshot booking = bookings.get(position);
+            DocumentSnapshot booking = section.get(position);
             DateFormat date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT,
                     Locale.forLanguageTag("vi-VN"));
             Date startsAt = booking.getTimestamp("startsAt") == null ? null
@@ -145,11 +194,12 @@ public final class MemberPtBookingsFragment extends Fragment {
             long cutoff = startsAt == null ? Long.MIN_VALUE
                     : startsAt.getTime() - 24L * 60 * 60 * 1_000;
             boolean canCancel = booked && cutoff > System.currentTimeMillis();
-            row.cancel.setVisibility(booked ? View.VISIBLE : View.GONE);
-            row.cancel.setText(canCancel ? "Hủy lịch · Hoàn lại lượt" : "Quá hạn hủy · đã mất lượt");
+            row.cancel.setVisibility(canCancel ? View.VISIBLE : View.GONE);
+            row.cancel.setText("Hủy lịch");
             row.cancel.setEnabled(canCancel);
-            row.cancel.setOnClickListener(v -> new AlertDialog.Builder(requireContext())
-                    .setMessage("Hủy lịch PT này? Lượt đã trừ khi đặt sẽ được hoàn lại vào gói.")
+            row.cancel.setOnClickListener(v -> com.example.gymmanagement.ui.common.GymDialogs.information(requireContext(),
+                            "Hủy lịch PT?", "HLV " + booking.getString("trainerName"),
+                            row.time.getText() + "\n\nHủy buổi này sẽ hoàn lại 1 buổi PT vào gói. Bạn muốn tiếp tục?")
                     .setNegativeButton("Giữ lịch", null)
                     .setPositiveButton("Hủy lịch", (dialog, which) -> {
                         row.cancel.setEnabled(false);
@@ -163,6 +213,24 @@ public final class MemberPtBookingsFragment extends Fragment {
                                             Toast.LENGTH_SHORT).show();
                                 });
                     }).show());
+        }
+    }
+
+    private static final class SectionAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+        private final String title;
+        private final List<DocumentSnapshot> items;
+        SectionAdapter(String title, List<DocumentSnapshot> items) {
+            this.title = title;
+            this.items = items;
+        }
+        @Override public int getItemCount() { return 1; }
+        @NonNull @Override public RecyclerView.ViewHolder onCreateViewHolder(
+                @NonNull ViewGroup parent, int type) {
+            return new RecyclerView.ViewHolder(LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.pt_booking_section, parent, false)) {};
+        }
+        @Override public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+            ((TextView) holder.itemView).setText(title + " · " + items.size() + " buổi");
         }
     }
 

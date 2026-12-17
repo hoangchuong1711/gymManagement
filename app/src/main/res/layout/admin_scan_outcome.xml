@@ -1,0 +1,86 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scan_outcome"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:visibility="gone">
+    <LinearLayout
+        android:id="@+id/checkin_valid_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/admin_scan_success"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/admin_scan_badge"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="6dp"
+            android:text="✓ VÀO PHÒNG ĐƯỢC DUYỆT"
+            android:textColor="#15803D"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/checkin_member"
+            style="@style/AccountHeading"
+            android:paddingTop="8dp"
+            android:textSize="22sp" />
+        <TextView
+            android:id="@+id/checkin_package"
+            style="@style/AccountBody"
+            android:textColor="#7B8A9D" />
+        <TextView
+            android:id="@+id/checkin_remaining"
+            style="@style/AccountBody"
+            android:textColor="#7B8A9D"
+            android:textSize="12sp" />
+        <TextView
+            android:id="@+id/checkin_count"
+            style="@style/AccountBody"
+            android:textStyle="bold" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView style="@style/AdminScanCheck" android:text="✓ QR hợp lệ" />
+            <TextView style="@style/AdminScanCheck" android:text="✓ TK hoạt động" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView style="@style/AdminScanCheck" android:text="✓ Gói còn hạn" />
+            <TextView style="@style/AdminScanCheck" android:text="✓ Còn lượt" />
+        </LinearLayout>
+
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/checkin_rejected_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/admin_scan_failure"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone">
+        <TextView
+            style="@style/AccountBody"
+            android:text="KHÔNG THỂ CHECK-IN"
+            android:textColor="@color/account_red"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/checkin_reason"
+            style="@style/AccountBody"
+            android:textSize="12sp" />
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/checkin_scan_again"
+        style="@style/AccountButton"
+        android:layout_marginTop="8dp"
+        android:text="Hoàn tất"
+        app:cornerRadius="12dp" />
+</LinearLayout>

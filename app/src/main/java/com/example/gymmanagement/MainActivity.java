@@ -79,6 +79,7 @@ public class MainActivity extends AppCompatActivity {
         navigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             open(id == PROFILE ? R.id.profile_screen
+                    : id == R.id.nav_schedule ? R.id.workout_calendar_screen
                     : id == R.id.nav_packages ? R.id.package_screen
                     : id == R.id.nav_qr ? (admin ? R.id.admin_qr_scan_screen : R.id.member_qr_screen)
                     : admin ? R.id.admin_home : R.id.member_home);
@@ -95,6 +96,10 @@ public class MainActivity extends AppCompatActivity {
     public void openPackages() {
         if (currentRole == Role.ADMIN) open(R.id.package_screen);
         else navigation.setSelectedItemId(R.id.nav_packages);
+    }
+
+    public void openProfile() {
+        navigation.setSelectedItemId(PROFILE);
     }
 
     public void openMemberPackages() {
@@ -154,13 +159,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void syncNavigation(int screen) {
-        if (navigation.getVisibility() != View.VISIBLE) return;
+        // Keep the selected tab in sync even while the login keyboard hides the nav.
+        if (currentRole == null) return;
         int item = screen == R.id.profile_screen ? PROFILE
+                : screen == R.id.workout_calendar_screen || screen == R.id.exercise_library_screen ? R.id.nav_schedule
                 : screen == R.id.admin_qr_scan_screen || screen == R.id.member_qr_screen
                 || (currentRole == Role.ADMIN && screen == R.id.checkin_result_screen)
                 ? R.id.nav_qr
                 : currentRole == Role.MEMBER
-                && (screen == R.id.package_screen || screen == R.id.package_form_screen)
+                && (screen == R.id.package_screen || screen == R.id.package_form_screen
+                || screen == R.id.package_purchase_screen)
                 ? R.id.nav_packages : HOME;
         Menu menu = navigation.getMenu();
         if (menu.findItem(item) != null) menu.findItem(item).setChecked(true);

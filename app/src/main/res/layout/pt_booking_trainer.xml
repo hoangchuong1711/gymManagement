@@ -1,8 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    android:background="@drawable/pt_booking_card"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:padding="16dp">
@@ -11,7 +9,7 @@
         android:id="@+id/booking_trainer_avatar"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:background="@drawable/member_status_active"
+        android:background="@drawable/pt_trainer_initials"
         android:gravity="center"
         android:textColor="@color/account_orange"
         android:textSize="16sp"

@@ -45,7 +45,8 @@ public final class AdminQrScanFragment extends Fragment {
     private TextView status;
     private LifecycleCameraController controller;
     private BarcodeScanner scanner;
-    private boolean processing;
+    private volatile boolean processing;
+    private boolean showingResult;
     private boolean leavingScreen;
     private String lastScannedValue;
     private long lastScannedAt;
@@ -54,10 +55,18 @@ public final class AdminQrScanFragment extends Fragment {
 
     @Override public void onViewCreated(@NonNull View view, Bundle state) {
         leavingScreen = false;
+        showingResult = false;
         preview = view.findViewById(R.id.scan_preview);
         status = view.findViewById(R.id.scan_status);
         preview.setImplementationMode(PreviewView.ImplementationMode.COMPATIBLE);
         view.findViewById(R.id.scan_back).setOnClickListener(v -> returnToAdminHome());
+        view.findViewById(R.id.checkin_scan_again).setOnClickListener(v -> {
+            view.findViewById(R.id.scan_outcome).setVisibility(View.GONE);
+            showingResult = false;
+            lastScannedAt = System.currentTimeMillis();
+            processing = false;
+            status.setText("Đặt mã QR vào giữa khung");
+        });
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
                     @Override public void handleOnBackPressed() { returnToAdminHome(); }
@@ -71,7 +80,7 @@ public final class AdminQrScanFragment extends Fragment {
 
     @Override public void onResume() {
         super.onResume();
-        processing = false;
+        processing = showingResult;
         if (preview != null && hasCameraPermission() && controller == null) startCamera();
     }
 
@@ -180,8 +189,33 @@ public final class AdminQrScanFragment extends Fragment {
                 result.putString("reason", "Không thể kết nối hoặc kiểm tra check-in");
                 result.putString("reasonCode", "NETWORK_ERROR");
             }
-            nav.navigate(R.id.checkin_result_screen, result);
+            showResult(result);
         });
+    }
+
+    private void showResult(Bundle result) {
+        View view = getView();
+        if (view == null) return;
+        showingResult = true;
+        boolean valid = result.getBoolean("valid");
+        view.findViewById(R.id.scan_outcome).setVisibility(View.VISIBLE);
+        view.findViewById(R.id.checkin_valid_card).setVisibility(valid ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.checkin_rejected_card).setVisibility(valid ? View.GONE : View.VISIBLE);
+        if (valid) {
+            setResultText(R.id.checkin_member, result.getString("memberName", ""));
+            setResultText(R.id.checkin_package, "Hội viên " + result.getString("packageName", ""));
+            setResultText(R.id.checkin_remaining, "Gói còn " + result.getLong("remainingDays") + " ngày");
+            setResultText(R.id.checkin_count, "Lượt vào hôm nay: " + result.getInt("todayCount") + " / 2");
+        } else {
+            String reason = result.getString("reason", "");
+            setResultText(R.id.checkin_reason, reason.isEmpty() ? "QR không hợp lệ. Hãy làm mới mã và thử lại." : reason);
+        }
+        setResultText(R.id.checkin_scan_again, valid ? "Hoàn tất" : "Quét lại");
+        status.setText(valid ? "Đã xác nhận quyền vào phòng" : "Không thể xác nhận mã QR");
+    }
+
+    private void setResultText(int id, String text) {
+        ((TextView) requireView().findViewById(id)).setText(text);
     }
 
     private static ExecutorService createAnalysisExecutor() {

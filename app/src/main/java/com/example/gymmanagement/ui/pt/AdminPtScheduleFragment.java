@@ -62,6 +62,24 @@ public final class AdminPtScheduleFragment extends Fragment {
             adapter.filter();
         }, day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH)).show());
         showDate(date);
+        view.findViewById(R.id.pt_week_previous).setOnClickListener(v -> {
+            day.set(Calendar.DAY_OF_MONTH, 1);
+            day.add(Calendar.MONTH, -1);
+            showDate(date);
+            adapter.filter();
+        });
+        view.findViewById(R.id.pt_week_next).setOnClickListener(v -> {
+            day.set(Calendar.DAY_OF_MONTH, 1);
+            day.add(Calendar.MONTH, 1);
+            showDate(date);
+            adapter.filter();
+        });
+        view.findViewById(R.id.pt_days_previous).setOnClickListener(v -> {
+            day.add(Calendar.DAY_OF_MONTH, -7); showDate(date); adapter.filter();
+        });
+        view.findViewById(R.id.pt_days_next).setOnClickListener(v -> {
+            day.add(Calendar.DAY_OF_MONTH, 7); showDate(date); adapter.filter();
+        });
         trainerFilter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View item, int position, long id) {
                 adapter.filter();
@@ -74,8 +92,30 @@ public final class AdminPtScheduleFragment extends Fragment {
     }
 
     private void showDate(TextView label) {
-        label.setText("Ngày " + DateFormat.getDateInstance(DateFormat.SHORT,
-                Locale.forLanguageTag("vi-VN")).format(day.getTime()) + "  ▾");
+        label.setText("Tháng " + (day.get(Calendar.MONTH) + 1) + ", " + day.get(Calendar.YEAR));
+        ViewGroup week = requireView().findViewById(R.id.pt_schedule_week);
+        week.removeAllViews();
+        Calendar first = (Calendar) day.clone();
+        first.add(Calendar.DAY_OF_MONTH, -(first.get(Calendar.DAY_OF_WEEK) + 5) % 7);
+        for (int i = 0; i < 7; i++) {
+            Calendar date = (Calendar) first.clone();
+            date.add(Calendar.DAY_OF_MONTH, i);
+            View cell = getLayoutInflater().inflate(R.layout.pt_schedule_day, week, false);
+            TextView chip = cell.findViewById(R.id.pt_day_label);
+            chip.setText((i == 6 ? "CN" : "T" + (i + 2)) + "\n" + date.get(Calendar.DAY_OF_MONTH));
+            boolean selected = sameDay(date, day);
+            boolean today = sameDay(date, Calendar.getInstance());
+            chip.setSelected(selected);
+            chip.setActivated(today);
+            cell.findViewById(R.id.pt_today_line).setVisibility(today && selected ? View.VISIBLE : View.INVISIBLE);
+            cell.setOnClickListener(v -> { day = date; showDate(label); adapter.filter(); });
+            week.addView(cell);
+        }
+    }
+
+    private static boolean sameDay(Calendar first, Calendar second) {
+        return first.get(Calendar.YEAR) == second.get(Calendar.YEAR)
+                && first.get(Calendar.DAY_OF_YEAR) == second.get(Calendar.DAY_OF_YEAR);
     }
 
     @Override
@@ -179,11 +219,14 @@ public final class AdminPtScheduleFragment extends Fragment {
                     Locale.forLanguageTag("vi-VN"));
             Timestamp start = booking.getTimestamp("startsAt");
             Timestamp end = booking.getTimestamp("endsAt");
-            row.time.setText(clock.format(start.toDate()) + " - "
+            row.time.setText(clock.format(start.toDate()) + "\n"
                     + (end == null ? "?" : clock.format(end.toDate())));
-            row.names.setText("PT " + booking.getString("trainerName") + " · "
-                    + memberNames.getOrDefault(booking.getString("memberId"), "Hội viên"));
+            row.names.setText("PT " + booking.getString("trainerName"));
+            ((TextView) row.itemView.findViewById(R.id.pt_schedule_member)).setText(
+                    memberNames.getOrDefault(booking.getString("memberId"), "Hội viên"));
             String status = booking.getString("status");
+            row.status.setSelected("COMPLETED".equals(status));
+            row.status.setActivated("CANCELLED".equals(status));
             boolean booked = "BOOKED".equals(status);
             boolean ended = end != null && end.toDate().getTime() <= System.currentTimeMillis();
             row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"

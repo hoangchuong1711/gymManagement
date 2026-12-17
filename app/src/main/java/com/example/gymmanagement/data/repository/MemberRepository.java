@@ -61,10 +61,6 @@ public final class MemberRepository {
         return member(uid).update("locked", locked);
     }
 
-    public Task<Void> removeMembership(String uid) {
-        return membership(uid).delete();
-    }
-
     public Task<Void> extendMembership(String uid, int days, String reason) {
         if (days <= 0 || days > 3650 || reason == null || reason.trim().isEmpty()
                 || reason.trim().length() > 500) {

@@ -54,7 +54,7 @@ public final class TrainerFormFragment extends Fragment {
         description.setImeHintLocales(vietnamese);
         active = page.findViewById(R.id.pt_active_input);
         TextView back = page.findViewById(R.id.pt_back);
-        back.setText(trainerId == null ? "‹  Thêm PT" : "‹  Sửa PT");
+        back.setText(trainerId == null ? "‹  Thêm huấn luyện viên" : "‹  Sửa huấn luyện viên");
         back.setOnClickListener(v -> goBack());
         View save = page.findViewById(R.id.pt_save);
         save.setOnClickListener(v -> save(save));

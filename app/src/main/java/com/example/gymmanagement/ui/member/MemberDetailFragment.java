@@ -52,7 +52,6 @@ public final class MemberDetailFragment extends Fragment {
             args.putString("memberId", memberId);
             NavHostFragment.findNavController(this).navigate(R.id.member_extend_screen, args);
         });
-        view.findViewById(R.id.member_remove_package).setOnClickListener(v -> confirmRemoveMembership(view));
     }
 
     private void setupList(View page, int id, HistoryAdapter adapter) {
@@ -88,10 +87,8 @@ public final class MemberDetailFragment extends Fragment {
                 setText(page, R.id.member_package_type, "GÓI ĐANG SỬ DỤNG");
                 setText(page, R.id.member_expiry, "");
                 page.findViewById(R.id.member_extend).setEnabled(false);
-                page.findViewById(R.id.member_remove_package).setVisibility(View.GONE);
                 return;
             }
-            page.findViewById(R.id.member_remove_package).setVisibility(View.VISIBLE);
             Timestamp expiry = doc.getTimestamp("expiresAt");
             String date = expiry == null ? "Chưa có hạn"
                     : DateFormat.getDateInstance(DateFormat.SHORT).format(expiry.toDate());
@@ -142,22 +139,6 @@ public final class MemberDetailFragment extends Fragment {
                         if (getView() != page) return;
                         button.setEnabled(true);
                         if (!task.isSuccessful()) toast("Không cập nhật được tài khoản");
-                    });
-                }).show();
-    }
-
-    private void confirmRemoveMembership(View page) {
-        new AlertDialog.Builder(requireContext())
-                .setTitle("Gỡ gói đang dùng?")
-                .setMessage("Hội viên sẽ không thể check-in bằng gói này nữa. Lịch sử mua gói vẫn được giữ.")
-                .setNegativeButton("Hủy", null)
-                .setPositiveButton("Gỡ gói", (dialog, which) -> {
-                    View button = page.findViewById(R.id.member_remove_package);
-                    button.setEnabled(false);
-                    repository.removeMembership(memberId).addOnCompleteListener(task -> {
-                        if (getView() != page) return;
-                        button.setEnabled(true);
-                        if (!task.isSuccessful()) toast("Không gỡ được gói. Vui lòng thử lại.");
                     });
                 }).show();
     }
@@ -213,6 +194,7 @@ public final class MemberDetailFragment extends Fragment {
                     : DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT,
                     Locale.forLanguageTag("vi-VN")).format(time.toDate());
             row.title.setText(purchase ? doc.getString("packageName") : "Check-in · " + date);
+            row.trailing.setSelected(!purchase);
             Long price = purchase ? doc.getLong("priceVnd") : null;
             row.subtitle.setText(purchase ? date + " · Đã thanh toán" : date);
             row.trailing.setText(purchase && price != null ? NumberFormat.getInstance(

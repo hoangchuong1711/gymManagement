@@ -10,6 +10,7 @@ import android.widget.GridLayout;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.ImageButton;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
@@ -35,11 +36,12 @@ public final class PtBookingFragment extends Fragment {
     private final List<DocumentSnapshot> trainers = new ArrayList<>();
     private final List<DocumentSnapshot> entitlements = new ArrayList<>();
     private final Set<String> occupied = new HashSet<>();
+    private final Set<Long> memberBookedTimes = new HashSet<>();
     private final List<Calendar> days = new ArrayList<>();
-    private ListenerRegistration trainerListener, slotListener, entitlementListener;
+    private ListenerRegistration trainerListener, slotListener, entitlementListener, memberBookingListener;
     private String selectedTrainerId, selectedEntitlementId, preferredEntitlementId;
     private int selectedDay;
-    private boolean slotsReady, submitting;
+    private boolean slotsReady, memberBookingsReady, submitting;
     private boolean entitlementsLoaded, entitlementLoadFailed;
     private final Set<Integer> selectedHours = new java.util.LinkedHashSet<>();
     private LinearLayout dayContainer;
@@ -47,7 +49,7 @@ public final class PtBookingFragment extends Fragment {
     private TrainerAdapter trainerAdapter;
     private GridLayout timeContainer;
     private TextView trainerNotice, entitlementNotice, summary, bookingNotice;
-    private TextView trainerDetails;
+    private ImageButton trainerDetails;
     private View buyPackage;
     private View confirm;
 
@@ -71,6 +73,7 @@ public final class PtBookingFragment extends Fragment {
         trainerPicker.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View item,
                                                  int position, long id) {
+                if (submitting) return;
                 String trainerId = position == 0 ? null : trainers.get(position - 1).getId();
                 if (java.util.Objects.equals(selectedTrainerId, trainerId)) return;
                 selectedTrainerId = trainerId;
@@ -78,6 +81,7 @@ public final class PtBookingFragment extends Fragment {
                 renderDays();
                 renderTimes();
                 renderSummary();
+                trainerDetails.setVisibility(selectedTrainerId == null ? View.GONE : View.VISIBLE);
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
@@ -99,6 +103,7 @@ public final class PtBookingFragment extends Fragment {
                 });
         confirm.setOnClickListener(v -> book());
         Calendar first = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+        days.clear();
         for (int i = 0; i < 7; i++) {
             Calendar day = (Calendar) first.clone();
             day.add(Calendar.DAY_OF_MONTH, i);
@@ -112,6 +117,19 @@ public final class PtBookingFragment extends Fragment {
         super.onStart();
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) return;
+        memberBookingsReady = false;
+        memberBookingListener = repository.memberBookings(uid).addSnapshotListener((result, error) -> {
+            if (getView() == null) return;
+            memberBookedTimes.clear();
+            memberBookingsReady = error == null && result != null;
+            if (result != null) for (DocumentSnapshot booking : result.getDocuments()) {
+                if ("BOOKED".equals(booking.getString("status")) && booking.getTimestamp("startsAt") != null) {
+                    memberBookedTimes.add(booking.getTimestamp("startsAt").toDate().getTime());
+                }
+            }
+            if (error != null) trainerNotice.setText("Không tải được lịch PT của bạn");
+            render();
+        });
         entitlementListener = repository.entitlements(uid).addSnapshotListener((result, error) -> {
             if (getView() == null) return;
             entitlements.clear();
@@ -145,6 +163,7 @@ public final class PtBookingFragment extends Fragment {
         if (trainerListener != null) trainerListener.remove();
         if (slotListener != null) slotListener.remove();
         if (entitlementListener != null) entitlementListener.remove();
+        if (memberBookingListener != null) memberBookingListener.remove();
         super.onStop();
     }
 
@@ -239,6 +258,7 @@ public final class PtBookingFragment extends Fragment {
         }
 
         @Override public View getView(int position, View convertView, ViewGroup parent) {
+            if (position > 0) return trainerRow(position, parent);
             TextView label = (TextView) getLayoutInflater()
                     .inflate(R.layout.pt_booking_choice, parent, false);
             label.setText(position == 0 ? "Lựa chọn PT  ▾"
@@ -248,6 +268,10 @@ public final class PtBookingFragment extends Fragment {
 
         @Override public View getDropDownView(int position, View convertView, ViewGroup parent) {
             if (position == 0) return getView(position, convertView, parent);
+            return trainerRow(position, parent);
+        }
+
+        private View trainerRow(int position, ViewGroup parent) {
             DocumentSnapshot trainer = trainers.get(position - 1);
             View row = getLayoutInflater().inflate(R.layout.pt_booking_trainer, parent, false);
             String name = trainer.getString("name");
@@ -258,7 +282,7 @@ public final class PtBookingFragment extends Fragment {
             boolean available = hasFreeSlot(trainer.getId());
             TextView status = row.findViewById(R.id.booking_trainer_status);
             status.setText(!slotsReady ? "Đang kiểm tra lịch"
-                    : available ? "● Còn lịch" : "Kín lịch");
+                    : available ? "★ 5.0 · Còn lịch" : "★ 5.0 · Kín lịch");
             status.setTextColor(requireContext().getColor(available
                     ? R.color.account_orange : R.color.account_red));
             row.setAlpha(isEnabled(position) ? 1f : 0.45f);
@@ -274,24 +298,40 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void showTrainerDetails() {
-        for (DocumentSnapshot trainer : trainers) {
-            if (!trainer.getId().equals(selectedTrainerId)) continue;
-            String specialty = trainer.getString("specialty");
-            String phone = trainer.getString("phone");
-            String description = trainer.getString("description");
-            String details = "Chuyên môn: " + (specialty == null ? "Chưa cập nhật" : specialty)
-                    + "\nSố điện thoại: " + (phone == null ? "Chưa cập nhật" : phone)
-                    + "\n\n" + (description == null || description.isBlank()
-                    ? "Chưa có giới thiệu" : description);
-            new AlertDialog.Builder(requireContext()).setTitle(trainer.getString("name"))
-                    .setMessage(details).setPositiveButton("Đóng", null).show();
+        if (selectedTrainerId == null) {
+            android.widget.Toast.makeText(requireContext(), "Chọn PT để xem thông tin",
+                    android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
+        for (DocumentSnapshot trainer : trainers) {
+            if (!trainer.getId().equals(selectedTrainerId)) continue;
+            View profile = getLayoutInflater().inflate(R.layout.pt_trainer_profile_dialog, null);
+            ((TextView) profile.findViewById(R.id.trainer_profile_name))
+                    .setText(displayValue(trainer.getString("name")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_phone))
+                    .setText(displayValue(trainer.getString("phone")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_specialty))
+                    .setText(displayValue(trainer.getString("specialty")));
+            ((TextView) profile.findViewById(R.id.trainer_profile_notes))
+                    .setText(displayValue(trainer.getString("description")));
+            AlertDialog dialog = new AlertDialog.Builder(requireContext()).setView(profile).create();
+            dialog.show();
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+            }
+            profile.findViewById(R.id.trainer_profile_close).setOnClickListener(v -> dialog.dismiss());
+            return;
+        }
+    }
+
+    private static String displayValue(String value) {
+        return value == null || value.isBlank() ? "Chưa cập nhật" : value;
     }
 
     private boolean isFree(String trainerId, Calendar day, int hour) {
         String slotId = PtBookingRepository.slotId(trainerId, day, hour);
         return PtBookingRepository.startMillis(day, hour) > System.currentTimeMillis()
+                && !memberBookedTimes.contains(PtBookingRepository.startMillis(day, hour))
                 && !occupied.contains(slotId);
     }
 
@@ -301,9 +341,9 @@ public final class PtBookingFragment extends Fragment {
             final int position = i;
             TextView chip = (TextView) getLayoutInflater()
                     .inflate(R.layout.pt_booking_day, dayContainer, false);
-            SimpleDateFormat format = new SimpleDateFormat("EEE\ndd", Locale.forLanguageTag("vi-VN"));
-            format.setTimeZone(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
-            chip.setText(format.format(days.get(i).getTime()));
+            int weekday = days.get(i).get(Calendar.DAY_OF_WEEK);
+            chip.setText((weekday == Calendar.SUNDAY ? "CN" : "T" + weekday)
+                    + "\n" + days.get(i).get(Calendar.DAY_OF_MONTH));
             boolean available = selectedTrainerId == null;
             if (!available) for (int hour : PtBookingRepository.HOURS) {
                 if (isFree(selectedTrainerId, days.get(i), hour)) {
@@ -318,7 +358,7 @@ public final class PtBookingFragment extends Fragment {
             if (selectedDay == i) select(chip);
             final boolean dayAvailable = available;
             chip.setOnClickListener(v -> {
-                if (!dayAvailable) return;
+                if (submitting || !dayAvailable) return;
                 selectedDay = position;
                 selectedHours.clear();
                 render();
@@ -333,7 +373,7 @@ public final class PtBookingFragment extends Fragment {
             TextView chip = (TextView) getLayoutInflater()
                     .inflate(R.layout.pt_booking_time, timeContainer, false);
             chip.setText(String.format(Locale.ROOT, "%02d:00", hour));
-            boolean free = slotsReady && selectedTrainerId != null
+            boolean free = slotsReady && memberBookingsReady && selectedTrainerId != null
                     && isFree(selectedTrainerId, days.get(selectedDay), hour);
             if (!free) {
                 chip.setBackgroundResource(R.drawable.pt_booking_unavailable);
@@ -341,7 +381,7 @@ public final class PtBookingFragment extends Fragment {
                 chip.setAlpha(0.55f);
             } else if (selectedHours.contains(hour)) select(chip);
             chip.setOnClickListener(v -> {
-                if (!free) return;
+                if (submitting || !free) return;
                 if (selectedHours.contains(hour)) selectedHours.remove(hour);
                 else selectedHours.add(hour);
                 renderTimes();
@@ -357,7 +397,8 @@ public final class PtBookingFragment extends Fragment {
         int remaining = remainingSessions();
         boolean overLimit = selectedHours.size() > remaining;
         boolean ready = !submitting && selectedEntitlementId != null
-                && selectedTrainerId != null && !selectedHours.isEmpty() && slotsReady && !overLimit;
+                && selectedTrainerId != null && !selectedHours.isEmpty()
+                && slotsReady && memberBookingsReady && !overLimit;
         confirm.setEnabled(ready);
         if (overLimit) {
             bookingNotice.setText("Bạn chỉ còn " + remaining + " buổi PT, hãy bỏ bớt "
@@ -399,35 +440,40 @@ public final class PtBookingFragment extends Fragment {
         if (submitting || selectedEntitlementId == null || selectedTrainerId == null
                 || selectedHours.isEmpty() || selectedHours.size() > remainingSessions()) return;
         submitting = true;
+        trainerPicker.setEnabled(false);
         bookingNotice.setVisibility(View.GONE);
         renderSummary();
         List<Integer> hours = new ArrayList<>(selectedHours);
         Collections.sort(hours);
-        bookNext(hours, 0, 0);
+        bookNext(selectedEntitlementId, selectedTrainerId,
+                (Calendar) days.get(selectedDay).clone(), hours, 0);
     }
 
-    private void bookNext(List<Integer> hours, int index, int booked) {
-        if (!isAdded()) return;
+    private void bookNext(String entitlementId, String trainerId, Calendar day,
+                          List<Integer> hours, int index) {
         if (index >= hours.size()) {
             submitting = false;
+            if (getView() == null) return;
+            trainerPicker.setEnabled(true);
             selectedHours.clear();
             render();
             bookingNotice.setText("Đặt lịch PT thành công");
             bookingNotice.setVisibility(View.VISIBLE);
             return;
         }
-        repository.book(selectedEntitlementId, selectedTrainerId, days.get(selectedDay), hours.get(index))
+        repository.book(entitlementId, trainerId, day, hours.get(index))
                 .addOnCompleteListener(task -> {
-                    if (!isAdded()) return;
                     if (task.isSuccessful()) {
-                        bookNext(hours, index + 1, booked + 1);
+                        bookNext(entitlementId, trainerId, day, hours, index + 1);
                         return;
                     }
                     submitting = false;
-                    if (booked > 0) {
+                    if (getView() == null) return;
+                    trainerPicker.setEnabled(true);
+                    if (index > 0) {
                         selectedHours.clear();
                         render();
-                        bookingNotice.setText("Đã đặt " + booked + "/" + hours.size()
+                        bookingNotice.setText("Đã đặt " + index + "/" + hours.size()
                                 + " buổi. Ca còn lại không đặt được.");
                         bookingNotice.setVisibility(View.VISIBLE);
                     } else {
@@ -464,7 +510,7 @@ public final class PtBookingFragment extends Fragment {
     private String initials(String name) {
         if (name == null || name.isBlank()) return "PT";
         String[] parts = name.trim().split("\\s+");
-        String first = parts[0].substring(0, 1);
+        String first = parts[Math.max(0, parts.length - 2)].substring(0, 1);
         String last = parts.length > 1 ? parts[parts.length - 1].substring(0, 1) : "";
         return (first + last).toUpperCase(Locale.forLanguageTag("vi-VN"));
     }

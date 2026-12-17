@@ -10,12 +10,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textColor="@color/account_ink"
+        android:textSize="16sp"
         android:textStyle="bold" />
-    <TextView android:id="@+id/pt_member_booking_trainer" style="@style/AccountBody" />
-    <TextView android:id="@+id/pt_member_booking_status" style="@style/AccountBody" />
+    <TextView
+        android:id="@+id/pt_member_booking_trainer"
+        style="@style/AccountBody"
+        android:textSize="16sp" />
+    <TextView
+        android:id="@+id/pt_member_booking_status"
+        style="@style/AccountBody"
+        android:textSize="16sp" />
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pt_member_booking_cancel"
         style="@style/AccountSecondary"
+        android:layout_width="wrap_content"
+        android:layout_gravity="end"
         android:layout_marginTop="6dp"
+        android:textSize="16sp"
         android:text="Hủy lịch" />
 </LinearLayout>

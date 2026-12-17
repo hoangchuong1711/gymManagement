@@ -1,0 +1,10 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="64dp"
+    android:layout_weight="1"
+    android:layout_marginHorizontal="3dp"
+    android:background="@drawable/cal_day_background"
+    android:textColor="@color/cal_day_text"
+    android:gravity="center"
+    android:textSize="14sp"
+    android:textStyle="bold" />

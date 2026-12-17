@@ -1,5 +1,25 @@
 # Rà soát quyền Firestore
 
+## Bổ sung kiểm tra PT — 17/12/2026
+
+```json
+{
+  "score": 5,
+  "summary": "Phạm vi thay đổi đặt/hủy PT: các kiểm tra Rules giả lập đã chạy đều đạt. Không phải chứng nhận bảo mật toàn dự án.",
+  "findings": []
+}
+```
+
+- Booking mới có ID riêng và `slotId`; lịch CANCELLED không bị ghi đè khi đặt lại.
+- Khóa theo PT/ca và Member/ca phải được tạo trong cùng transaction với booking và trừ đúng 1 lượt; không cho đổi khóa bằng update.
+- Hủy cần đúng chủ lịch, trước hơn 24 giờ; hoàn 1 lượt và giải phóng cả hai khóa trong cùng transaction. Vẫn hỗ trợ lịch cũ không có `slotId` và cơ chế `reservedSessions` cũ.
+- Kiểm tra tấn công đã chạy: đặt hộ, tranh ca, trùng giờ hai PT (kể cả hai gói khác nhau), bỏ khóa, bỏ trừ lượt, tự tăng bộ đếm, sửa trainer, thêm trường lạ, sai kiểu timestamp, hủy hộ, hoàn hai lần, hủy muộn, đọc khóa Member khác. Tất cả bị từ chối; các luồng hợp lệ đặt/hủy/đặt lại được chấp nhận.
+- Tổng 32 kiểm tra, có bao gồm bước tạo fixture; chạy tại `tools/firestore/pt-booking.test.mjs` trên emulator localhost, không tạo lịch thử trên Firebase thật.
+- Rules đã qua CLI dry-run và triển khai thành công. Backfill bổ sung 3 khóa cho lịch thật, không sửa lịch hay số lượt. Đọc lại xác nhận không còn khóa thiếu.
+- Cần dùng bản Android mới; client cũ bị chặn đặt/hủy nếu không đáp ứng mô hình khóa mới.
+
+## Phạm vi trước đó
+
 - `packages`: Member query `active == true`; Admin đọc mọi gói, tạo/sửa. Không xóa.
 - `trainers`: Member query `active == true`; Admin đọc mọi PT, tạo/sửa. Không xóa.
 - `memberships/{uid}`: chủ tài khoản đọc; transaction mua GYM/COMBO tạo/sửa.

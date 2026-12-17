@@ -1,0 +1,24 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="62dp"
+    android:layout_weight="1"
+    android:layout_marginHorizontal="1dp"
+    android:orientation="vertical">
+    <TextView
+        android:id="@+id/pt_day_label"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center"
+        android:background="@drawable/pt_day_background"
+        android:textColor="@color/pt_day_text"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+    <View
+        android:id="@+id/pt_today_line"
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_marginTop="3dp"
+        android:layout_marginHorizontal="4dp"
+        android:background="@color/account_blue"
+        android:visibility="invisible" />
+</LinearLayout>

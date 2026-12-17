@@ -1,0 +1,31 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="24dp"
+        android:orientation="vertical">
+        <TextView style="@style/AccountBody" android:text="Tên bài tập" />
+        <EditText
+            android:id="@+id/cal_exercise_input_name"
+            style="@style/GymDialogInput"
+            android:hint="Ví dụ: Đẩy ngực tạ đòn"
+            android:inputType="textMultiLine"
+            android:maxLength="120" />
+        <TextView style="@style/AccountBody" android:text="Số hiệp" />
+        <EditText
+            android:id="@+id/cal_exercise_input_sets"
+            style="@style/GymDialogInput"
+            android:hint="Ví dụ: 4"
+            android:inputType="number"
+            android:maxLength="3" />
+        <TextView style="@style/AccountBody" android:text="Số lần mỗi hiệp" />
+        <EditText
+            android:id="@+id/cal_exercise_input_reps"
+            style="@style/GymDialogInput"
+            android:hint="Ví dụ: 10"
+            android:inputType="number"
+            android:maxLength="4" />
+    </LinearLayout>
+</ScrollView>

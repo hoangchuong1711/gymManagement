@@ -55,9 +55,10 @@ public final class ProfileFragment extends Fragment {
                     .setText("Mã hội viên · " + user.id.substring(0, Math.min(8, user.id.length())));
             ((TextView) view.findViewById(R.id.profile_account_status))
                     .setText(user.locked ? "Tài khoản bị khóa" : "Đang hoạt động");
+            view.findViewById(R.id.profile_account_status).setSelected(user.locked);
             ((TextView) view.findViewById(R.id.contact))
-                    .setText("Email                         " + user.email
-                            + "\nSố điện thoại             " + user.phone);
+                    .setText(user.email);
+            ((TextView) view.findViewById(R.id.profile_phone_value)).setText(user.phone);
             boolean member = user.role == Role.MEMBER;
             view.findViewById(R.id.profile_membership_section)
                     .setVisibility(member ? View.VISIBLE : View.GONE);
@@ -90,7 +91,9 @@ public final class ProfileFragment extends Fragment {
                 model.save(name.getText().toString().trim(), phone.getText().toString().trim());
             }
         });
-        view.findViewById(R.id.logout).setOnClickListener(v -> new AlertDialog.Builder(requireContext())
+        view.findViewById(R.id.logout).setOnClickListener(v ->
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(
+                        requireContext(), R.style.LogoutDialog)
                 .setMessage("Đăng xuất khỏi tài khoản?")
                 .setNegativeButton("Ở lại", null)
                 .setPositiveButton("Đăng xuất", (dialog, which) -> model.logout()).show());
@@ -143,6 +146,8 @@ public final class ProfileFragment extends Fragment {
                     if (getView() != view) return;
                     TextView title = view.findViewById(R.id.profile_membership_name);
                     TextView expiry = view.findViewById(R.id.profile_membership_expiry);
+                    TextView remaining = view.findViewById(R.id.profile_remaining_days);
+                    remaining.setVisibility(View.GONE);
                     android.widget.ProgressBar progress = view.findViewById(R.id.profile_membership_progress);
                     if (error != null || document == null || !document.exists()) {
                         title.setText(error == null ? "Chưa có gói tập" : "Chưa tải được gói tập");
@@ -159,12 +164,19 @@ public final class ProfileFragment extends Fragment {
                     if (end == null) {
                         expiry.setText("Chưa có ngày hết hạn");
                         progress.setProgress(0);
+                        membershipLoaded = true;
+                        updateDataState();
                         return;
                     }
                     long days = GymRules.remainingDays(end.toDate().getTime(), System.currentTimeMillis());
-                    expiry.setText("Hết hạn " + DateFormat.getDateInstance(DateFormat.SHORT)
-                            .format(end.toDate()) + " · Còn " + days + " ngày");
+                    expiry.setText("Hết hạn " + android.text.format.DateFormat.format("dd/MM/yyyy", end.toDate()));
+                    remaining.setText(days > 0 ? "Còn " + days + " ngày" : "Hết hạn");
+                    remaining.setVisibility(View.VISIBLE);
                     Long duration = document.getLong("durationDays");
+                    Timestamp updated = document.getTimestamp("updatedAt");
+                    if ((duration == null || duration <= 0) && updated != null) {
+                        duration = GymRules.remainingDays(end.toDate().getTime(), updated.toDate().getTime());
+                    }
                     progress.setProgress(duration == null || duration <= 0 ? 0
                             : (int) Math.min(100, days * 100 / duration));
                     membershipLoaded = true;
@@ -178,6 +190,8 @@ public final class ProfileFragment extends Fragment {
         int year = today.get(Calendar.YEAR);
         int todayOfMonth = today.get(Calendar.DAY_OF_MONTH);
         int count = today.getActualMaximum(Calendar.DAY_OF_MONTH);
+        ((TextView) view.findViewById(R.id.profile_checked_count)).setText(
+                checkedDays == null ? "" : checkedDays.size() + " ngày đã tập");
         ((TextView) view.findViewById(R.id.profile_progress_month))
                 .setText("Tháng " + month + "/" + year);
         GridView grid = view.findViewById(R.id.profile_calendar);
@@ -193,7 +207,7 @@ public final class ProfileFragment extends Fragment {
                 day.setText(String.format(Locale.ROOT, "%02d", position + 1));
                 boolean checkedIn = checkedDays != null && checkedDays.contains(position + 1);
                 boolean isToday = position + 1 == todayOfMonth;
-                day.setBackgroundResource(checkedIn ? R.drawable.profile_day_checked : R.drawable.home_tile);
+                day.setBackgroundResource(checkedIn ? R.drawable.profile_day_checked : R.drawable.profile_day_empty);
                 day.setTextColor(requireContext().getColor(checkedIn
                         ? R.color.account_white : isToday ? R.color.account_blue : R.color.account_ink));
                 marker.setVisibility(isToday ? View.VISIBLE : View.GONE);

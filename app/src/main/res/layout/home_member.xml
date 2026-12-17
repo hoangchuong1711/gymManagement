@@ -1,4 +1,5 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/account_background"
@@ -10,25 +11,98 @@
         android:orientation="vertical"
         android:padding="24dp">
 
-        <TextView
-            android:id="@+id/title"
-            style="@style/AccountTitle"
-            android:text="@string/account_home" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/title"
+                style="@style/AccountTitle"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="@string/account_home" />
+            <TextView
+                android:id="@+id/home_avatar"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/profile_avatar_background"
+                android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:gravity="center"
+                android:clickable="true"
+                android:focusable="true"
+                android:contentDescription="Mở trang cá nhân"
+                android:textColor="@color/account_orange"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
-            style="@style/AccountHeading"
-            android:text="@string/account_membership" />
+            style="@style/AccountBody"
+            android:text="Sẵn sàng cho buổi tập hôm nay?"
+            android:textColor="#718096"
+            android:textSize="12sp" />
 
-        <TextView
-            style="@style/AccountCard"
-            android:id="@+id/membership_status"
-            android:text="@string/account_membership_empty" />
-
-        <TextView
-            android:id="@+id/open_my_pt_bookings"
-            style="@style/AccountCard"
-            android:layout_marginTop="8dp"
-            android:text="Lịch PT của tôi" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/home_membership_background"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    style="@style/AccountBody"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="THẺ HỘI VIÊN"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/home_membership_state"
+                    style="@style/AccountBody"
+                    android:layout_width="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:gravity="end"
+                    android:textColor="@color/home_membership_state"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:visibility="gone" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/membership_status"
+                style="@style/AccountBody"
+                android:minHeight="64dp"
+                android:text="@string/account_membership_empty"
+                android:textColor="@color/account_white"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/home_membership_expiry"
+                style="@style/AccountBody"
+                android:textColor="#94A3B8"
+                android:textSize="12sp" />
+            <ProgressBar
+                android:id="@+id/home_membership_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="6dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="12dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="0"
+                android:progressDrawable="@drawable/home_membership_progress"
+                android:progressTint="@color/account_blue"
+                android:progressBackgroundTint="#3C5069"
+                android:visibility="gone" />
+        </LinearLayout>
 
         <TextView
             style="@style/AccountHeading"
@@ -41,15 +115,21 @@
 
             <TextView
                 style="@style/AccountTile"
-                android:drawableTop="@drawable/ic_account_package"
-                android:id="@+id/open_packages"
-                android:text="@string/account_packages" />
+                android:drawableStart="@drawable/ic_account_qr"
+                android:id="@+id/open_qr"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_qr" />
 
             <TextView
                 style="@style/AccountTile"
-                android:id="@+id/open_qr"
-                android:drawableTop="@drawable/ic_account_qr"
-                android:text="@string/account_qr" />
+                android:id="@+id/open_pt_booking"
+                android:drawableStart="@drawable/ic_account_booking"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_booking" />
         </LinearLayout>
 
         <LinearLayout
@@ -59,15 +139,122 @@
 
             <TextView
                 style="@style/AccountTile"
-                android:id="@+id/open_pt_booking"
-                android:drawableTop="@drawable/ic_account_booking"
-                android:text="@string/account_booking" />
+                android:id="@+id/open_packages"
+                android:drawableStart="@drawable/ic_account_package"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_packages" />
 
             <TextView
                 style="@style/AccountTile"
                 android:id="@+id/open_history"
-                android:drawableTop="@drawable/ic_account_history"
+                android:drawableStart="@drawable/ic_account_history"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
                 android:text="@string/account_history" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                style="@style/AccountHeading"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:paddingTop="0dp"
+                android:text="Lịch sắp tới" />
+            <TextView
+                android:id="@+id/open_my_pt_bookings"
+                style="@style/AccountBody"
+                android:layout_width="wrap_content"
+                android:padding="8dp"
+                android:text="Xem tất cả"
+                android:textColor="@color/account_orange"
+                android:textSize="12sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:id="@+id/home_upcoming"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="80dp"
+            android:background="@drawable/home_schedule_card"
+            android:padding="14dp"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/home_upcoming_state"
+                style="@style/AccountBody"
+                android:text="Đang tải lịch..." />
+            <LinearLayout
+                android:id="@+id/home_upcoming_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+                    <TextView
+                        android:id="@+id/home_upcoming_day"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/profile_avatar_background"
+                        android:paddingHorizontal="6dp"
+                        android:paddingVertical="6dp"
+                        android:textColor="@color/account_orange"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/home_upcoming_time"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_marginStart="10dp"
+                        android:textColor="@color/account_ink"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+                <TextView
+                    android:id="@+id/home_upcoming_trainer"
+                    style="@style/AccountBody"
+                    android:layout_marginTop="8dp"
+                    android:paddingBottom="0dp"
+                    android:textColor="#718096"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+            style="@style/AccountHeading"
+            android:text="Lần vào gần nhất" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView
+                android:id="@+id/home_last_checkin"
+                style="@style/AccountBody"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:text="Đang tải lịch sử..."
+                android:textColor="#718096"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/home_checkin_success"
+                style="@style/AccountBody"
+                android:layout_width="wrap_content"
+                android:layout_marginStart="8dp"
+                android:text="✓ Thành công"
+                android:textColor="#008A30"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
         </LinearLayout>
 
         <LinearLayout
@@ -97,7 +284,7 @@
                     android:layout_gravity="center"
                     android:contentDescription=""
                     android:src="@drawable/ic_notification_bell"
-                    android:tint="@color/account_ink" />
+                    app:tint="@color/account_ink" />
                 <TextView
                     android:id="@+id/home_announcements_badge"
                     android:layout_width="wrap_content"

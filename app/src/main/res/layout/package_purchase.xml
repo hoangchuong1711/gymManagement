@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+        xmlns:android="http://schemas.android.com/apk/res/android"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#F4F6F9"
+        android:fillViewport="true">
+    <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="24dp">
+        <TextView
+                android:id="@+id/flow_back"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="‹  Chi tiết gói tập"
+                android:textSize="26sp"
+                android:textColor="#26364C"
+                android:textStyle="bold"
+                android:minHeight="48dp"
+                android:gravity="center_vertical" />
+        <TextView
+                android:id="@+id/flow_subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tìm hiểu quyền lợi trước khi đăng ký"
+                android:textSize="13sp"
+                android:textColor="#7C8CA5"
+                android:layout_marginTop="6dp" />
+        <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:background="@drawable/package_flow_dark"
+                android:orientation="vertical"
+                android:padding="20dp">
+            <TextView
+                    android:id="@+id/flow_badge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="NỔI BẬT"
+                    android:textSize="11sp"
+                    android:textColor="#FF5520"
+                    android:textStyle="bold" />
+            <TextView
+                    android:id="@+id/flow_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="25sp"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginTop="14dp" />
+            <TextView
+                    android:id="@+id/flow_price"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="19sp"
+                    android:textColor="#FFFFFF"
+                    android:textStyle="bold"
+                    android:layout_marginTop="8dp" />
+            <TextView
+                    android:id="@+id/flow_duration"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="14sp"
+                    android:textColor="#C8D3E1"
+                    android:layout_marginTop="16dp" />
+        </LinearLayout>
+        <LinearLayout
+                android:id="@+id/flow_details"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+            <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="QUYỀN LỢI CỦA BẠN"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:textStyle="bold"
+                    android:layout_marginTop="30dp"
+                    android:layout_marginBottom="12dp" />
+            <TextView
+                    android:id="@+id/flow_description"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text=""
+                    android:textSize="15sp"
+                    android:textColor="#26364C"
+                    android:background="@drawable/package_flow_white"
+                    android:padding="20dp"
+                    android:lineSpacingExtra="10dp" />
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/package_flow_orange"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+                <TextView
+                        android:id="@+id/flow_detail_note_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Gia hạn thông minh"
+                        android:textSize="14sp"
+                        android:textColor="#FF5520"
+                        android:textStyle="bold" />
+                <TextView
+                        android:id="@+id/flow_detail_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Còn hạn sẽ được cộng dồn số ngày."
+                        android:textSize="12sp"
+                        android:textColor="#7C8CA5"
+                        android:layout_marginTop="8dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout
+                android:id="@+id/flow_confirm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+            <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="THÔNG TIN HIỆU LỰC"
+                    android:textSize="12sp"
+                    android:textColor="#64748B"
+                    android:textStyle="bold"
+                    android:layout_marginTop="28dp"
+                    android:layout_marginBottom="12dp" />
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/package_flow_dates"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                    <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Ngày bắt đầu"
+                            android:textColor="#7C8CA5"
+                            android:textSize="14sp" />
+                    <TextView
+                            android:id="@+id/flow_start"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#26364C"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                </LinearLayout>
+                <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="16dp"
+                        android:background="#E3E9F1" />
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                    <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Thời hạn gói"
+                            android:textColor="#7C8CA5"
+                            android:textSize="14sp" />
+                    <TextView
+                            android:id="@+id/flow_term"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#26364C"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                </LinearLayout>
+                <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="16dp"
+                        android:background="#E3E9F1" />
+                <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                    <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Ngày hết hạn dự kiến"
+                            android:textColor="#7C8CA5"
+                            android:textSize="14sp" />
+                    <TextView
+                            android:id="@+id/flow_end"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="#26364C"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/package_flow_blue"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+                <TextView
+                        android:id="@+id/flow_confirm_note_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Đang có gói còn hạn?"
+                        android:textSize="14sp"
+                        android:textColor="#2563EB"
+                        android:textStyle="bold" />
+                <TextView
+                        android:id="@+id/flow_confirm_note"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Thời hạn mới sẽ được cộng dồn."
+                        android:textSize="12sp"
+                        android:textColor="#7C8CA5"
+                        android:layout_marginTop="8dp" />
+            </LinearLayout>
+            <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="26dp"
+                    android:background="@drawable/package_flow_white"
+                    android:orientation="horizontal"
+                    android:padding="18dp"
+                    android:gravity="center_vertical">
+                <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Tổng thanh toán"
+                        android:textColor="#7C8CA5"
+                        android:textSize="14sp" />
+                <TextView
+                        android:id="@+id/flow_total"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="#FF5520"
+                        android:textSize="20sp"
+                        android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+        <TextView
+                android:id="@+id/flow_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="13sp"
+                android:textColor="#DC2626"
+                android:layout_marginTop="12dp"
+                android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton
+                android:id="@+id/flow_action"
+                android:layout_width="match_parent"
+                android:layout_height="58dp"
+                android:layout_marginTop="24dp"
+                android:text="Đăng ký gói"
+                android:textAllCaps="false"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                app:backgroundTint="#FF5520"
+                app:cornerRadius="10dp" />
+    </LinearLayout>
+</ScrollView>

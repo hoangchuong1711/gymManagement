@@ -52,6 +52,65 @@
         </com.google.android.material.chip.ChipGroup>
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/package_member_controls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <TextView style="@style/AccountBody" android:text="Chọn gói phù hợp với mục tiêu" android:textColor="#718096" android:textSize="12sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_filter_0"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="3dp"
+                android:paddingHorizontal="4dp"
+                android:text="Gói phòng Gym"
+                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:checkable="true"
+                android:textColor="@color/library_chip_text"
+                app:backgroundTint="@color/library_chip_background"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp"
+                app:cornerRadius="12dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_filter_1"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="3dp"
+                android:paddingHorizontal="4dp"
+                android:text="Gói PT"
+                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:checkable="true"
+                android:textColor="@color/library_chip_text"
+                app:backgroundTint="@color/library_chip_background"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp"
+                app:cornerRadius="12dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/catalog_filter_2"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="3dp"
+                android:paddingHorizontal="4dp"
+                android:text="Combo"
+                android:textSize="12sp"
+                android:textAllCaps="false"
+                android:checkable="true"
+                android:textColor="@color/library_chip_text"
+                app:backgroundTint="@color/library_chip_background"
+                app:strokeColor="#E2E8F0"
+                app:strokeWidth="1dp"
+                app:cornerRadius="12dp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <TextView
         android:id="@+id/package_notice"
         style="@style/AccountBody"

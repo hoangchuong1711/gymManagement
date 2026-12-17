@@ -11,7 +11,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import com.example.gymmanagement.R;
 import com.example.gymmanagement.data.repository.TrainerRepository;
-import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.chip.Chip;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
 import java.util.ArrayList;
@@ -25,6 +25,7 @@ public final class TrainerListFragment extends Fragment {
     private ListenerRegistration listener;
     private TextView notice;
     private int filterIndex;
+    private String search = "";
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
@@ -32,13 +33,29 @@ public final class TrainerListFragment extends Fragment {
         page.findViewById(R.id.pt_list_back).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminHome());
         notice = page.findViewById(R.id.pt_notice);
-        ChipGroup filters = page.findViewById(R.id.pt_filters);
-        filters.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            int selected = checkedIds.isEmpty() ? R.id.pt_filter_all : checkedIds.get(0);
-            filterIndex = selected == R.id.pt_filter_active ? 1
-                    : selected == R.id.pt_filter_hidden ? 2 : 0;
-            applyFilter();
+        android.widget.EditText searchField = page.findViewById(R.id.pt_search);
+        searchField.setText(search);
+        searchField.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                search = s.toString();
+                applyFilter();
+            }
+            public void afterTextChanged(android.text.Editable s) {}
         });
+        int[] filterIds = {R.id.pt_filter_all, R.id.pt_filter_active, R.id.pt_filter_hidden};
+        for (int i = 0; i < filterIds.length; i++) {
+            final int selected = i;
+            Chip chip = page.findViewById(filterIds[i]);
+            chip.setChecked(i == filterIndex);
+            chip.setOnClickListener(v -> {
+                filterIndex = selected;
+                for (int j = 0; j < filterIds.length; j++) {
+                    ((Chip) page.findViewById(filterIds[j])).setChecked(j == selected);
+                }
+                applyFilter();
+            });
+        }
         RecyclerView list = page.findViewById(R.id.pt_list);
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         list.setAdapter(adapter);
@@ -69,11 +86,13 @@ public final class TrainerListFragment extends Fragment {
         for (DocumentSnapshot trainer : trainers) {
             boolean active = Boolean.TRUE.equals(trainer.getBoolean("active"));
             if (filterIndex == 1 && !active || filterIndex == 2 && active) continue;
+            if (!normalize(trainer.getString("name") + " " + trainer.getString("specialty"))
+                    .contains(normalize(search))) continue;
             visibleTrainers.add(trainer);
         }
         notice.setText(visibleTrainers.isEmpty()
                 ? trainers.isEmpty() ? "Chưa có PT. Hãy thêm PT đầu tiên." : "Không có PT phù hợp."
-                : visibleTrainers.size() + " PT");
+                : visibleTrainers.size() + " huấn luyện viên");
         adapter.notifyDataSetChanged();
     }
     @Override
@@ -90,6 +109,41 @@ public final class TrainerListFragment extends Fragment {
         }
         NavHostFragment.findNavController(this).navigate(R.id.pt_form_screen, args);
     }
+
+    private static String normalize(String text) {
+        return java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "").replace('đ', 'd').replace('Đ', 'D')
+                .toLowerCase(java.util.Locale.ROOT).trim();
+    }
+
+    private void showProfile(DocumentSnapshot trainer) {
+        View profile = getLayoutInflater().inflate(R.layout.pt_trainer_profile_dialog, null);
+        int[] ids = {R.id.trainer_profile_name, R.id.trainer_profile_phone,
+                R.id.trainer_profile_specialty, R.id.trainer_profile_notes};
+        String[] fields = {"name", "phone", "specialty", "description"};
+        for (int i = 0; i < ids.length; i++) {
+            String value = trainer.getString(fields[i]);
+            ((TextView) profile.findViewById(ids[i])).setText(
+                    value == null || value.isBlank() ? "Chưa cập nhật" : value);
+        }
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                .setView(profile).create();
+        dialog.show();
+        if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+        profile.findViewById(R.id.trainer_profile_close).setOnClickListener(v -> dialog.dismiss());
+    }
+
+    private void toggleTrainer(DocumentSnapshot trainer, View button) {
+        boolean active = Boolean.TRUE.equals(trainer.getBoolean("active"));
+        button.setEnabled(false);
+        repository.get(trainer.getId()).update("active", !active).addOnCompleteListener(task -> {
+            button.setEnabled(true);
+            if (!isAdded()) return;
+            android.widget.Toast.makeText(requireContext(), task.isSuccessful()
+                    ? active ? "Đã ẩn PT" : "Đã hiện lại PT"
+                    : "Không cập nhật được PT. Vui lòng thử lại.", android.widget.Toast.LENGTH_SHORT).show();
+        });
+    }
     private final class TrainerAdapter extends RecyclerView.Adapter<Row> {
         @Override
         public Row onCreateViewHolder(ViewGroup parent, int type) {
@@ -104,10 +158,22 @@ public final class TrainerListFragment extends Fragment {
         public void onBindViewHolder(Row row, int position) {
             DocumentSnapshot trainer = visibleTrainers.get(position);
             row.name.setText(trainer.getString("name"));
+            String name = trainer.getString("name");
+            String[] words = name == null || name.isBlank() ? new String[0] : name.trim().split("\\s+");
+            StringBuilder initials = new StringBuilder();
+            for (int i = Math.max(0, words.length - 2); i < words.length; i++) {
+                initials.appendCodePoint(words[i].codePointAt(0));
+            }
+            ((TextView) row.itemView.findViewById(R.id.pt_initials))
+                    .setText(initials.toString().toUpperCase(java.util.Locale.forLanguageTag("vi-VN")));
             row.specialty.setText(trainer.getString("specialty"));
             boolean active = Boolean.TRUE.equals(trainer.getBoolean("active"));
             row.status.setText(active ? "Đang làm" : "Đã ẩn");
-            row.status.setTextColor(requireContext().getColor(active ? R.color.account_blue : R.color.account_red));
+            row.status.setSelected(active);
+            row.itemView.findViewById(R.id.pt_view).setOnClickListener(v -> showProfile(trainer));
+            row.itemView.findViewById(R.id.pt_edit).setOnClickListener(v -> open(trainer.getId()));
+            ((TextView) row.itemView.findViewById(R.id.pt_toggle)).setText(active ? "Ẩn PT" : "Hiện PT");
+            row.itemView.findViewById(R.id.pt_toggle).setOnClickListener(v -> toggleTrainer(trainer, v));
             row.itemView.setOnClickListener(v -> open(trainer.getId()));
         }
     }

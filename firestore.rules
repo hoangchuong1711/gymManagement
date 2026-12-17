@@ -6,7 +6,10 @@ rules_version = '2';
 // membershipExtensions/{id}: memberId/adminId/reason (string), days (int),
 //   previousExpiry/newExpiry/createdAt (timestamp). Admin writes the audit record.
 // ptSlots/{trainerId_utcDayMillis_group}: availability lock without member data.
-// ptBookings/{same id}: memberId, trainerId, entitlementId, startsAt/endsAt, status.
+// ptBookings/{auto id}: immutable reservation history; slotId links the PT lock.
+// Legacy bookings have their slot ID as document ID and no slotId field.
+// ptMemberSlots/{uid}/slots/{utcDayMillis_group}: bookingId/startsAt; unique member lock.
+// migrations/ptMemberSlotsV2: ready=true only after trusted backfill of existing bookings.
 // purchases/checkIns: memberId (string) and event timestamp; read scoped below.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -34,6 +37,12 @@ service cloud.firestore {
     function slotPath(id) {
       return /databases/$(database)/documents/ptSlots/$(id);
     }
+    function memberSlotKey(d) {
+      return string(d.startsAt.date().toMillis()) + '_' + d.slotGroup;
+    }
+    function memberSlotPath(d) {
+      return /databases/$(database)/documents/ptMemberSlots/$(d.memberId)/slots/$(memberSlotKey(d));
+    }
     function qrTokenPath(uid) {
       return /databases/$(database)/documents/qrTokens/$(uid);
     }
@@ -45,7 +54,8 @@ service cloud.firestore {
       allow create, update: if admin() && validPackage(request.resource.data);
     }
     function validPackage(d) {
-      return d.keys().hasOnly(['name','description','type','priceVnd','durationDays','ptSessions','active'])
+      return d.keys().hasOnly(['name','description','type','priceVnd','durationDays','ptSessions','active','featured'])
+        && (!('featured' in d) || d.featured is bool)
         && d.name is string && d.name.size() > 0 && d.name.size() <= 120
         && d.description is string && d.description.size() <= 2000
         && d.active is bool && d.priceVnd is int && d.priceVnd > 0 && d.priceVnd <= 1000000000
@@ -202,11 +212,14 @@ service cloud.firestore {
     function validBooking(d, id) {
       let entitlement = get(entitlementPath(d.entitlementId)).data;
       let reserved = getAfter(entitlementPath(d.entitlementId)).data;
-      let slot = getAfter(slotPath(id)).data;
+      let slot = getAfter(slotPath(d.slotId)).data;
+      let memberSlot = getAfter(memberSlotPath(d)).data;
       return member() && d.keys().hasAll(['memberId','trainerId','trainerName',
-        'entitlementId','slotGroup','startsAt','endsAt','status','sessionCharged'])
+        'entitlementId','slotGroup','startsAt','endsAt','status','sessionCharged','slotId'])
         && d.keys().hasOnly(['memberId','trainerId','trainerName',
-          'entitlementId','slotGroup','startsAt','endsAt','status','sessionCharged'])
+          'entitlementId','slotGroup','startsAt','endsAt','status','sessionCharged','slotId'])
+        && get(/databases/$(database)/documents/migrations/ptMemberSlotsV2).data.ready == true
+        && id.matches('^[A-Za-z0-9]{20}$')
         && d.memberId == request.auth.uid
         && d.trainerId is string && d.trainerId.size() > 0 && d.trainerId.size() <= 128
         && d.trainerName is string && d.trainerName.size() > 0 && d.trainerName.size() <= 120
@@ -215,7 +228,7 @@ service cloud.firestore {
         && d.slotGroup in ['07','10','13','17','20']
         && d.startsAt is timestamp && d.startsAt > request.time
         && d.startsAt < request.time + duration.value(30, 'd')
-        && id == d.trainerId + '_' + string(d.startsAt.date().toMillis()) + '_' + d.slotGroup
+        && d.slotId == d.trainerId + '_' + memberSlotKey(d)
         && d.startsAt.minutes() == 0
         && ((d.slotGroup == '07' && d.startsAt.hours() == 0)
           || (d.slotGroup == '10' && d.startsAt.hours() == 3)
@@ -229,7 +242,9 @@ service cloud.firestore {
         && reserved.lastBookingId == id
         && reserved.reservedSessions == entitlement.reservedSessions
         && reserved.usedSessions == entitlement.usedSessions + 1
-        && slot.bookingId == id && slot.startsAt == d.startsAt;
+        && !exists(slotPath(d.slotId)) && !exists(memberSlotPath(d))
+        && slot.bookingId == id && slot.startsAt == d.startsAt
+        && memberSlot.bookingId == id && memberSlot.startsAt == d.startsAt;
     }
     function validPtBookingUpdate(d, id) {
       let entitlement = get(entitlementPath(resource.data.entitlementId)).data;
@@ -250,31 +265,52 @@ service cloud.firestore {
         && d.startsAt == resource.data.startsAt && d.endsAt == resource.data.endsAt
         && d.slotGroup == resource.data.slotGroup && d.trainerName == resource.data.trainerName
         && d.get('sessionCharged', false) == resource.data.get('sessionCharged', false)
-        && !existsAfter(slotPath(id)) && cancelled;
+        && !existsAfter(slotPath(resource.data.get('slotId', id)))
+        && !existsAfter(memberSlotPath(resource.data)) && cancelled;
     }
     function validSlot(d, id) {
-      let booking = getAfter(bookingPath(id)).data;
+      let booking = getAfter(bookingPath(d.bookingId)).data;
       return member() && d.keys().hasAll(['trainerId','slotGroup',
         'bookingId','startsAt'])
         && d.keys().hasOnly(['trainerId','slotGroup',
           'bookingId','startsAt'])
         && d.trainerId is string && d.trainerId.size() > 0 && d.trainerId.size() <= 128
         && d.slotGroup in ['07','10','13','17','20']
-        && d.bookingId == id && d.startsAt is timestamp
+        && d.bookingId is string && d.bookingId.matches('^[A-Za-z0-9]{20}$')
+        && d.startsAt is timestamp
         && id == d.trainerId + '_' + string(d.startsAt.date().toMillis()) + '_' + d.slotGroup
-        && !exists(bookingPath(id))
+        && !exists(bookingPath(d.bookingId))
+        && booking.slotId == id && booking.status == 'BOOKED'
         && booking.memberId == request.auth.uid
         && booking.trainerId == d.trainerId
         && booking.slotGroup == d.slotGroup
         && booking.startsAt == d.startsAt;
     }
     function validPtSlotRelease(id) {
-      let booking = get(bookingPath(id)).data;
-      let after = getAfter(bookingPath(id)).data;
+      let booking = get(bookingPath(resource.data.bookingId)).data;
+      let after = getAfter(bookingPath(resource.data.bookingId)).data;
       let memberCancel = member() && booking.memberId == request.auth.uid
         && booking.status == 'BOOKED' && after.status == 'CANCELLED'
         && booking.startsAt > request.time + duration.value(24, 'h');
-      return resource.data.bookingId == id && memberCancel;
+      return booking.get('slotId', resource.data.bookingId) == id && memberCancel;
+    }
+    function validMemberSlot(d, uid, id) {
+      let booking = getAfter(bookingPath(d.bookingId)).data;
+      return member() && uid == request.auth.uid
+        && d.keys().hasAll(['bookingId','startsAt'])
+        && d.keys().hasOnly(['bookingId','startsAt'])
+        && d.bookingId is string && d.bookingId.matches('^[A-Za-z0-9]{20}$')
+        && d.startsAt is timestamp
+        && !exists(bookingPath(d.bookingId))
+        && booking.memberId == uid && booking.status == 'BOOKED'
+        && booking.startsAt == d.startsAt && id == memberSlotKey(booking);
+    }
+    function validMemberSlotRelease(uid, id) {
+      let booking = get(bookingPath(resource.data.bookingId)).data;
+      let after = getAfter(bookingPath(resource.data.bookingId)).data;
+      return member() && uid == request.auth.uid && booking.memberId == uid
+        && id == memberSlotKey(booking) && booking.startsAt == resource.data.startsAt
+        && booking.status == 'BOOKED' && after.status == 'CANCELLED';
     }
     function validAdminExtension(d) {
       return admin()
@@ -310,7 +346,7 @@ service cloud.firestore {
       allow create: if validMembership(request.resource.data, uid);
       allow update: if validMembership(request.resource.data, uid)
         || validAdminExtension(request.resource.data);
-      allow delete: if admin();
+      allow delete: if false;
     }
     match /membershipExtensions/{id} {
       allow get, list: if admin();
@@ -353,6 +389,11 @@ service cloud.firestore {
       allow create: if validSlot(request.resource.data, id);
       allow delete: if validPtSlotRelease(id);
     }
+    match /ptMemberSlots/{uid}/slots/{id} {
+      allow get, list: if enabledUser() && (request.auth.uid == uid || admin());
+      allow create: if validMemberSlot(request.resource.data, uid, id);
+      allow delete: if validMemberSlotRelease(uid, id);
+    }
     function validAnnouncement(d) {
       return d.keys().hasAll(['title','body','type','active','createdBy','createdAt'])
         && d.keys().hasOnly(['title','body','type','active','createdBy','createdAt'])
@@ -389,6 +430,38 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/announcements/$(request.resource.data.announcementId))
         && get(/databases/$(database)/documents/announcements/$(request.resource.data.announcementId)).data.active == true;
       allow update, delete: if false;
+    }
+    match /workoutPlans/{id} {
+      function validPlan() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['memberId','dateKey','title'])
+          && d.keys().hasOnly(['memberId','dateKey','title'])
+          && d.memberId == request.auth.uid
+          && d.dateKey is string && d.dateKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 200;
+      }
+      allow read, delete: if member() && resource.data.memberId == request.auth.uid;
+      allow create: if member() && validPlan();
+      allow update: if member() && resource.data.memberId == request.auth.uid && validPlan();
+      match /exercises/{exerciseId} {
+        function ownsPlan() {
+          return member() && get(/databases/$(database)/documents/workoutPlans/$(id)).data.memberId == request.auth.uid;
+        }
+        function validExercise() {
+          let d = request.resource.data;
+          return d.keys().hasAll(['name', 'sets', 'reps', 'createdAt'])
+            && d.keys().hasOnly(['name', 'sets', 'reps', 'createdAt', 'sortOrder'])
+            && (!('sortOrder' in d) || (d.sortOrder is int && d.sortOrder >= 0 && d.sortOrder < 500))
+            && d.name is string && d.name.size() > 0 && d.name.size() <= 120
+            && d.sets is int && d.sets > 0 && d.sets <= 100
+            && d.reps is int && d.reps > 0 && d.reps <= 1000
+            && d.createdAt is timestamp;
+        }
+        allow read, delete: if ownsPlan();
+        allow create: if ownsPlan() && validExercise() && request.resource.data.createdAt == request.time;
+        allow update: if ownsPlan() && validExercise()
+          && request.resource.data.createdAt == resource.data.createdAt;
+      }
     }
     match /users/{uid} {
       function ownsProfile() {

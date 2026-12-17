@@ -1,0 +1,24 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="4dp"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/catalog_card"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView android:id="@+id/catalog_featured" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:background="@drawable/cal_pt_badge" android:paddingHorizontal="10dp" android:paddingVertical="4dp" android:text="NỔI BẬT" android:textColor="@color/account_white" android:textSize="10sp" android:textStyle="bold" android:visibility="gone" />
+    <TextView android:id="@+id/package_name" style="@style/AccountBody" android:textSize="15sp" android:textStyle="bold" android:textColor="@color/catalog_text" />
+    <TextView android:id="@+id/package_price" style="@style/AccountBody" android:textSize="18sp" android:textStyle="bold" android:textColor="@color/catalog_text" />
+    <TextView android:id="@+id/package_duration" style="@style/AccountBody" android:textColor="@color/catalog_text" android:textSize="12sp" />
+    <TextView
+        android:id="@+id/catalog_details"
+        style="@style/AccountBody"
+        android:layout_marginTop="6dp"
+        android:background="@drawable/catalog_details_background"
+        android:gravity="center"
+        android:paddingVertical="6dp"
+        android:text="Xem chi tiết"
+        android:textColor="@color/account_orange"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</LinearLayout>

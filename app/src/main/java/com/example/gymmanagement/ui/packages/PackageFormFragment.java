@@ -18,7 +18,7 @@ public final class PackageFormFragment extends Fragment {
     private final String[] types = {"GYM", "PT", "COMBO"};
     private EditText name, price, days, sessions, description;
     private RadioGroup typeGroup;
-    private Switch active;
+    private Switch active, featured;
     private String packageId;
 
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle state) {
@@ -45,6 +45,7 @@ public final class PackageFormFragment extends Fragment {
         name.setImeHintLocales(android.os.LocaleList.forLanguageTags("vi-VN"));
         description.setImeHintLocales(android.os.LocaleList.forLanguageTags("vi-VN"));
         active = page.findViewById(R.id.package_active_input);
+        featured = page.findViewById(R.id.package_featured_input);
         typeGroup = page.findViewById(R.id.package_type_group);
         TextView back = page.findViewById(R.id.package_back);
         back.setText(packageId == null ? "‹  Thêm gói tập" : "‹  Sửa gói tập");
@@ -78,6 +79,7 @@ public final class PackageFormFragment extends Fragment {
                 sessions.setText(String.valueOf(d.getLong("ptSessions")));
                 description.setText(d.getString("description"));
                 active.setChecked(Boolean.TRUE.equals(d.getBoolean("active")));
+                featured.setChecked(Boolean.TRUE.equals(d.getBoolean("featured")));
                 for (int i = 0; i < types.length; i++)
                     if (types[i].equals(d.getString("type")))
                         ((RadioButton) typeGroup.getChildAt(i)).setChecked(true);
@@ -107,6 +109,7 @@ public final class PackageFormFragment extends Fragment {
         values.put("type", kind);
         values.put("description", description.getText().toString().trim());
         values.put("active", active.isChecked());
+        values.put("featured", featured.isChecked());
         button.setEnabled(false);
         repository.save(packageId, values).addOnCompleteListener(task -> {
             if (!isAdded()) return;

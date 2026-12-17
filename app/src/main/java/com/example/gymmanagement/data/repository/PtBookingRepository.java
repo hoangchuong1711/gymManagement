@@ -59,6 +59,12 @@ public final class PtBookingRepository {
         return trainerId + "_" + startMillis(day, 7) + "_" + group(hour);
     }
 
+    public static String memberSlotId(long startMillis) {
+        Calendar day = Calendar.getInstance(GYM_ZONE);
+        day.setTimeInMillis(startMillis);
+        return startMillis(day, 7) + "_" + group(day.get(Calendar.HOUR_OF_DAY));
+    }
+
     public Task<String> book(String entitlementId, String trainerId, Calendar day, int hour) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || entitlementId == null || trainerId == null
@@ -71,14 +77,20 @@ public final class PtBookingRepository {
             return Tasks.forException(new IllegalArgumentException("Hãy chọn ca trong tương lai"));
         }
         DocumentReference slotRef = db.collection("ptSlots").document(slotId);
-        DocumentReference bookingRef = db.collection("ptBookings").document(slotId);
+        // Each reservation has its own history, even when a cancelled slot is booked again.
+        DocumentReference bookingRef = db.collection("ptBookings").document();
+        String bookingId = bookingRef.getId();
+        DocumentReference memberSlotRef = db.collection("ptMemberSlots").document(uid)
+                .collection("slots").document(memberSlotId(start));
         DocumentReference entitlementRef = db.collection("ptEntitlements").document(entitlementId);
         DocumentReference trainerRef = db.collection("trainers").document(trainerId);
         return db.runTransaction(tx -> {
             DocumentSnapshot slot = tx.get(slotRef);
+            DocumentSnapshot memberSlot = tx.get(memberSlotRef);
             DocumentSnapshot entitlement = tx.get(entitlementRef);
             DocumentSnapshot trainer = tx.get(trainerRef);
             if (slot.exists()) throw new IllegalStateException("Ca này vừa có người đặt");
+            if (memberSlot.exists()) throw new IllegalStateException("Bạn đã có lịch PT vào giờ này");
             if (!trainer.exists() || !Boolean.TRUE.equals(trainer.getBoolean("active"))) {
                 throw new IllegalStateException("PT không còn nhận lịch");
             }
@@ -103,16 +115,21 @@ public final class PtBookingRepository {
             booking.put("endsAt", endsAt);
             booking.put("status", "BOOKED");
             booking.put("sessionCharged", true);
+            booking.put("slotId", slotId);
             Map<String, Object> lock = new HashMap<>();
             lock.put("trainerId", trainerId);
             lock.put("slotGroup", group(hour));
-            lock.put("bookingId", slotId);
+            lock.put("bookingId", bookingId);
             lock.put("startsAt", startsAt);
+            Map<String, Object> memberLock = new HashMap<>();
+            memberLock.put("bookingId", bookingId);
+            memberLock.put("startsAt", startsAt);
             tx.set(bookingRef, booking);
             tx.set(slotRef, lock);
+            tx.set(memberSlotRef, memberLock);
             tx.update(entitlementRef, "usedSessions", used + 1,
-                    "lastBookingId", slotId);
-            return slotId;
+                    "lastBookingId", bookingId);
+            return bookingId;
         });
     }
 

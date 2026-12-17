@@ -1,0 +1,33 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:padding="24dp"
+    android:orientation="vertical">
+    <TextView
+        android:id="@+id/cal_plan_form_date"
+        style="@style/AccountBody"
+        android:layout_marginBottom="12dp"
+        android:textColor="#2563EB"
+        android:background="@drawable/dialog_input"
+        android:padding="12dp" />
+    <com.google.android.material.textfield.TextInputLayout
+        style="@style/AccountInput"
+        android:hint="Tên kế hoạch"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp"
+        app:helperText="Ví dụ: Ngực + Tay sau">
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/cal_plan_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="56dp"
+            android:inputType="text"
+            android:imeOptions="actionDone"
+            android:maxLength="200"
+            android:textColor="@color/account_ink"
+            android:textSize="16sp" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

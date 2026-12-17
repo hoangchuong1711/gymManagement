@@ -29,6 +29,8 @@ public final class AdminAnnouncementsFragment extends Fragment {
     private TextView state, retry;
     private final List<DocumentSnapshot> allItems = new ArrayList<>();
     private String selectedFilter = "";
+    private int visibilityFilter;
+    private boolean editing;
 
     public AdminAnnouncementsFragment() { super(R.layout.announcement_admin); }
 
@@ -37,8 +39,30 @@ public final class AdminAnnouncementsFragment extends Fragment {
                 ((MainActivity) requireActivity()).openAdminHome());
         state = view.findViewById(R.id.announcement_admin_state);
         retry = view.findViewById(R.id.announcement_admin_retry);
-        Spinner type = view.findViewById(R.id.announcement_admin_type);
-        setSpinner(type, new String[]{"Tạm nghỉ", "Bảo trì", "Đổi giờ hoạt động", "Ưu đãi", "Khác"});
+        ((com.google.android.material.chip.ChipGroup) view.findViewById(R.id.announcement_types)).check(R.id.announcement_type_0);
+        view.findViewById(R.id.announcement_open_form).setOnClickListener(v -> showForm(true));
+        view.findViewById(R.id.announcement_form_back).setOnClickListener(v -> showForm(false));
+        requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override public void handleOnBackPressed() {
+                        if (editing) showForm(false);
+                        else ((MainActivity) requireActivity()).openAdminHome();
+                    }
+                });
+        int[] visibilityIds = {R.id.announcement_all, R.id.announcement_visible, R.id.announcement_hidden};
+        for (int i = 0; i < visibilityIds.length; i++) {
+            final int selected = i;
+            com.google.android.material.chip.Chip chip = view.findViewById(visibilityIds[i]);
+            chip.setChecked(i == visibilityFilter);
+            chip.setOnClickListener(v -> {
+                visibilityFilter = selected;
+                for (int j = 0; j < visibilityIds.length; j++) {
+                    ((com.google.android.material.chip.Chip) view.findViewById(visibilityIds[j]))
+                            .setChecked(j == selected);
+                }
+                applyFilter();
+            });
+        }
         Spinner filter = view.findViewById(R.id.announcement_admin_filter);
         setSpinner(filter, new String[]{"Tất cả", "Tạm nghỉ", "Bảo trì", "Đổi giờ hoạt động", "Ưu đãi", "Khác", "Đã ẩn"});
         filter.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
@@ -94,7 +118,10 @@ public final class AdminAnnouncementsFragment extends Fragment {
     private void publish(View root) {
         EditText title = root.findViewById(R.id.announcement_admin_title);
         EditText body = root.findViewById(R.id.announcement_admin_body);
-        Spinner type = root.findViewById(R.id.announcement_admin_type);
+        int checked = ((com.google.android.material.chip.ChipGroup) root.findViewById(R.id.announcement_types)).getCheckedChipId();
+        int[] typeIds = {R.id.announcement_type_0, R.id.announcement_type_1, R.id.announcement_type_2, R.id.announcement_type_3, R.id.announcement_type_4};
+        int typeIndex = 0;
+        for (int i = 0; i < typeIds.length; i++) if (typeIds[i] == checked) typeIndex = i;
         String heading = title.getText().toString().trim();
         String message = body.getText().toString().trim();
         if (heading.isEmpty() || message.isEmpty()) {
@@ -102,10 +129,13 @@ public final class AdminAnnouncementsFragment extends Fragment {
             return;
         }
         String[] values = {"CLOSED", "MAINTENANCE", "HOURS", "OFFER", "OTHER"};
-        repository.publish(heading, message, values[type.getSelectedItemPosition()])
+        root.findViewById(R.id.announcement_admin_publish).setEnabled(false);
+        repository.publish(heading, message, values[typeIndex])
+                .addOnCompleteListener(task -> root.findViewById(R.id.announcement_admin_publish).setEnabled(true))
                 .addOnSuccessListener(unused -> {
                     if (!isAdded()) return;
                     title.setText(""); body.setText("");
+                    if (getView() != null) showForm(false);
                     Toast.makeText(requireContext(), "Đã đăng thông báo", Toast.LENGTH_SHORT).show();
                 })
                 .addOnFailureListener(error -> showError("Không đăng được thông báo. Kiểm tra kết nối hoặc quyền Admin."));
@@ -113,8 +143,8 @@ public final class AdminAnnouncementsFragment extends Fragment {
 
     private void confirmToggleActive(DocumentSnapshot item) {
         boolean active = Boolean.TRUE.equals(item.getBoolean("active"));
-        String action = active ? "Ẩn thông báo này khỏi bảng tin hội viên?"
-                : "Hiện lại thông báo này trên bảng tin hội viên?";
+        String action = active ? "Ẩn thông báo này khỏi danh sách thông báo hội viên?"
+                : "Hiện lại thông báo này cho hội viên?";
         new AlertDialog.Builder(requireContext()).setMessage(action)
                 .setNegativeButton("Hủy", null).setPositiveButton(active ? "Ẩn" : "Hiện lại", (dialog, which) ->
                         repository.setActive(item.getId(), !active)
@@ -124,8 +154,7 @@ public final class AdminAnnouncementsFragment extends Fragment {
     }
 
     private void showDetails(DocumentSnapshot item) {
-        new AlertDialog.Builder(requireContext()).setTitle(item.getString("title"))
-                .setMessage(item.getString("body")).setPositiveButton("Đóng", null).show();
+        AnnouncementDetails.show(requireContext(), item);
     }
 
     private void showError(String message) {
@@ -137,6 +166,7 @@ public final class AdminAnnouncementsFragment extends Fragment {
         List<DocumentSnapshot> filtered = new ArrayList<>();
         for (DocumentSnapshot item : allItems) {
             boolean hidden = !Boolean.TRUE.equals(item.getBoolean("active"));
+            if (visibilityFilter == 1 && hidden || visibilityFilter == 2 && !hidden) continue;
             if (selectedFilter.isEmpty()
                     || "HIDDEN".equals(selectedFilter) && hidden
                     || !"HIDDEN".equals(selectedFilter) && selectedFilter.equals(item.getString("type"))) {
@@ -153,6 +183,12 @@ public final class AdminAnnouncementsFragment extends Fragment {
                 android.R.layout.simple_spinner_item, choices);
         items.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinner.setAdapter(items);
+    }
+
+    private void showForm(boolean show) {
+        editing = show;
+        requireView().findViewById(R.id.announcement_form_panel).setVisibility(show ? View.VISIBLE : View.GONE);
+        requireView().findViewById(R.id.announcement_list_panel).setVisibility(show ? View.GONE : View.VISIBLE);
     }
 
     private static long createdAt(DocumentSnapshot item) {

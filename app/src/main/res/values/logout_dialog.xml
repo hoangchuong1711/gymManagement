@@ -1,0 +1,9 @@
+<resources>
+    <style name="LogoutDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/LogoutDialogShape</item>
+    </style>
+    <style name="LogoutDialogShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+</resources>
