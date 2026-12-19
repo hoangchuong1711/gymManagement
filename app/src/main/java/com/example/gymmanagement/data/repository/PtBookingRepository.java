@@ -98,6 +98,11 @@ public final class PtBookingRepository {
                 throw new IllegalStateException("Không tìm thấy gói PT đã mua");
             }
             Long total = entitlement.getLong("totalSessions");
+            Timestamp expiry = entitlement.getTimestamp("expiresAt");
+            if (!com.example.gymmanagement.data.logic.PtValidity.covers(
+                    expiry == null ? null : expiry.toDate().getTime(), System.currentTimeMillis(), start)) {
+                throw new IllegalStateException("Ca tập vượt thời hạn sử dụng gói PT");
+            }
             Long used = entitlement.getLong("usedSessions");
             Long reserved = entitlement.getLong("reservedSessions");
             if (total == null || used == null || reserved == null || used + reserved >= total) {

@@ -125,9 +125,6 @@ public final class HomeFragment extends Fragment {
         }
         view.findViewById(R.id.open_packages).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openPackages());
-        View myPtBookings = view.findViewById(R.id.open_my_pt_bookings);
-        if (myPtBookings != null) myPtBookings.setOnClickListener(v ->
-                ((com.example.gymmanagement.MainActivity) requireActivity()).openMyPtBookings());
         View qr = view.findViewById(R.id.open_qr);
         if (qr != null) qr.setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberQr());

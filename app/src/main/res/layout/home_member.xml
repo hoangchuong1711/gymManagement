@@ -104,58 +104,6 @@
                 android:visibility="gone" />
         </LinearLayout>
 
-        <TextView
-            style="@style/AccountHeading"
-            android:text="@string/account_shortcuts" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/AccountTile"
-                android:drawableStart="@drawable/ic_account_qr"
-                android:id="@+id/open_qr"
-                android:minHeight="64dp"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:text="@string/account_qr" />
-
-            <TextView
-                style="@style/AccountTile"
-                android:id="@+id/open_pt_booking"
-                android:drawableStart="@drawable/ic_account_booking"
-                android:minHeight="64dp"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:text="@string/account_booking" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <TextView
-                style="@style/AccountTile"
-                android:id="@+id/open_packages"
-                android:drawableStart="@drawable/ic_account_package"
-                android:minHeight="64dp"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:text="@string/account_packages" />
-
-            <TextView
-                style="@style/AccountTile"
-                android:id="@+id/open_history"
-                android:drawableStart="@drawable/ic_account_history"
-                android:minHeight="64dp"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:text="@string/account_history" />
-        </LinearLayout>
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -168,14 +116,6 @@
                 android:layout_weight="1"
                 android:paddingTop="0dp"
                 android:text="Lịch sắp tới" />
-            <TextView
-                android:id="@+id/open_my_pt_bookings"
-                style="@style/AccountBody"
-                android:layout_width="wrap_content"
-                android:padding="8dp"
-                android:text="Xem tất cả"
-                android:textColor="@color/account_orange"
-                android:textSize="12sp" />
         </LinearLayout>
         <LinearLayout
             android:id="@+id/home_upcoming"
@@ -229,6 +169,59 @@
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>
+
+        <TextView
+            style="@style/AccountHeading"
+            android:text="@string/account_shortcuts" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AccountTile"
+                android:drawableStart="@drawable/ic_account_qr"
+                android:id="@+id/open_qr"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_qr" />
+
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_pt_booking"
+                android:drawableStart="@drawable/ic_account_booking"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_booking" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_packages"
+                android:drawableStart="@drawable/ic_account_package"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_packages" />
+
+            <TextView
+                style="@style/AccountTile"
+                android:id="@+id/open_history"
+                android:drawableStart="@drawable/ic_account_history"
+                android:minHeight="64dp"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:text="@string/account_history" />
+        </LinearLayout>
+
         <TextView
             style="@style/AccountHeading"
             android:text="Lần vào gần nhất" />

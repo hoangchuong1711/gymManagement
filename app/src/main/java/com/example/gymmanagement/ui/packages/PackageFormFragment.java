@@ -65,7 +65,7 @@ public final class PackageFormFragment extends Fragment {
     }
     private void updateFields() {
         String type = selectedType();
-        ((View) days.getParent()).setVisibility("PT".equals(type) ? View.GONE : View.VISIBLE);
+        ((View) days.getParent()).setVisibility(View.VISIBLE);
         ((View) sessions.getParent()).setVisibility("GYM".equals(type) ? View.GONE : View.VISIBLE);
     }
     private void load() {
@@ -94,15 +94,15 @@ public final class PackageFormFragment extends Fragment {
         Map<String, Object> values = new HashMap<>();
         try {
             long amount = Long.parseLong(price.getText().toString());
-            int duration = kind.equals("PT") ? 0 : Integer.parseInt(days.getText().toString());
+            int duration = Integer.parseInt(days.getText().toString());
             int visits = kind.equals("GYM") ? 0 : Integer.parseInt(sessions.getText().toString());
-            if (amount <= 0 || (!kind.equals("PT") && duration <= 0)
+            if (amount <= 0 || duration <= 0 || duration > 3650
                     || (!kind.equals("GYM") && visits <= 0)) throw new NumberFormatException();
             values.put("priceVnd", amount);
             values.put("durationDays", duration);
             values.put("ptSessions", visits);
         } catch (NumberFormatException error) {
-            Toast.makeText(requireContext(), "Giá và ngày/buổi phải lớn hơn 0", Toast.LENGTH_LONG).show();
+            Toast.makeText(requireContext(), "Giá và số buổi phải lớn hơn 0; thời hạn từ 1 đến 3650 ngày", Toast.LENGTH_LONG).show();
             return;
         }
         values.put("name", title);

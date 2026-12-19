@@ -5,6 +5,8 @@
     <fragment android:id="@+id/exercise_library_screen"
         android:name="com.example.gymmanagement.ui.calendar.ExerciseLibraryFragment" />
     <fragment android:id="@+id/workout_calendar_screen"
+        android:name="com.example.gymmanagement.ui.calendar.WeeklyScheduleFragment" />
+    <fragment android:id="@+id/workout_day_screen"
         android:name="com.example.gymmanagement.ui.calendar.WorkoutCalendarFragment" />
     <fragment
         android:id="@+id/auth_screen"
@@ -68,7 +70,7 @@
         android:name="com.example.gymmanagement.ui.pt.PtBookingFragment" />
     <fragment
         android:id="@+id/member_pt_bookings_screen"
-        android:name="com.example.gymmanagement.ui.pt.MemberPtBookingsFragment" />
+        android:name="com.example.gymmanagement.ui.calendar.WeeklyScheduleFragment" />
     <fragment
         android:id="@+id/admin_announcements_screen"
         android:name="com.example.gymmanagement.ui.announcements.AdminAnnouncementsFragment" />

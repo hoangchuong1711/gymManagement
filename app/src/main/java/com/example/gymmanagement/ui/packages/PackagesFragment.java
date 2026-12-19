@@ -190,7 +190,7 @@ public final class PackagesFragment extends Fragment {
         String type = d.getString("type");
         Long days = d.getLong("durationDays");
         Long sessions = d.getLong("ptSessions");
-        String time = "PT".equals(type) ? "" : (days == null ? 0 : days) + " ngày";
+        String time = days == null || days <= 0 ? "Chưa có thời hạn" : days + " ngày";
         String visits = "GYM".equals(type) ? "" : (sessions == null ? 0 : sessions) + " buổi PT";
         return time.isEmpty() ? visits : visits.isEmpty() ? time : time + " · " + visits;
     }

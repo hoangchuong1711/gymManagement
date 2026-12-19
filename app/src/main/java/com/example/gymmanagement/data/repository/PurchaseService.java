@@ -70,7 +70,7 @@ public final class PurchaseService {
             Long days = gymPackage.getLong("durationDays");
             Long sessions = gymPackage.getLong("ptSessions");
             if (price == null || price <= 0 || days == null || sessions == null
-                    || (hasDuration && days <= 0) || (!hasDuration && days != 0)
+                    || days <= 0 || days > 3650
                     || (hasPt && sessions <= 0) || (!hasPt && sessions != 0)) {
                 throw new IllegalStateException("Thông tin gói chưa hợp lệ");
             }
@@ -78,6 +78,9 @@ public final class PurchaseService {
             DocumentSnapshot membership = hasDuration ? transaction.get(membershipRef) : null;
             long now = System.currentTimeMillis();
             Timestamp purchasedAt = new Timestamp(new java.util.Date(now));
+            Timestamp currentExpiry = membership == null ? null : membership.getTimestamp("expiresAt");
+            long expiry = PurchaseRules.expiry(currentExpiry == null ? 0 : currentExpiry.toDate().getTime(),
+                    now, Math.toIntExact(days));
 
             Map<String, Object> purchase = new HashMap<>();
             purchase.put("memberId", uid);
@@ -92,9 +95,6 @@ public final class PurchaseService {
             transaction.set(purchaseRef, purchase);
 
             if (hasDuration) {
-                Timestamp old = membership == null ? null : membership.getTimestamp("expiresAt");
-                long current = old == null ? 0 : old.toDate().getTime();
-                long expiry = PurchaseRules.expiry(current, now, Math.toIntExact(days));
                 Map<String, Object> values = new HashMap<>();
                 values.put("memberId", uid);
                 values.put("packageId", packageId);
@@ -111,6 +111,7 @@ public final class PurchaseService {
                 entitlement.put("totalSessions", sessions);
                 entitlement.put("usedSessions", 0);
                 entitlement.put("reservedSessions", 0);
+                entitlement.put("expiresAt", new Timestamp(new java.util.Date(expiry)));
                 transaction.set(entitlementRef, entitlement);
             }
             return purchaseId;

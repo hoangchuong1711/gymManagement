@@ -139,7 +139,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openMyPtBookings() {
-        if (currentRole == Role.MEMBER) open(R.id.member_pt_bookings_screen);
+        if (currentRole == Role.MEMBER) open(R.id.workout_calendar_screen);
     }
 
     public void openAdminAnnouncements() {
@@ -162,7 +162,7 @@ public class MainActivity extends AppCompatActivity {
         // Keep the selected tab in sync even while the login keyboard hides the nav.
         if (currentRole == null) return;
         int item = screen == R.id.profile_screen ? PROFILE
-                : screen == R.id.workout_calendar_screen || screen == R.id.exercise_library_screen ? R.id.nav_schedule
+                : screen == R.id.workout_calendar_screen || screen == R.id.workout_day_screen || screen == R.id.member_pt_bookings_screen || screen == R.id.exercise_library_screen ? R.id.nav_schedule
                 : screen == R.id.admin_qr_scan_screen || screen == R.id.member_qr_screen
                 || (currentRole == Role.ADMIN && screen == R.id.checkin_result_screen)
                 ? R.id.nav_qr

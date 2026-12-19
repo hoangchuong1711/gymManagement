@@ -197,6 +197,7 @@ public final class PtBookingFragment extends Fragment {
         }
         DocumentSnapshot chosen = null;
         for (DocumentSnapshot item : entitlements) {
+            if (!com.example.gymmanagement.data.logic.PtValidity.active(expiryMillis(item), System.currentTimeMillis())) continue;
             Long total = item.getLong("totalSessions");
             Long used = item.getLong("usedSessions");
             Long reserved = item.getLong("reservedSessions");
@@ -210,13 +211,18 @@ public final class PtBookingFragment extends Fragment {
                 Long total = item.getLong("totalSessions");
                 if (total != null && total > 0) { hasPackage = true; break; }
             }
-            entitlementNotice.setText(hasPackage ? "Gói PT đã hết buổi" : "Chưa có gói PT");
+            entitlementNotice.setText(hasPackage ? "Gói PT đã hết buổi hoặc hết hạn" : "Chưa có gói PT");
             buyPackage.setVisibility(View.VISIBLE);
         }
         else {
             long left = chosen.getLong("totalSessions") - chosen.getLong("usedSessions")
                     - chosen.getLong("reservedSessions");
-            entitlementNotice.setText("Gói PT còn " + left + " buổi");
+            Long expiry = expiryMillis(chosen);
+            java.text.SimpleDateFormat dateFormat = new java.text.SimpleDateFormat("dd/MM/yyyy",
+                    java.util.Locale.forLanguageTag("vi-VN"));
+            dateFormat.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+            entitlementNotice.setText("Gói PT còn " + left + " buổi"
+                    + (expiry == null ? "" : " · Hết hạn " + dateFormat.format(new java.util.Date(expiry))));
             buyPackage.setVisibility(View.GONE);
         }
     }
@@ -328,9 +334,24 @@ public final class PtBookingFragment extends Fragment {
         return value == null || value.isBlank() ? "Chưa cập nhật" : value;
     }
 
+    private static Long expiryMillis(DocumentSnapshot item) {
+        var expiry = item.getTimestamp("expiresAt");
+        return expiry == null ? null : expiry.toDate().getTime();
+    }
+
+    private boolean entitlementCovers(long startsAt) {
+        for (DocumentSnapshot item : entitlements) {
+            if (item.getId().equals(selectedEntitlementId))
+                return com.example.gymmanagement.data.logic.PtValidity.covers(
+                        expiryMillis(item), System.currentTimeMillis(), startsAt);
+        }
+        return false;
+    }
+
     private boolean isFree(String trainerId, Calendar day, int hour) {
         String slotId = PtBookingRepository.slotId(trainerId, day, hour);
         return PtBookingRepository.startMillis(day, hour) > System.currentTimeMillis()
+                && entitlementCovers(PtBookingRepository.startMillis(day, hour))
                 && !memberBookedTimes.contains(PtBookingRepository.startMillis(day, hour))
                 && !occupied.contains(slotId);
     }
@@ -487,6 +508,7 @@ public final class PtBookingFragment extends Fragment {
     private int remainingSessions() {
         for (DocumentSnapshot item : entitlements) {
             if (!item.getId().equals(selectedEntitlementId)) continue;
+            if (!com.example.gymmanagement.data.logic.PtValidity.active(expiryMillis(item), System.currentTimeMillis())) return 0;
             Long total = item.getLong("totalSessions");
             Long used = item.getLong("usedSessions");
             Long reserved = item.getLong("reservedSessions");

@@ -21,17 +21,23 @@ public final class WorkoutCalendarFragment extends Fragment {
     private final Calendar week = Calendar.getInstance(TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
     private boolean plansReady, bookingsReady, plansFailed, bookingsFailed;
     private int selectedDay;
+    private int slotHour = -1;
+    private String selectedBookingId;
 
     public WorkoutCalendarFragment() { super(R.layout.cal_week); }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if (getArguments() != null) slotHour = getArguments().getInt("startHour", -1);
+        if (getArguments() != null) selectedBookingId = getArguments().getString("bookingId");
         selectedDay = state == null ? 0 : state.getInt("selectedDay");
+        if (state == null && getArguments() != null) week.setTimeInMillis(getArguments().getLong("date", week.getTimeInMillis()));
         if (state != null) week.setTimeInMillis(state.getLong("week", week.getTimeInMillis()));
         startOfDay();
     }
 
     @Override public void onViewCreated(View view, Bundle state) {
+        view.findViewById(R.id.cal_back).setOnClickListener(v -> androidx.navigation.fragment.NavHostFragment.findNavController(this).popBackStack());
         view.findViewById(R.id.cal_retry).setOnClickListener(v -> listen());
     }
 
@@ -99,8 +105,9 @@ public final class WorkoutCalendarFragment extends Fragment {
         if (root == null) return;
         Calendar last = (Calendar) week.clone();
         last.add(Calendar.DATE, 6);
-        ((TextView) root.findViewById(R.id.cal_range)).setText("7 ngày · "
-                + format("dd/MM", week.getTime()) + " – " + format("dd/MM/yyyy", last.getTime()));
+        ((TextView) root.findViewById(R.id.cal_range)).setText(format("dd/MM/yyyy", week.getTime())
+                + (slotHour < 0 ? "" : String.format(Locale.ROOT, " · %02d:00 – %02d:00",
+                slotHour, Math.min(24, slotHour + 2))));
         boolean failed = plansFailed || bookingsFailed;
         root.findViewById(R.id.cal_state).setVisibility(failed || !plansReady || !bookingsReady ? View.VISIBLE : View.GONE);
         ((TextView) root.findViewById(R.id.cal_state)).setText(failed
@@ -129,7 +136,14 @@ public final class WorkoutCalendarFragment extends Fragment {
                     (key.equals(today) ? "HÔM NAY · " : "") + format("EEEE, dd/MM", date.getTime()));
             LinearLayout entries = container;
             for (DocumentSnapshot booking : bookings) {
+                if (selectedBookingId != null && !selectedBookingId.equals(booking.getId())) continue;
                 if ("CANCELLED".equals(booking.getString("status")) || bookingTime(booking) == 0) continue;
+                if (selectedBookingId == null && slotHour >= 0) {
+                    Calendar session = (Calendar) week.clone();
+                    session.setTimeInMillis(bookingTime(booking));
+                    int hour = session.get(Calendar.HOUR_OF_DAY);
+                    if (hour < slotHour || hour >= Math.min(24, slotHour + 2)) continue;
+                }
                 if (key.equals(format("yyyy-MM-dd", new Date(bookingTime(booking))))) {
                     View item = getLayoutInflater().inflate(R.layout.cal_pt_card, entries, false);
                     ((TextView) item.findViewById(R.id.cal_pt_start)).setText(format("HH:mm", new Date(bookingTime(booking))));
@@ -139,10 +153,12 @@ public final class WorkoutCalendarFragment extends Fragment {
                     ((TextView) item.findViewById(R.id.cal_pt_status)).setText(
                             bookingTime(booking) < System.currentTimeMillis() ? "Đã đến giờ tập" : "Đã đặt lịch");
                     entries.addView(item);
-                    item.setOnClickListener(v -> showBooking(booking));
+                    item.setOnClickListener(v -> com.example.gymmanagement.ui.pt.PtSessionActions.showTrainer(this, booking));
+                    com.example.gymmanagement.ui.pt.PtSessionActions.bindCancel(this, item.findViewById(R.id.cal_pt_cancel), booking);
                 }
             }
-            for (DocumentSnapshot plan : plans) if (key.equals(plan.getString("dateKey"))) {
+            for (DocumentSnapshot plan : plans) if (key.equals(plan.getString("dateKey"))
+                    && (slotHour < 0 || Long.valueOf(slotHour).equals(plan.getLong("startHour")))) {
                 View item = getLayoutInflater().inflate(R.layout.cal_plan_card, entries, false);
                 ((TextView) item.findViewById(R.id.cal_plan_name)).setText(plan.getString("title"));
                 entries.addView(item);
@@ -281,38 +297,15 @@ public final class WorkoutCalendarFragment extends Fragment {
             String value = title.getText().toString().trim();
             if (value.isEmpty()) { title.setError("Nhập nội dung kế hoạch"); return; }
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
-            repository.save(plan == null ? null : plan.getId(), date, value).addOnCompleteListener(task -> {
+            Integer hour = plan != null && plan.getLong("startHour") != null
+                    ? Integer.valueOf(plan.getLong("startHour").intValue())
+                    : slotHour < 0 ? null : Integer.valueOf(slotHour);
+            repository.save(plan == null ? null : plan.getId(), date, value, hour).addOnCompleteListener(task -> {
                 if (!isAdded()) return;
                 if (task.isSuccessful()) dialog.dismiss();
                 else { dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true); title.setError("Không lưu được. Hãy thử lại."); }
             });
         }));
-        dialog.show();
-    }
-    private void showBooking(DocumentSnapshot booking) {
-        boolean cancellable = "BOOKED".equals(booking.getString("status"))
-                && bookingTime(booking) > System.currentTimeMillis() + 86_400_000L;
-        AlertDialog.Builder dialog = com.example.gymmanagement.ui.common.GymDialogs.information(
-                        requireContext(), "Chi tiết buổi tập PT",
-                        format("dd/MM/yyyy", new Date(bookingTime(booking))),
-                        "Huấn luyện viên: " + booking.getString("trainerName") + "\n\n"
-                        + "Giờ tập: " + format("HH:mm", new Date(bookingTime(booking)))
-                        + (booking.getTimestamp("endsAt") == null ? "" : " – "
-                        + format("HH:mm", booking.getTimestamp("endsAt").toDate()))
-                        + "\n\n" + (cancellable ? "Hủy trước 24 giờ được hoàn lại 1 buổi PT."
-                        : "Buổi này không còn được hủy."))
-                .setPositiveButton("Đóng", null);
-        if (cancellable) dialog.setNegativeButton("Hủy buổi PT", (d, w) ->
-                com.example.gymmanagement.ui.common.GymDialogs.information(requireContext(),
-                        "Hủy lịch PT?", "HLV " + booking.getString("trainerName"),
-                        format("dd/MM/yyyy HH:mm", new Date(bookingTime(booking)))
-                        + "\n\nHủy buổi này sẽ hoàn lại 1 buổi PT vào gói. Bạn muốn tiếp tục?")
-                        .setNegativeButton("Giữ lịch", null)
-                        .setPositiveButton("Hủy buổi", (confirm, which) ->
-                                new PtBookingManagementRepository().cancel(booking.getId())
-                                        .addOnCompleteListener(task -> message(task.isSuccessful()
-                                                ? "Đã hủy và hoàn lượt" : "Không hủy được. Kiểm tra mạng và hạn hủy.")))
-                        .show());
         dialog.show();
     }
     private void message(String text) {

@@ -12,5 +12,6 @@
         <TextView style="@style/AccountBody" android:layout_width="wrap_content" android:layout_marginBottom="10dp" android:paddingHorizontal="16dp" android:paddingVertical="6dp" android:background="@drawable/cal_pt_badge" android:text="BUỔI PT" android:textColor="@color/account_white" android:textSize="10sp" android:textStyle="bold"/>
         <TextView android:id="@+id/cal_pt_name" style="@style/AccountBody" android:textStyle="bold" android:textSize="16sp"/>
         <TextView android:id="@+id/cal_pt_status" style="@style/AccountBody" android:textColor="#718096" android:textSize="11sp"/>
+        <TextView android:id="@+id/cal_pt_cancel" style="@style/AccountBody" android:gravity="end" android:minHeight="48dp" android:text="Hủy lịch" android:textColor="@color/account_orange" android:visibility="gone"/>
     </LinearLayout>
 </LinearLayout>
