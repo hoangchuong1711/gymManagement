@@ -1,21 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp"
-    android:background="@drawable/home_card"
-    android:orientation="vertical"
-    android:padding="14dp">
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/checkin_today_card"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="16dp">
 
-    <TextView
-        android:id="@+id/history_title"
-        android:layout_width="match_parent"
+    <ImageView
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/profile_avatar_background"
+        android:importantForAccessibility="no"
+        android:padding="11dp"
+        android:src="@drawable/ic_account_history"
+        android:tint="@color/account_blue" />
+
+    <LinearLayout
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:textColor="@color/account_ink"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/history_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/account_ink"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            tools:text="08:32" />
+
+        <TextView
+            android:id="@+id/history_subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#718096"
+            android:textSize="13sp"
+            tools:text="18/12/2026" />
+    </LinearLayout>
 
     <TextView
-        android:id="@+id/history_subtitle"
-        style="@style/AccountBody" />
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/member_status_active"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp"
+        android:text="@string/checkin_history_valid"
+        android:textColor="@color/member_green"
+        android:textSize="12sp"
+        android:textStyle="bold" />
 </LinearLayout>
