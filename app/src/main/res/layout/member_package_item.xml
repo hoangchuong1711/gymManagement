@@ -1,10 +1,12 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/home_card"
+    android:background="@drawable/package_flow_white"
     android:orientation="vertical"
-    android:padding="16dp">
+    android:padding="18dp">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -16,34 +18,88 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:textColor="@color/account_ink"
-            android:textSize="17sp"
-            android:textStyle="bold" />
+            android:layout_marginEnd="12dp"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            tools:text="Gói Combo 2 trong 1" />
+
         <TextView
             android:id="@+id/member_package_type"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:background="@drawable/package_flow_orange"
+            android:gravity="center"
+            android:minWidth="48dp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="6dp"
             android:textColor="@color/account_orange"
-            android:textStyle="bold" />
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="COMBO" />
     </LinearLayout>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="@string/member_packages_paid_label"
+        android:textColor="#718096"
+        android:textSize="12sp" />
+
     <TextView
         android:id="@+id/member_package_price"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
+        android:layout_marginTop="2dp"
         android:textColor="@color/account_ink"
-        android:textStyle="bold" />
+        android:textSize="22sp"
+        android:textStyle="bold"
+        tools:text="999.000 ₫" />
+
     <TextView
         android:id="@+id/member_package_benefits"
         style="@style/AccountBody"
-        android:layout_marginTop="4dp" />
+        android:layout_marginTop="6dp"
+        android:textSize="13sp"
+        tools:text="30 ngày tập · 8 buổi PT" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="#E3E9F1" />
+
     <TextView
         android:id="@+id/member_package_date"
         style="@style/AccountBody"
-        android:layout_marginTop="4dp" />
-    <TextView
-        android:id="@+id/member_package_status"
-        style="@style/AccountBody"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/account_blue"
-        android:textStyle="bold" />
+        android:textColor="#718096"
+        android:textSize="12sp"
+        tools:text="Đã mua 18 thg 12, 2026" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/package_flow_blue"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/member_packages_status_label"
+            android:textColor="@color/account_ink"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/member_package_status"
+            style="@style/AccountBody"
+            android:layout_marginTop="5dp"
+            android:lineSpacingExtra="3dp"
+            android:textColor="@color/account_blue"
+            android:textSize="13sp"
+            tools:text="Đang hiệu lực · còn 24 ngày · Còn 8 buổi PT · Hạn PT 18/01/2027" />
+    </LinearLayout>
 </LinearLayout>
