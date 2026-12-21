@@ -10,7 +10,7 @@
 
     <TextView
         android:id="@+id/checkin_back"
-        style="@style/PackageFormTitle"
+        style="@style/GymBackTitle"
         android:gravity="center_vertical"
         android:minHeight="48dp"
         android:text="@string/checkin_history_heading" />
@@ -20,7 +20,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="@string/checkin_history_subtitle"
-        android:textColor="#718096"
+        android:textColor="@color/gym_muted"
         android:textSize="13sp" />
 
     <TextView
@@ -28,9 +28,12 @@
         style="@style/AccountBody"
         android:layout_marginTop="20dp"
         android:accessibilityLiveRegion="polite"
-        android:paddingBottom="0dp"
+        android:padding="20dp" android:drawableStart="@drawable/ic_account_history"
+        android:drawableTint="@color/account_orange" android:drawablePadding="12dp"
+        android:gravity="center_vertical" android:background="@drawable/gym_pass"
+        android:textColor="@color/account_white"
         android:text="@string/checkin_history_loading"
-        android:textSize="14sp"
+        android:textSize="17sp"
         android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView

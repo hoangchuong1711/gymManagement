@@ -113,12 +113,13 @@ public final class PackagePurchaseFragment extends Fragment {
         if (view == null) return;
         view.findViewById(R.id.flow_details).setVisibility(confirm ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.flow_confirm).setVisibility(confirm ? View.VISIBLE : View.GONE);
-        text(R.id.flow_back, confirm ? "‹  Xác nhận mua gói" : "‹  Chi tiết gói tập");
+        text(R.id.flow_back, confirm ? "Xác nhận mua gói" : "Chi tiết gói tập");
         text(R.id.flow_subtitle, confirm ? "Kiểm tra thông tin trước khi hoàn tất"
                 : "Tìm hiểu quyền lợi trước khi đăng ký");
         text(R.id.flow_action, confirm ? "Xác nhận" : "Đăng ký gói");
-        String price = String.format(Locale.forLanguageTag("vi-VN"), "%,dđ", number("priceVnd"));
-        text(R.id.flow_price, confirm ? price : price + " / " + term());
+        view.findViewById(R.id.flow_total_row).setVisibility(confirm ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.flow_scroll).scrollTo(0, 0);
+        view.findViewById(R.id.flow_error).setVisibility(View.GONE);
         text(R.id.flow_badge, confirm ? "GÓI ĐÃ CHỌN" : "NỔI BẬT");
         view.findViewById(R.id.flow_badge).setVisibility(confirm
                 || Boolean.TRUE.equals(selected.getBoolean("featured")) ? View.VISIBLE : View.GONE);
@@ -186,6 +187,8 @@ public final class PackagePurchaseFragment extends Fragment {
         busy = value;
         if (getView() == null) return;
         getView().findViewById(R.id.flow_action).setEnabled(!value);
+        text(R.id.flow_action, value ? (confirming ? "Đang đăng ký…" : "Đang kiểm tra…")
+                : (confirming ? "Xác nhận" : "Đăng ký gói"));
         getView().findViewById(R.id.flow_error).setVisibility(View.GONE);
     }
 

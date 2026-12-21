@@ -4,33 +4,20 @@
     android:layout_height="match_parent"
     android:background="@color/account_background"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/pt_list_back"
-        style="@style/PackageFormTitle"
-        android:text="‹  Quản lý PT"
-        android:textSize="26sp" />
+        style="@style/AdminScreenTitle"
+        android:text="Quản lý PT"
+        android:textSize="23sp" />
 
-    <TextView
-        style="@style/AccountBody"
-        android:text="Danh sách huấn luyện viên của phòng tập"
-        android:textColor="#8893A0"
-        android:textSize="12sp" />
+    <TextView style="@style/AdminIntro" android:text="Danh sách huấn luyện viên của phòng tập" />
 
     <EditText
         android:id="@+id/pt_search"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="24dp"
-        android:layout_marginBottom="8dp"
-        android:background="@drawable/pt_admin_card"
-        android:hint="Tìm tên hoặc chuyên môn..."
-        android:inputType="text"
-        android:paddingHorizontal="16dp"
-        android:singleLine="true"
-        android:textColor="@color/account_ink"
-        android:textSize="12sp" />
+        style="@style/AdminSearch"
+        android:hint="Tìm tên hoặc chuyên môn" />
 
     <LinearLayout
         android:id="@+id/pt_filters"
@@ -40,17 +27,17 @@
         android:orientation="horizontal">
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_all"
-            style="@style/PtAdminFilter"
+            style="@style/AdminFilterTab"
             android:checked="true"
             android:text="Tất cả" />
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_active"
-            style="@style/PtAdminFilter"
+            style="@style/AdminFilterTab"
             android:layout_marginHorizontal="8dp"
             android:text="Đang làm" />
         <com.google.android.material.chip.Chip
             android:id="@+id/pt_filter_hidden"
-            style="@style/PtAdminFilter"
+            style="@style/AdminFilterTab"
             android:text="Đã ẩn" />
     </LinearLayout>
 
@@ -59,9 +46,9 @@
         style="@style/AccountBody"
         android:layout_marginTop="12dp"
         android:layout_marginBottom="8dp"
-        android:textAllCaps="true"
-        android:textColor="#7B8795"
-        android:textSize="11sp"
+        android:textAllCaps="false"
+        android:textColor="@color/admin_muted"
+        android:textSize="12sp"
         android:textStyle="bold" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -75,6 +62,6 @@
         style="@style/AccountButton"
         android:layout_height="56dp"
         android:layout_marginTop="12dp"
-        app:cornerRadius="12dp"
+        app:cornerRadius="16dp"
         android:text="+ Thêm PT" />
 </LinearLayout>

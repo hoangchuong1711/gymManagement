@@ -1,0 +1,5 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+    android:layout_marginHorizontal="2dp" android:gravity="center" android:paddingVertical="8dp"
+    android:lineSpacingExtra="5dp" android:textSize="12sp" android:textStyle="bold"
+    android:textColor="@color/gym_muted" android:background="@drawable/profile_day_empty" />

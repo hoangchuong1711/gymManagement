@@ -1,0 +1,12 @@
+<resources>
+    <item name="cal_mark_personal" type="id" />
+    <item name="cal_mark_coach" type="id" />
+    <color name="cal_personal">#007563</color>
+    <color name="cal_coach">#C44312</color>
+    <dimen name="cal_day_width">176dp</dimen>
+    <string name="cal_personal_count">●  Cá nhân  %1$d</string>
+    <string name="cal_pt_count">●  PT  %1$d</string>
+    <string name="cal_add_day">Xem ngày  ›</string>
+    <string name="cal_more_plans">+%1$d</string>
+    <string name="cal_day_description">%1$s, %2$d kế hoạch cá nhân, %3$d buổi PT</string>
+</resources>

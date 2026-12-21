@@ -4,25 +4,20 @@
     android:layout_height="match_parent"
     android:background="@color/account_background"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/checkin_today_back"
-        style="@style/PackageFormTitle"
-        android:text="‹  Check-in hôm nay" />
+        style="@style/AdminScreenTitle"
+        android:text="Check-in hôm nay" />
 
-    <TextView
-        style="@style/AccountBody"
-        android:layout_marginTop="6dp"
-        android:text="Theo dõi lượt vào phòng theo thời gian"
-        android:textColor="#7C8CA5"
-        android:textSize="13sp" />
+    <TextView style="@style/AdminIntro" android:text="Theo dõi lượt vào phòng theo thời gian" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:background="@drawable/checkin_today_total"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/admin_revenue_surface"
         android:orientation="vertical"
         android:padding="18dp">
 
@@ -30,7 +25,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="TỔNG LƯỢT HÔM NAY"
-            android:textColor="#C0CDDD"
+            android:textColor="#FFAA79"
             android:textSize="11sp"
             android:textStyle="bold" />
 
@@ -62,23 +57,13 @@
 
     <EditText
         android:id="@+id/checkin_today_search"
-        android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:layout_marginTop="28dp"
-        android:background="@drawable/checkin_today_card"
-        android:hint="Tìm tên hội viên..."
-        android:inputType="text"
-        android:imeOptions="actionSearch"
-        android:paddingHorizontal="16dp"
-        android:singleLine="true"
-        android:textColor="@color/account_ink"
-        android:textColorHint="#8A99AF"
-        android:textSize="14sp" />
+        style="@style/AdminSearch"
+        android:hint="Tìm tên hội viên" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="26dp"
+        android:layout_marginTop="6dp"
         android:layout_marginBottom="12dp"
         android:text="MỚI NHẤT"
         android:textColor="#64748B"

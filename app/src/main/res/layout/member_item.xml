@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
-    android:background="@drawable/home_card"
+    android:background="@drawable/admin_overview_card"
     android:orientation="vertical"
     android:padding="14dp">
 
@@ -16,9 +16,9 @@
             android:id="@+id/member_item_avatar"
             android:layout_width="42dp"
             android:layout_height="42dp"
-            android:background="@drawable/profile_avatar_background"
+            android:background="@drawable/admin_monogram"
             android:gravity="center"
-            android:textColor="@color/account_blue"
+            android:textColor="@color/account_white"
             android:textSize="13sp"
             android:textStyle="bold" />
         <LinearLayout
@@ -49,15 +49,15 @@
             android:background="@drawable/member_status_active"
             android:paddingHorizontal="8dp"
             android:paddingVertical="5dp"
-            android:textColor="#15803D"
-            android:textSize="11sp"
+            android:textColor="@color/admin_success"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="52dp"
+        android:layout_marginStart="0dp"
         android:layout_marginTop="10dp"
         android:orientation="horizontal">
         <TextView

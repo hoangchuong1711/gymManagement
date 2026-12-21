@@ -39,6 +39,10 @@ public final class WorkoutCalendarFragment extends Fragment {
     @Override public void onViewCreated(View view, Bundle state) {
         view.findViewById(R.id.cal_back).setOnClickListener(v -> androidx.navigation.fragment.NavHostFragment.findNavController(this).popBackStack());
         view.findViewById(R.id.cal_retry).setOnClickListener(v -> listen());
+        if (state == null && getArguments() != null && getArguments().getBoolean("newPlan")) {
+            getArguments().remove("newPlan");
+            edit(format("yyyy-MM-dd", week.getTime()), null);
+        }
     }
 
     private void startOfDay() {
@@ -103,11 +107,11 @@ public final class WorkoutCalendarFragment extends Fragment {
     private void render() {
         View root = getView();
         if (root == null) return;
-        Calendar last = (Calendar) week.clone();
-        last.add(Calendar.DATE, 6);
-        ((TextView) root.findViewById(R.id.cal_range)).setText(format("dd/MM/yyyy", week.getTime())
-                + (slotHour < 0 ? "" : String.format(Locale.ROOT, " · %02d:00 – %02d:00",
-                slotHour, Math.min(24, slotHour + 2))));
+        root.findViewById(R.id.cal_range).setVisibility(slotHour < 0 ? View.GONE : View.VISIBLE);
+        if (slotHour >= 0) {
+            ((TextView) root.findViewById(R.id.cal_range)).setText(String.format(Locale.ROOT,
+                    "%02d:00 – %02d:00", slotHour, Math.min(24, slotHour + 2)));
+        }
         boolean failed = plansFailed || bookingsFailed;
         root.findViewById(R.id.cal_state).setVisibility(failed || !plansReady || !bookingsReady ? View.VISIBLE : View.GONE);
         ((TextView) root.findViewById(R.id.cal_state)).setText(failed
@@ -203,6 +207,7 @@ public final class WorkoutCalendarFragment extends Fragment {
 
     private void editExercise(String planId, DocumentSnapshot exercise) {
         View form = getLayoutInflater().inflate(R.layout.cal_exercise_form, null);
+        ExerciseFields.bind(form);
         EditText name = form.findViewById(R.id.cal_exercise_input_name);
         name.setImeHintLocales(android.os.LocaleList.forLanguageTags("vi-VN"));
         EditText sets = form.findViewById(R.id.cal_exercise_input_sets);
@@ -224,8 +229,8 @@ public final class WorkoutCalendarFragment extends Fragment {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 String value = name.getText().toString().trim();
                 if (value.isEmpty()) { name.setError("Nhập tên bài tập"); return; }
-                int setCount = positiveNumber(sets, 100);
-                int repCount = positiveNumber(reps, 1000);
+                int setCount = ExerciseFields.number(sets, 100);
+                int repCount = ExerciseFields.number(reps, 1000);
                 if (setCount == 0 || repCount == 0) return;
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
                 dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(false);
@@ -263,16 +268,7 @@ public final class WorkoutCalendarFragment extends Fragment {
         dialog.show();
     }
 
-    private int positiveNumber(EditText input, int maximum) {
-        try {
-            int number = Integer.parseInt(input.getText().toString().trim());
-            if (number > 0 && number <= maximum) return number;
-        } catch (NumberFormatException ignored) {
-            // Show the same validation message for empty and invalid input.
-        }
-        input.setError("Nhập số từ 1 đến " + maximum);
-        return 0;
-    }
+
 
     private void edit(String date, DocumentSnapshot plan) {
         View form = getLayoutInflater().inflate(R.layout.cal_plan_form, null);
@@ -293,6 +289,7 @@ public final class WorkoutCalendarFragment extends Fragment {
                                 .setPositiveButton("Xóa", (confirm, which) -> repository.delete(plan.getId())
                                         .addOnCompleteListener(task -> message(task.isSuccessful() ? "Đã xóa kế hoạch" : "Không xóa được kế hoạch")))
                                 .show()).create();
+        exerciseDialog = dialog;
         dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = title.getText().toString().trim();
             if (value.isEmpty()) { title.setError("Nhập nội dung kế hoạch"); return; }

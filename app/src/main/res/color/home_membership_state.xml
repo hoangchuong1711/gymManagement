@@ -1,4 +1,4 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_selected="true" android:color="@color/account_red" />
-    <item android:color="#22C55E" />
+    <item android:state_selected="true" android:color="#FFAB98" />
+    <item android:color="#80EBD1" />
 </selector>

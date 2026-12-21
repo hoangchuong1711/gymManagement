@@ -16,19 +16,15 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="24dp">
+            android:padding="16dp">
 
             <TextView
                 android:id="@+id/pt_back"
-                style="@style/PackageFormTitle"
-                android:text="‹  Thêm huấn luyện viên"
+                style="@style/AdminScreenTitle"
+                android:text="Thêm huấn luyện viên"
                 android:textSize="24sp" />
 
-            <TextView
-                style="@style/AccountBody"
-                android:text="Thông tin PT hiển thị với hội viên"
-                android:textColor="#8893A0"
-                android:textSize="12sp" />
+            <TextView style="@style/AdminIntro" android:text="Thông tin PT hiển thị với hội viên" />
 
             <FrameLayout
                 android:layout_width="92dp"
@@ -36,20 +32,20 @@
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="12dp"
                 android:layout_marginBottom="16dp"
-                android:background="@drawable/pt_form_avatar">
+                android:background="@drawable/admin_revenue_surface">
                 <ImageView
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_gravity="center"
                     android:contentDescription="Ảnh đại diện mặc định"
                     android:src="@drawable/ic_account_profile"
-                    app:tint="#5185B6" />
+                    app:tint="@color/account_orange" />
             </FrameLayout>
 
             <TextView style="@style/PtFormLabel" android:text="HỌ VÀ TÊN" />
             <EditText
                 android:id="@+id/pt_name_input"
-                style="@style/PtFormInput"
+                style="@style/AdminInput"
                 android:hint="Ví dụ: Minh Nguyễn"
                 android:inputType="text"
                 android:singleLine="true" />
@@ -57,7 +53,7 @@
             <TextView style="@style/PtFormLabel" android:text="SỐ ĐIỆN THOẠI" />
             <EditText
                 android:id="@+id/pt_phone_input"
-                style="@style/PtFormInput"
+                style="@style/AdminInput"
                 android:hint="Nhập số điện thoại"
                 android:inputType="phone"
                 android:singleLine="true" />
@@ -65,7 +61,7 @@
             <TextView style="@style/PtFormLabel" android:text="CHUYÊN MÔN" />
             <EditText
                 android:id="@+id/pt_specialty_input"
-                style="@style/PtFormInput"
+                style="@style/AdminInput"
                 android:hint="Ví dụ: Tăng cơ, giảm mỡ"
                 android:inputType="text"
                 android:singleLine="true" />
@@ -73,7 +69,7 @@
             <TextView style="@style/PtFormLabel" android:text="GIỚI THIỆU NGẮN" />
             <EditText
                 android:id="@+id/pt_description_input"
-                style="@style/PtFormInput"
+                style="@style/AdminInput"
                 android:layout_height="88dp"
                 android:gravity="top|start"
                 android:hint="Kinh nghiệm, phong cách huấn luyện..."
@@ -99,7 +95,7 @@
                 android:id="@+id/pt_save"
                 style="@style/AccountButton"
                 android:layout_height="48dp"
-                app:cornerRadius="10dp"
+                app:cornerRadius="16dp"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"
                 android:text="Lưu PT" />

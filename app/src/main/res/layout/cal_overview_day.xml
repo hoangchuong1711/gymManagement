@@ -1,0 +1,18 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp" android:layout_weight="1"
+    android:layout_height="wrap_content" android:layout_marginHorizontal="1dp"
+    android:orientation="vertical">
+    <TextView android:id="@+id/pt_day_label" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:minHeight="50dp"
+        android:gravity="center" android:textStyle="bold" android:textSize="13sp"
+        android:textColor="@color/pt_day_text" android:background="@drawable/cal_selected_day" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="10dp"
+        android:gravity="center">
+        <View android:id="@id/cal_mark_personal" android:layout_width="9dp"
+            android:layout_height="4dp" android:layout_marginHorizontal="1dp"
+            android:background="@drawable/cal_day_dot" android:backgroundTint="@color/cal_personal" />
+        <View android:id="@id/cal_mark_coach" android:layout_width="9dp"
+            android:layout_height="4dp" android:layout_marginHorizontal="1dp"
+            android:background="@drawable/cal_day_dot" android:backgroundTint="@color/cal_coach" />
+    </LinearLayout>
+</LinearLayout>

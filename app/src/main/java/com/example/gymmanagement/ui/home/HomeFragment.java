@@ -5,6 +5,18 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.LinearLayout;
+import androidx.navigation.fragment.NavHostFragment;
+import com.example.gymmanagement.MainActivity;
+import com.example.gymmanagement.data.repository.WorkoutPlanRepository;
+import com.google.firebase.firestore.DocumentSnapshot;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TimeZone;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import com.example.gymmanagement.R;
@@ -13,7 +25,10 @@ import com.example.gymmanagement.data.model.UserProfile;
 import com.example.gymmanagement.ui.auth.AccountViewModel;
 
 public final class HomeFragment extends Fragment {
+    private static final TimeZone GYM_ZONE = TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
     private AdminOverview adminOverview;
+    private String nextPersonalDate, nextPtDate;
+    private com.google.firebase.firestore.ListenerRegistration personalPlans;
     private com.google.firebase.firestore.ListenerRegistration membership;
     private com.google.firebase.firestore.ListenerRegistration upcoming, lastCheckIn;
     private com.google.firebase.firestore.ListenerRegistration announcements;
@@ -39,16 +54,27 @@ public final class HomeFragment extends Fragment {
             TextView stateLabel = requireView().findViewById(R.id.home_membership_state);
             android.widget.ProgressBar remaining = requireView().findViewById(R.id.home_membership_progress);
             loadMemberActivity(uid);
-            card.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberPackages());
+            TextView left = requireView().findViewById(R.id.home_days_left);
+            requireView().findViewById(R.id.home_pass).setOnClickListener(v ->
+                    ((MainActivity) requireActivity()).openMemberPackages());
             membership = new com.example.gymmanagement.data.repository.PackageRepository().membership(uid)
                 .addSnapshotListener((doc, error) -> {
                     if (getView() == null) return;
                     expiryLabel.setText("");
+                    left.setText("Xem gói");
                     stateLabel.setVisibility(View.GONE);
                     remaining.setVisibility(View.GONE);
                     remaining.setProgress(0);
                     if (error != null) { card.setText("Không tải được trạng thái gói"); return; }
-                    if (doc == null || !doc.exists()) { card.setText("Chưa có gói, đăng ký ngay"); return; }
+                    if (doc == null || !doc.exists()) {
+                        card.setText("Chưa có gói tập");
+                        expiryLabel.setText("Chọn gói để bắt đầu");
+                        requireView().findViewById(R.id.home_pass).setOnClickListener(v ->
+                                ((MainActivity) requireActivity()).openPackages());
+                        return;
+                    }
+                    requireView().findViewById(R.id.home_pass).setOnClickListener(v ->
+                            ((MainActivity) requireActivity()).openMemberPackages());
                     com.google.firebase.Timestamp expiry = doc.getTimestamp("expiresAt");
                     if (expiry == null) { card.setText("Chưa có ngày hết hạn"); return; }
                     long days = com.example.gymmanagement.data.logic.GymRules.remainingDays(
@@ -61,13 +87,13 @@ public final class HomeFragment extends Fragment {
                         remaining.setVisibility(View.VISIBLE);
                         remaining.setContentDescription("Gói tập còn " + days + " trên " + totalDays + " ngày");
                     }
-                    String status = days == 0 ? "Hết hạn" : days <= 7 ? "Sắp hết" : "Còn hạn";
-                    stateLabel.setText(days == 0 ? "HẾT HẠN" : "ĐANG HOẠT ĐỘNG");
+                    stateLabel.setText(days == 0 ? "HẾT HẠN" : days <= 7 ? "SẮP HẾT HẠN" : "ĐANG HOẠT ĐỘNG");
                     stateLabel.setSelected(days == 0);
                     stateLabel.setVisibility(View.VISIBLE);
-                    card.setText(doc.getString("packageName") + "\n" + (days == 0 ? "Hết hạn" : "Còn " + days + " ngày"));
-                    expiryLabel.setText(status + " · Hết hạn "
-                            + android.text.format.DateFormat.format("dd/MM/yyyy", expiry.toDate()));
+                    String packageName = doc.getString("packageName");
+                    card.setText(packageName == null ? "Thẻ hội viên" : packageName);
+                    left.setText(days == 0 ? "Xem gói" : "Còn " + days + " ngày");
+                    expiryLabel.setText("Hết hạn " + format("dd/MM/yyyy", expiry.toDate()));
                 });
         }
         announcementContainer = requireView().findViewById(R.id.home_announcements_list);
@@ -97,6 +123,7 @@ public final class HomeFragment extends Fragment {
         adminOverview = null;
         if (membership != null) membership.remove();
         if (upcoming != null) upcoming.remove();
+        if (personalPlans != null) personalPlans.remove();
         if (lastCheckIn != null) lastCheckIn.remove();
         if (announcements != null) announcements.remove();
         if (announcementReads != null) announcementReads.remove();
@@ -104,15 +131,29 @@ public final class HomeFragment extends Fragment {
         announcementReads = null;
         super.onStop();
     }
+    @Override public void onDestroyView() {
+        announcementContainer = null;
+        announcementState = null;
+        announcementBadge = null;
+        announcementBell = null;
+        announcementRetry = null;
+        super.onDestroyView();
+    }
+
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         AccountViewModel model = new ViewModelProvider(requireActivity()).get(AccountViewModel.class);
         UserProfile user = model.session().getValue();
         boolean admin = user != null && user.role == Role.ADMIN;
         View view = inflater.inflate(admin ? R.layout.home_admin : R.layout.home_member, parent, false);
         if (user != null && !admin) {
-            int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
-            String greeting = hour < 12 ? "Chào buổi sáng, " : hour < 18 ? "Chào buổi chiều, " : "Chào buổi tối, ";
-            ((TextView) view.findViewById(R.id.title)).setText(greeting + user.name);
+            int hour = Calendar.getInstance(GYM_ZONE).get(Calendar.HOUR_OF_DAY);
+            String greeting = hour < 12 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+            ((TextView) view.findViewById(R.id.home_greeting)).setText(greeting);
+            ((TextView) view.findViewById(R.id.title)).setText(user.name);
+            view.findViewById(R.id.home_all_announcements).setOnClickListener(v ->
+                    ((MainActivity) requireActivity()).openMemberAnnouncements());
+            view.findViewById(R.id.home_all_schedule).setOnClickListener(v ->
+                    ((MainActivity) requireActivity()).openMyPtBookings());
             String name = user.name == null ? "" : user.name.trim();
             String[] words = name.isEmpty() ? new String[0] : name.split("\\s+");
             String initials = "";
@@ -162,16 +203,22 @@ public final class HomeFragment extends Fragment {
         TextView dayLabel = next.findViewById(R.id.home_upcoming_day);
         TextView timeLabel = next.findViewById(R.id.home_upcoming_time);
         TextView trainerLabel = next.findViewById(R.id.home_upcoming_trainer);
-        View success = requireView().findViewById(R.id.home_checkin_success);
+        nextPersonalDate = nextPtDate = null;
+        observePersonalPlans(uid);
+        View activity = requireView().findViewById(R.id.home_activity);
         TextView latest = requireView().findViewById(R.id.home_last_checkin);
         next.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openMyPtBookings());
-        latest.setOnClickListener(v -> ((com.example.gymmanagement.MainActivity) requireActivity()).openHistory());
+        activity.setOnClickListener(v -> ((MainActivity) requireActivity()).openHistory());
         upcoming = new com.example.gymmanagement.data.repository.PtBookingRepository()
                 .memberBookings(uid).addSnapshotListener((rows, error) -> {
                     if (getView() == null) return;
+                    nextPtDate = null;
+                    next.findViewById(R.id.home_pt_skeleton).setVisibility(View.GONE);
+                    dayLabel.setText("HUẤN LUYỆN VIÊN");
+                    next.setOnClickListener(v -> ((MainActivity) requireActivity()).openPtBooking());
                     nextState.setVisibility(View.VISIBLE);
                     details.setVisibility(View.GONE);
-                    nextState.setText(error == null ? "Chưa có buổi PT sắp tới" : "Không tải được lịch PT");
+                    nextState.setText(error == null ? "Đặt buổi tập với PT" : "Không tải được lịch PT");
                     if (rows == null || error != null) return;
                     com.google.firebase.firestore.DocumentSnapshot nearest = null;
                     for (com.google.firebase.firestore.DocumentSnapshot row : rows) {
@@ -181,49 +228,161 @@ public final class HomeFragment extends Fragment {
                         if (nearest == null || start.compareTo(nearest.getTimestamp("startsAt")) < 0) nearest = row;
                     }
                     if (nearest != null) {
+                        nextPtDate = format("yyyy-MM-dd", nearest.getTimestamp("startsAt").toDate());
                         java.util.Date start = nearest.getTimestamp("startsAt").toDate();
-                        dayLabel.setText(homeDay(start));
-                        String time = android.text.format.DateFormat.format("HH:mm", start).toString();
-                        if (nearest.getTimestamp("endsAt") != null) time += " – " + android.text.format.DateFormat.format("HH:mm", nearest.getTimestamp("endsAt").toDate());
+                        dayLabel.setText("PT  ·  " + homeDay(start));
+                        String time = format("HH:mm", start);
+                        if (nearest.getTimestamp("endsAt") != null) time += " – " + format("HH:mm", nearest.getTimestamp("endsAt").toDate());
                         timeLabel.setText(time);
-                        trainerLabel.setText("Buổi PT · HLV " + nearest.getString("trainerName"));
+                        trainerLabel.setText("HLV " + nearest.getString("trainerName"));
+                        next.setOnClickListener(v -> openDay(start));
                         nextState.setVisibility(View.GONE);
                         details.setVisibility(View.VISIBLE);
                     }
+                    sortSchedule();
                 });
         lastCheckIn = new com.example.gymmanagement.data.repository.MemberRepository()
                 .checkIns(uid).addSnapshotListener((rows, error) -> {
                     if (getView() == null) return;
                     latest.setText(error == null ? "Chưa có lần check-in nào" : "Không tải được lịch sử check-in");
-                    success.setVisibility(View.GONE);
                     if (rows == null || error != null) return;
-                    com.google.firebase.Timestamp last = null;
-                    for (com.google.firebase.firestore.DocumentSnapshot row : rows) {
-                        com.google.firebase.Timestamp date = row.getTimestamp("checkedInAt");
-                        if (date != null && (last == null || date.compareTo(last) > 0)) last = date;
+                    Set<String> visited = new HashSet<>();
+                    SimpleDateFormat key = gymFormat("yyyy-MM-dd");
+                    Date last = null;
+                    for (DocumentSnapshot row : rows) {
+                        if (row.getTimestamp("checkedInAt") == null) continue;
+                        Date date = row.getTimestamp("checkedInAt").toDate();
+                        visited.add(key.format(date));
+                        if (last == null || date.after(last)) last = date;
                     }
                     if (last != null) {
-                        String day = homeDay(last.toDate());
-                        latest.setText(("HÔM NAY".equals(day) ? "Hôm nay" : day) + " "
-                                + android.text.format.DateFormat.format("HH:mm", last.toDate()));
-                        success.setVisibility(View.VISIBLE);
+                        latest.setText("Lần vào gần nhất · " + homeDay(last) + " " + format("HH:mm", last));
                     }
+                    showWeek(visited, key);
                 });
     }
 
-    private String homeDay(java.util.Date date) {
-        String day = android.text.format.DateFormat.format("yyyyMMdd", date).toString();
-        String today = android.text.format.DateFormat.format("yyyyMMdd", new java.util.Date()).toString();
-        return day.equals(today) ? "HÔM NAY" : android.text.format.DateFormat.format("dd/MM/yyyy", date).toString();
+    private void showWeek(Set<String> visited, SimpleDateFormat key) {
+        LinearLayout strip = requireView().findViewById(R.id.home_week);
+        strip.removeAllViews();
+        Calendar day = Calendar.getInstance(GYM_ZONE);
+        int today = (day.get(Calendar.DAY_OF_WEEK) + 5) % 7;
+        day.add(Calendar.DATE, -today);
+        int count = 0;
+        for (int i = 0; i < 7; i++, day.add(Calendar.DATE, 1)) {
+            TextView tile = (TextView) getLayoutInflater().inflate(R.layout.home_week_day, strip, false);
+            boolean checked = visited.contains(key.format(day.getTime()));
+            String weekday = i == 6 ? "CN" : "T" + (i + 2);
+            tile.setText(weekday + "\n" + (checked ? "✓" : day.get(Calendar.DAY_OF_MONTH)));
+            tile.setContentDescription(weekday + ", " + format("dd/MM", day.getTime())
+                    + (checked ? ", đã đến phòng" : ""));
+            if (checked) {
+                count++;
+                tile.setBackgroundResource(R.drawable.profile_day_checked);
+                tile.setTextColor(requireContext().getColor(R.color.account_white));
+            } else if (i == today) {
+                tile.setBackgroundResource(R.drawable.gym_orange_tile);
+                tile.setTextColor(requireContext().getColor(R.color.gym_rust));
+            }
+            strip.addView(tile);
+        }
+        ((TextView) requireView().findViewById(R.id.home_week_count)).setText(count + " ngày đến phòng");
+    }
+
+    private void observePersonalPlans(String uid) {
+        View row = requireView().findViewById(R.id.home_personal);
+        TextView date = row.findViewById(R.id.home_personal_date);
+        TextView title = row.findViewById(R.id.home_personal_title);
+        personalPlans = new WorkoutPlanRepository().plans(uid).addSnapshotListener((snapshot, error) -> {
+            if (getView() == null) return;
+            nextPersonalDate = null;
+            row.findViewById(R.id.home_personal_skeleton).setVisibility(View.GONE);
+            title.setVisibility(View.VISIBLE);
+            date.setText("TẬP CÁ NHÂN");
+            row.setOnClickListener(v -> ((MainActivity) requireActivity()).openMyPtBookings());
+            if (error != null || snapshot == null) {
+                title.setText("Không tải được kế hoạch");
+                return;
+            }
+            // dateKey uses the gym's local date and sorts chronologically.
+            SimpleDateFormat keys = gymFormat("yyyy-MM-dd");
+            String today = keys.format(new Date());
+            String first = null;
+            String label = "";
+            int count = 0;
+            for (DocumentSnapshot plan : snapshot) {
+                String key = plan.getString("dateKey");
+                if (key == null || key.compareTo(today) < 0) continue;
+                if (first == null || key.compareTo(first) < 0) {
+                    first = key;
+                    label = plan.getString("title");
+                    count = 1;
+                } else if (first.equals(key)) count++;
+            }
+            if (first == null) {
+                title.setText("Lên kế hoạch hôm nay");
+                sortSchedule();
+                row.setOnClickListener(v -> {
+                    Bundle args = new Bundle();
+                    args.putLong("date", System.currentTimeMillis());
+                    args.putBoolean("newPlan", true);
+                    NavHostFragment.findNavController(this).navigate(R.id.workout_day_screen, args);
+                });
+                return;
+            }
+            try {
+                Date day = keys.parse(first);
+                nextPersonalDate = first;
+                sortSchedule();
+                date.setText("CÁ NHÂN  ·  " + homeDay(day));
+                title.setText((label == null ? "Kế hoạch tập" : label) + (count > 1 ? "  +" + (count - 1) : ""));
+                row.setOnClickListener(v -> openDay(day));
+            } catch (java.text.ParseException invalidDate) {
+                title.setText("Xem lịch tập");
+            }
+        });
+    }
+
+    private void sortSchedule() {
+        LinearLayout group = requireView().findViewById(R.id.home_schedule_group);
+        boolean ptFirst = nextPtDate != null && (nextPersonalDate == null || nextPtDate.compareTo(nextPersonalDate) < 0);
+        View first = group.findViewById(ptFirst ? R.id.home_upcoming : R.id.home_personal);
+        if (group.getChildAt(0) != first) {
+            group.removeView(first);
+            group.addView(first, 0);
+        }
+    }
+
+    private void openDay(Date day) {
+        Bundle args = new Bundle();
+        args.putLong("date", day.getTime());
+        NavHostFragment.findNavController(this).navigate(R.id.workout_day_screen, args);
+    }
+
+    private static SimpleDateFormat gymFormat(String pattern) {
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern, Locale.ROOT);
+        formatter.setTimeZone(GYM_ZONE);
+        return formatter;
+    }
+
+    private static String format(String pattern, Date date) {
+        return gymFormat(pattern).format(date);
+    }
+
+    private static String homeDay(Date date) {
+        return format("yyyyMMdd", date).equals(format("yyyyMMdd", new Date()))
+                ? "Hôm nay" : format("dd/MM/yyyy", date);
     }
 
     private void loadHomeAnnouncements() {
         if (announcements != null) announcements.remove();
-        announcementState.setText("Đang tải thông báo...");
+        announcementState.setVisibility(View.VISIBLE);
+        announcementState.setText("Đang tải thông báo…");
         announcements = new com.example.gymmanagement.data.repository.AnnouncementRepository()
                 .activeAnnouncements().addSnapshotListener((snapshot, error) -> {
                     if (getView() == null) return;
                     if (error != null || snapshot == null) {
+                        announcementState.setVisibility(View.VISIBLE);
                         announcementState.setText("Không tải được thông báo");
                         announcementContainer.setVisibility(View.GONE);
                         if (announcementRetry != null) announcementRetry.setVisibility(View.VISIBLE);
@@ -242,6 +401,7 @@ public final class HomeFragment extends Fragment {
         announcementContainer.setVisibility(View.VISIBLE);
         announcementContainer.removeAllViews();
         int count = Math.min(3, homeAnnouncements.size());
+        announcementState.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
         announcementState.setText(count == 0 ? "Chưa có thông báo" : "");
         for (int index = 0; index < count; index++) {
             com.google.firebase.firestore.DocumentSnapshot item = homeAnnouncements.get(index);

@@ -48,7 +48,7 @@ public final class PackageFormFragment extends Fragment {
         featured = page.findViewById(R.id.package_featured_input);
         typeGroup = page.findViewById(R.id.package_type_group);
         TextView back = page.findViewById(R.id.package_back);
-        back.setText(packageId == null ? "‹  Thêm gói tập" : "‹  Sửa gói tập");
+        back.setText(packageId == null ? "Thêm gói tập" : "Sửa gói tập");
         back.setOnClickListener(v -> goBack());
         typeGroup.setOnCheckedChangeListener((group, checked) -> updateFields());
         View save = page.findViewById(R.id.package_save);

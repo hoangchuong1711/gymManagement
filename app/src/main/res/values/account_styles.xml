@@ -1,14 +1,24 @@
 <resources>
-    <color name="account_background">#F4F6F9</color>
-    <color name="account_ink">#26364C</color>
-    <color name="account_orange">#FF5520</color>
+    <color name="account_background">#F5F6F8</color>
+    <color name="account_ink">#171B23</color>
+    <color name="account_orange">#FF5C28</color>
     <color name="account_white">#FFFFFF</color>
-    <color name="account_blue">#2563EB</color>
-    <color name="account_red">#DC2626</color>
+    <color name="account_blue">#007565</color>
+    <color name="account_red">#C1293B</color>
     <style name="AccountSurface" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/account_orange</item>
-        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="fontFamily">@font/be_vietnam_pro</item>
+        <item name="colorPrimary">@color/gym_rust</item>
+        <item name="colorOnPrimary">@color/account_white</item>
+        <item name="colorPrimaryContainer">@color/gym_peach</item>
+        <item name="colorSecondary">@color/account_blue</item>
+        <item name="colorSecondaryContainer">@color/gym_peach</item>
+        <item name="colorOnSecondaryContainer">@color/account_ink</item>
         <item name="colorSurface">@color/account_white</item>
+        <item name="colorOnSurface">@color/account_ink</item>
+        <item name="colorOnSurfaceVariant">@color/gym_muted</item>
+        <item name="colorError">@color/account_red</item>
+        <item name="materialAlertDialogTheme">@style/GymDialog</item>
+        <item name="android:windowBackground">@color/account_background</item>
         <item name="android:statusBarColor">@color/account_background</item>
         <item name="android:navigationBarColor">@color/account_white</item>
     </style>
@@ -20,11 +30,13 @@
         <item name="android:textSize">14sp</item>
     </style>
     <style name="AccountTitle" parent="AccountBody">
-        <item name="android:textSize">26sp</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:letterSpacing">-0.025</item>
         <item name="android:textStyle">bold</item>
     </style>
     <style name="AccountHeading" parent="AccountBody">
         <item name="android:textSize">18sp</item>
+        <item name="android:letterSpacing">-0.015</item>
         <item name="android:paddingTop">16dp</item>
         <item name="android:textStyle">bold</item>
     </style>
@@ -47,18 +59,26 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">12dp</item>
-        <item name="boxCornerRadiusTopStart">24dp</item>
-        <item name="boxCornerRadiusTopEnd">24dp</item>
-        <item name="boxCornerRadiusBottomStart">24dp</item>
-        <item name="boxCornerRadiusBottomEnd">24dp</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
     </style>
     <style name="AccountButton" parent="Widget.Material3.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">56dp</item>
+        <item name="cornerRadius">15dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@color/gym_button_background</item>
+        <item name="android:textColor">@color/account_ink</item>
     </style>
     <style name="AccountSecondary" parent="Widget.Material3.Button.TextButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textStyle">bold</item>
     </style>
     <style name="PackageFormTitle">
         <item name="android:layout_width">match_parent</item>

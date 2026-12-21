@@ -7,6 +7,6 @@
     android:layout_height="wrap_content"
     android:paddingTop="20dp"
     android:paddingBottom="12dp"
-    android:textColor="#718096"
-    android:textSize="13sp"
+    android:textColor="@color/account_ink"
+    android:textSize="16sp"
     tools:text="Tháng 12 2026" />

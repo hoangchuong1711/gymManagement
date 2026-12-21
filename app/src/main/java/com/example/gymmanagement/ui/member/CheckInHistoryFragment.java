@@ -67,7 +67,7 @@ public final class CheckInHistoryFragment extends Fragment {
         private final List<Object> rows = new ArrayList<>();
         private final Locale vietnamese = Locale.forLanguageTag("vi-VN");
         private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", vietnamese);
-        private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", vietnamese);
+        private final SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, dd/MM", vietnamese);
 
         void setRows(List<DocumentSnapshot> documents) {
             rows.clear();
@@ -77,6 +77,10 @@ public final class CheckInHistoryFragment extends Fragment {
                 return time == null ? 0 : time.toDate().getTime();
             }).reversed());
             SimpleDateFormat monthFormat = new SimpleDateFormat("MMMM yyyy", vietnamese);
+            java.util.TimeZone gym = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+            timeFormat.setTimeZone(gym);
+            dateFormat.setTimeZone(gym);
+            monthFormat.setTimeZone(gym);
             String month = "";
             for (DocumentSnapshot doc : sorted) {
                 Timestamp time = doc.getTimestamp("checkedInAt");

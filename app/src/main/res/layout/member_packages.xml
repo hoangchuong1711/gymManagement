@@ -9,7 +9,7 @@
 
     <TextView
         android:id="@+id/member_packages_back"
-        style="@style/PackageFormTitle"
+        style="@style/GymBackTitle"
         android:gravity="center_vertical"
         android:minHeight="48dp"
         android:text="@string/member_packages_heading" />
@@ -19,13 +19,13 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
         android:text="@string/member_packages_subtitle"
-        android:textColor="#718096"
+        android:textColor="@color/catalog_secondary"
         android:textSize="13sp" />
 
     <TextView
         android:id="@+id/member_packages_notice"
         style="@style/AccountBody"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="16dp"
         android:accessibilityLiveRegion="polite"
         android:textSize="14sp"
         android:textStyle="bold"
@@ -35,7 +35,7 @@
         android:id="@+id/member_packages_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="6dp"
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="20dp"

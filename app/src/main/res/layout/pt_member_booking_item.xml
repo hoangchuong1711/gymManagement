@@ -1,31 +1,23 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="@drawable/home_card"
+    android:layout_marginBottom="12dp"
+    android:background="@drawable/package_flow_white"
     android:orientation="vertical"
-    android:padding="16dp">
-    <TextView
-        android:id="@+id/pt_member_booking_time"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/account_ink"
-        android:textSize="16sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/pt_member_booking_trainer"
-        style="@style/AccountBody"
-        android:textSize="16sp" />
-    <TextView
-        android:id="@+id/pt_member_booking_status"
-        style="@style/AccountBody"
-        android:textSize="16sp" />
+    android:padding="18dp">
+    <TextView android:id="@+id/pt_member_booking_time" style="@style/AccountBody"
+        android:textSize="17sp" android:textStyle="bold" />
+    <TextView android:id="@+id/pt_member_booking_trainer" style="@style/AccountBody"
+        android:textColor="@color/catalog_secondary" />
+    <TextView android:id="@+id/pt_member_booking_status" style="@style/AccountBody"
+        android:layout_width="wrap_content" android:textStyle="bold"
+        android:paddingHorizontal="12dp" android:paddingVertical="6dp"
+        android:textSize="13sp" />
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pt_member_booking_cancel"
         style="@style/AccountSecondary"
         android:layout_width="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginTop="6dp"
-        android:textSize="16sp"
+        android:textColor="@color/account_red"
         android:text="Hủy lịch" />
 </LinearLayout>

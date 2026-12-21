@@ -8,46 +8,44 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp">
-
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="24dp">
         <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <ImageView
-                android:layout_width="64dp"
-                android:layout_height="64dp"
-                android:contentDescription="@string/account_brand"
-                android:src="@drawable/ic_account_gym" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:text="@string/account_brand"
-                android:textColor="@color/account_ink"
-                android:textSize="24sp"
-                android:textStyle="bold" />
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:background="@drawable/gym_pass" android:baselineAligned="false"
+            android:clipToOutline="true" android:layout_marginBottom="16dp">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="54"
+                android:layout_height="wrap_content" android:orientation="vertical"
+                android:paddingStart="20dp" android:paddingEnd="6dp"
+                android:paddingTop="24dp" android:paddingBottom="24dp">
+                <ImageView android:layout_width="38dp" android:layout_height="28dp"
+                    android:src="@drawable/ic_gym_mark" android:contentDescription="@null"/>
+                <TextView style="@style/AccountTitle" android:layout_marginTop="8dp"
+                    android:text="@string/account_brand" android:textStyle="bold|italic"
+                    android:maxLines="1" app:autoSizeTextType="uniform" app:autoSizeMinTextSize="16sp"
+                    app:autoSizeMaxTextSize="28sp" app:autoSizeStepGranularity="1sp"
+                    android:textColor="@color/account_white" android:textSize="28sp" />
+                <TextView style="@style/GymBodySmall" android:textColor="@color/gym_steel"
+                    android:text="Lịch tập và thẻ hội viên"/>
+            </LinearLayout>
+            <ImageView android:layout_width="0dp" android:layout_weight="46"
+                android:layout_height="156dp" android:contentDescription="@null"
+                android:src="@drawable/gym_iron" />
         </LinearLayout>
-
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/home_card"
             android:orientation="vertical"
-            android:padding="24dp">
-
+            android:padding="20dp">
             <TextView
                 android:id="@+id/title"
                 style="@style/AccountTitle"
-                android:gravity="center"
-                android:layout_marginBottom="24dp"
+                android:layout_marginBottom="14dp"
                 android:text="@string/account_sign_in" />
 
             <LinearLayout
@@ -64,7 +62,7 @@
                         android:id="@+id/name"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="text"
+                        android:inputType="textPersonName"
                         android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 

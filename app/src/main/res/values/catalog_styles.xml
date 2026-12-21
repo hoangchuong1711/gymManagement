@@ -1,0 +1,61 @@
+<resources>
+    <color name="catalog_secondary">#576071</color>
+    <color name="catalog_rust">#AC390C</color>
+    <color name="catalog_mint">#DFF5EC</color>
+    <color name="catalog_green">#076753</color>
+
+    <style name="CatalogTab" parent="Widget.Material3.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:paddingEnd">6dp</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:checkable">true</item>
+        <item name="android:textColor">@color/catalog_tab_text</item>
+        <item name="backgroundTint">@color/catalog_tab_background</item>
+        <item name="cornerRadius">14dp</item>
+    </style>
+
+    <style name="CatalogCaption" parent="AccountBody">
+        <item name="android:textColor">@color/catalog_secondary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+
+    <style name="CatalogLabel" parent="CatalogCaption">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.09</item>
+    </style>
+
+    <style name="CatalogFooter">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@color/account_white</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:elevation">6dp</item>
+    </style>
+
+    <string name="catalog_featured">NỔI BẬT</string>
+    <string name="catalog_open">Xem chi tiết</string>
+    <string name="catalog_status">Gói tập của bạn</string>
+    <string name="catalog_loading">Đang tải gói tập…</string>
+    <string name="catalog_no_results">Chưa có gói trong mục này. Hãy chọn mục khác.</string>
+    <string name="booking_available">Còn lịch trống</string>
+    <string name="booking_unavailable">Không có ca phù hợp</string>
+    <string name="booking_no_slots">Không có ca phù hợp trong ngày này. Hãy chọn ngày khác.</string>
+    <string name="booking_confirm_label">Xác nhận đặt lịch</string>
+    <string name="booking_progress">Đang đặt lịch…</string>
+    <string name="booking_pending">Đang kiểm tra lịch trống…</string>
+    <string name="booking_pick_trainer">Chọn huấn luyện viên để xem lịch trống</string>
+    <string name="booking_pick_time">Chọn một hoặc nhiều ca tập</string>
+    <string name="booking_counts">%1$d buổi sắp tới · %2$d buổi trong lịch sử</string>
+    <string name="booking_time_note">90 phút mỗi buổi · Có thể chọn nhiều ca</string>
+</resources>

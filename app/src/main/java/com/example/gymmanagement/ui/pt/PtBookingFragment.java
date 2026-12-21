@@ -51,7 +51,7 @@ public final class PtBookingFragment extends Fragment {
     private TextView trainerNotice, entitlementNotice, summary, bookingNotice;
     private ImageButton trainerDetails;
     private View buyPackage;
-    private View confirm;
+    private TextView confirm;
 
     public PtBookingFragment() {
         super(R.layout.pt_booking);
@@ -259,6 +259,8 @@ public final class PtBookingFragment extends Fragment {
 
         @Override public int getCount() { return trainers.size() + 1; }
 
+        @Override public boolean areAllItemsEnabled() { return false; }
+
         @Override public boolean isEnabled(int position) {
             return position == 0 || (slotsReady && hasFreeSlot(trainers.get(position - 1).getId()));
         }
@@ -267,8 +269,7 @@ public final class PtBookingFragment extends Fragment {
             if (position > 0) return trainerRow(position, parent);
             TextView label = (TextView) getLayoutInflater()
                     .inflate(R.layout.pt_booking_choice, parent, false);
-            label.setText(position == 0 ? "Lựa chọn PT  ▾"
-                    : trainers.get(position - 1).getString("name") + "  ▾");
+            label.setText("Chọn huấn luyện viên  ▾");
             return label;
         }
 
@@ -288,10 +289,10 @@ public final class PtBookingFragment extends Fragment {
             boolean available = hasFreeSlot(trainer.getId());
             TextView status = row.findViewById(R.id.booking_trainer_status);
             status.setText(!slotsReady ? "Đang kiểm tra lịch"
-                    : available ? "★ 5.0 · Còn lịch" : "★ 5.0 · Kín lịch");
+                    : available ? getString(R.string.booking_available) : getString(R.string.booking_unavailable));
             status.setTextColor(requireContext().getColor(available
-                    ? R.color.account_orange : R.color.account_red));
-            row.setAlpha(isEnabled(position) ? 1f : 0.45f);
+                    ? R.color.catalog_green : R.color.catalog_secondary));
+            row.setAlpha(isEnabled(position) ? 1f : 0.75f);
             return row;
         }
     }
@@ -374,9 +375,8 @@ public final class PtBookingFragment extends Fragment {
             }
             if (!available) {
                 chip.setBackgroundResource(R.drawable.pt_booking_unavailable);
-                chip.setAlpha(0.6f);
-            }
-            if (selectedDay == i) select(chip);
+                chip.setEnabled(false);
+            } else if (selectedDay == i) select(chip);
             final boolean dayAvailable = available;
             chip.setOnClickListener(v -> {
                 if (submitting || !dayAvailable) return;
@@ -398,8 +398,9 @@ public final class PtBookingFragment extends Fragment {
                     && isFree(selectedTrainerId, days.get(selectedDay), hour);
             if (!free) {
                 chip.setBackgroundResource(R.drawable.pt_booking_unavailable);
-                chip.setTextColor(requireContext().getColor(R.color.account_ink));
-                chip.setAlpha(0.55f);
+                chip.setTextColor(requireContext().getColor(R.color.catalog_secondary));
+                chip.setPaintFlags(chip.getPaintFlags() | android.graphics.Paint.STRIKE_THRU_TEXT_FLAG);
+                chip.setEnabled(false);
             } else if (selectedHours.contains(hour)) select(chip);
             chip.setOnClickListener(v -> {
                 if (submitting || !free) return;
@@ -421,7 +422,10 @@ public final class PtBookingFragment extends Fragment {
                 && selectedTrainerId != null && !selectedHours.isEmpty()
                 && slotsReady && memberBookingsReady && !overLimit;
         confirm.setEnabled(ready);
+        confirm.setText(submitting ? R.string.booking_progress : R.string.booking_confirm_label);
+        bookingNotice.setTextColor(requireContext().getColor(R.color.catalog_rust));
         if (overLimit) {
+            summary.setText(getString(R.string.booking_pick_time));
             bookingNotice.setText("Bạn chỉ còn " + remaining + " buổi PT, hãy bỏ bớt "
                     + (selectedHours.size() - remaining) + " ca đã chọn.");
             bookingNotice.setVisibility(View.VISIBLE);
@@ -429,9 +433,22 @@ public final class PtBookingFragment extends Fragment {
         }
         bookingNotice.setVisibility(View.GONE);
         if (!ready) {
-            summary.setText(selectedHours.isEmpty()
-                    ? "Chọn PT, ngày và giờ để xem tóm tắt"
-                    : "Đang tải hoặc chưa đủ thông tin đặt lịch");
+            if (!slotsReady || !memberBookingsReady || submitting) {
+                summary.setText(R.string.booking_pending);
+            } else if (selectedEntitlementId == null) {
+                summary.setText(entitlementNotice.getText());
+            } else if (selectedTrainerId == null) {
+                summary.setText(R.string.booking_pick_trainer);
+            } else {
+                boolean available = false;
+                for (int i = 0; i < timeContainer.getChildCount(); i++) {
+                    if (timeContainer.getChildAt(i).isEnabled()) {
+                        available = true;
+                        break;
+                    }
+                }
+                summary.setText(available ? R.string.booking_pick_time : R.string.booking_no_slots);
+            }
             return;
         }
         String trainerName = "PT";
@@ -453,8 +470,8 @@ public final class PtBookingFragment extends Fragment {
                     + GymRules.PT_DURATION_MINUTES * 60_000L;
             times.append(String.format(Locale.ROOT, "%02d:00", hour)).append("–").append(clock.format(end));
         }
-        summary.setText("TÓM TẮT ĐẶT LỊCH\n" + date.format(day.getTime()) + " · "
-                + hours.size() + "/" + remaining + " buổi\n" + times + "\nHLV " + trainerName);
+        summary.setText("HLV " + trainerName + " · " + date.format(day.getTime()) + "\n" + times);
+        confirm.setText("Xác nhận đặt " + hours.size() + " buổi");
     }
 
     private void book() {
@@ -478,6 +495,7 @@ public final class PtBookingFragment extends Fragment {
             trainerPicker.setEnabled(true);
             selectedHours.clear();
             render();
+            bookingNotice.setTextColor(requireContext().getColor(R.color.catalog_green));
             bookingNotice.setText("Đặt lịch PT thành công");
             bookingNotice.setVisibility(View.VISIBLE);
             return;
@@ -525,6 +543,7 @@ public final class PtBookingFragment extends Fragment {
     }
 
     private void select(TextView chip) {
+        chip.setSelected(true);
         chip.setBackgroundResource(R.drawable.pt_booking_selected);
         chip.setTextColor(requireContext().getColor(R.color.account_white));
     }

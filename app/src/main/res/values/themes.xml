@@ -1,9 +1,6 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.GymManagement" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+<resources>
+    <style name="Base.Theme.GymManagement" parent="AccountSurface">
+        <item name="android:windowBackground">@color/account_background</item>
     </style>
-
     <style name="Theme.GymManagement" parent="Base.Theme.GymManagement" />
 </resources>

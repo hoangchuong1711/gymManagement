@@ -8,20 +8,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="16dp">
         <TextView
             android:id="@+id/extension_back"
-            style="@style/PackageFormTitle"
-            android:text="‹  Gia hạn hội viên" />
-        <TextView
-            style="@style/AccountBody"
-            android:text="Cộng thêm ngày cho gói đang dùng" />
+            style="@style/AdminScreenTitle"
+            android:text="Gia hạn hội viên" />
+        <TextView style="@style/AdminIntro" android:text="Cộng thêm ngày cho gói đang dùng" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:background="@drawable/home_card"
+            android:background="@drawable/admin_overview_card"
             android:orientation="vertical"
             android:padding="16dp">
             <LinearLayout
@@ -33,9 +31,9 @@
                     android:id="@+id/extension_avatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@drawable/profile_avatar_background"
+                    android:background="@drawable/admin_monogram"
                     android:gravity="center"
-                    android:textColor="@color/account_blue"
+                    android:textColor="@color/account_white"
                     android:textStyle="bold" />
                 <LinearLayout
                     android:layout_width="0dp"
@@ -61,7 +59,7 @@
         <TextView style="@style/PackageFormLabel" android:text="SỐ NGÀY GIA HẠN" />
         <EditText
             android:id="@+id/extension_days"
-            style="@style/PackageFormInput"
+            style="@style/AdminInput"
             android:hint="Nhập số ngày, ví dụ: 30"
             android:inputType="number" />
 
@@ -91,7 +89,7 @@
         <TextView style="@style/PackageFormLabel" android:text="LÝ DO GIA HẠN" />
         <EditText
             android:id="@+id/extension_reason"
-            style="@style/PackageFormInput"
+            style="@style/AdminInput"
             android:hint="Ví dụ: Bù ngày phòng tập tạm nghỉ..."
             android:inputType="textMultiLine"
             android:minLines="4" />

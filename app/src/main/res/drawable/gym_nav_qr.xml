@@ -1,0 +1,9 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="6dp" android:insetBottom="6dp" android:insetLeft="8dp" android:insetRight="8dp">
+    <ripple android:color="#26FFFFFF">
+        <item><shape>
+            <solid android:color="@color/gym_peach" />
+            <corners android:radius="20dp" />
+        </shape></item>
+    </ripple>
+</inset>

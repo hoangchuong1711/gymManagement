@@ -4,6 +4,7 @@
     android:layout_marginBottom="10dp"
     android:background="@drawable/home_card"
     android:orientation="vertical"
+    android:foreground="?attr/selectableItemBackground"
     android:padding="16dp">
     <LinearLayout
         android:layout_width="match_parent"
@@ -23,17 +24,18 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="MỚI"
-            android:textColor="@color/account_orange"
+            android:textColor="@color/gym_rust" android:background="@drawable/gym_pill"
+            android:paddingHorizontal="8dp" android:paddingVertical="4dp"
             android:textSize="11sp"
             android:textStyle="bold" />
     </LinearLayout>
     <TextView
         android:id="@+id/announcement_member_meta"
         style="@style/AccountBody"
-        android:layout_marginTop="5dp" />
+        android:layout_marginTop="5dp" android:textColor="@color/gym_muted" android:textSize="12sp" />
     <TextView
         android:id="@+id/announcement_member_body"
         style="@style/AccountBody"
-        android:layout_marginTop="8dp"
-        android:maxLines="3" />
+        android:lineSpacingExtra="2dp" android:ellipsize="end"
+        android:maxLines="2" />
 </LinearLayout>

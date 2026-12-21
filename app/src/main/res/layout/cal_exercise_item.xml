@@ -11,7 +11,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:layout_marginEnd="10dp"
-        android:background="@drawable/library_muscle_background"
+        android:background="@drawable/cal_mint"
         android:gravity="center"
         android:textColor="@color/account_blue"
         android:textSize="9sp"
@@ -30,7 +30,7 @@
         <TextView
             android:id="@+id/cal_exercise_detail"
             style="@style/AccountBody"
-            android:textColor="#7C8CA5"
+            android:textColor="#576478"
             android:textSize="11sp" />
     </LinearLayout>
     <TextView

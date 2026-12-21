@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="top"
+    android:layout_marginBottom="4dp">
+    <TextView android:id="@+id/package_name" style="@style/AccountBody"
+        android:layout_width="0dp" android:layout_weight="1"
+        android:textColor="@color/catalog_text" android:textSize="18sp" android:textStyle="bold" />
+    <TextView android:id="@+id/catalog_featured" style="@style/CatalogLabel"
+        android:layout_width="wrap_content" android:layout_marginStart="8dp"
+        android:background="@drawable/package_flow_orange" android:paddingHorizontal="10dp"
+        android:paddingVertical="5dp" android:text="@string/catalog_featured"
+        android:textColor="@color/catalog_rust" android:visibility="gone" />
+</LinearLayout>

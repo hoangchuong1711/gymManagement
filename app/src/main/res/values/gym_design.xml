@@ -1,0 +1,51 @@
+<resources>
+    <color name="gym_muted">#626B79</color>
+    <color name="gym_peach">#FFE9DE</color>
+    <color name="gym_rust">#B53409</color>
+    <color name="gym_steel">#CCD0D8</color>
+
+    <style name="GymEyebrow" parent="AccountBody">
+        <item name="android:textColor">@color/gym_muted</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="GymLink" parent="AccountBody">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textColor">@color/gym_rust</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+    <style name="GymBackTitle" parent="AccountTitle">
+        <item name="android:drawableStart">@drawable/ic_gym_back</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+    <style name="GymNavText" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">11sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="GymShortcut" parent="AccountTile">
+        <item name="android:textSize">12sp</item>
+        <item name="android:paddingStart">2dp</item>
+        <item name="android:paddingEnd">2dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:drawableTint">@color/account_ink</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:background">@null</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="GymBodySmall" parent="AccountBody">
+        <item name="android:textColor">@color/gym_muted</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+</resources>

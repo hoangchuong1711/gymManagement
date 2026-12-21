@@ -2,9 +2,10 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
-    android:background="@drawable/package_admin_card"
+    android:background="@drawable/admin_overview_card"
     android:gravity="center_vertical"
     android:minHeight="112dp"
+    android:foreground="?attr/selectableItemBackground"
     android:orientation="horizontal"
     android:padding="16dp">
 
@@ -22,7 +23,7 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
             android:textColor="@color/package_admin_type_text"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -31,7 +32,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:textColor="@color/account_ink"
-            android:textSize="17sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
@@ -39,7 +40,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="#8893A0"
+            android:textColor="@color/admin_muted"
             android:textSize="12sp" />
     </LinearLayout>
 
@@ -63,6 +64,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
+            android:background="@drawable/pt_admin_status"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            android:textStyle="bold"
             android:textColor="@color/package_admin_status"
             android:textSize="12sp" />
     </LinearLayout>

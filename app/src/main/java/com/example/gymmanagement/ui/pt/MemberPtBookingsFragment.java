@@ -38,6 +38,7 @@ public final class MemberPtBookingsFragment extends Fragment {
         @Override public void run() {
             if (getView() == null) return;
             sortSections();
+            updateEmptyState();
             refreshHandler.postDelayed(this, 30_000);
         }
     };
@@ -55,8 +56,8 @@ public final class MemberPtBookingsFragment extends Fragment {
         list.setLayoutManager(new LinearLayoutManager(requireContext()));
         activeAdapter = new BookingAdapter(activeBookings);
         expiredAdapter = new BookingAdapter(expiredBookings);
-        activeHeading = new SectionAdapter("Còn hạn", activeBookings);
-        expiredHeading = new SectionAdapter("Hết hạn", expiredBookings);
+        activeHeading = new SectionAdapter("Lịch đã đặt", activeBookings);
+        expiredHeading = new SectionAdapter("Lịch sử", expiredBookings);
         list.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(
                 activeHeading, activeAdapter, expiredHeading, expiredAdapter));
         view.findViewById(R.id.member_pt_bookings_back).setOnClickListener(v ->
@@ -151,7 +152,7 @@ public final class MemberPtBookingsFragment extends Fragment {
         else if (!hasPtPackage && bookings.isEmpty()) notice.setText("Bạn chưa có gói PT nào");
         else if (!hasAvailableSessions && bookings.isEmpty()) notice.setText("Gói PT của bạn đã hết buổi");
         else if (bookings.isEmpty()) notice.setText("Bạn chưa đặt buổi PT nào");
-        else notice.setText("Lịch PT của tôi");
+        else notice.setText(getString(R.string.booking_counts, activeBookings.size(), expiredBookings.size()));
         addButton.setText(hasAvailableSessions ? "+ Đặt buổi PT" : "Mua gói PT");
     }
 
@@ -186,8 +187,11 @@ public final class MemberPtBookingsFragment extends Fragment {
             boolean booked = "BOOKED".equals(status);
             Date endForStatus = endsAt;
             boolean sessionEnded = endForStatus != null && endForStatus.getTime() <= System.currentTimeMillis();
+            boolean cancelled = "CANCELLED".equals(status);
+            row.status.setBackgroundResource(cancelled ? R.drawable.package_flow_orange : R.drawable.package_flow_blue);
+            row.status.setTextColor(requireContext().getColor(cancelled ? R.color.catalog_rust : R.color.catalog_green));
             row.status.setText("COMPLETED".equals(status) ? "Hoàn thành"
-                    : "CANCELLED".equals(status) ? "Đã hủy · hoàn lượt"
+                    : cancelled ? "Đã hủy · hoàn lượt"
                     : sessionEnded ? "Đã qua · mất lượt"
                     : Boolean.TRUE.equals(booking.getBoolean("sessionCharged"))
                     ? "Đã đặt · đã trừ lượt" : "Đã đặt");
@@ -223,7 +227,7 @@ public final class MemberPtBookingsFragment extends Fragment {
             this.title = title;
             this.items = items;
         }
-        @Override public int getItemCount() { return 1; }
+        @Override public int getItemCount() { return items.isEmpty() ? 0 : 1; }
         @NonNull @Override public RecyclerView.ViewHolder onCreateViewHolder(
                 @NonNull ViewGroup parent, int type) {
             return new RecyclerView.ViewHolder(LayoutInflater.from(parent.getContext())

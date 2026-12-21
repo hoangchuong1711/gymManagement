@@ -1,0 +1,13 @@
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/catalog_details"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:gravity="center_vertical"
+    android:paddingHorizontal="16dp"
+    android:layout_marginTop="10dp"
+    android:background="@drawable/catalog_details_background"
+    android:drawableEnd="@drawable/catalog_arrow"
+    android:textColor="@color/account_ink"
+    android:text="@string/catalog_open"
+    android:textStyle="bold" />
