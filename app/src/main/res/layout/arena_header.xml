@@ -9,4 +9,9 @@
             android:textColor="@color/gym_rust" android:textSize="10sp"/>
         <TextView android:id="@+id/arena_title" style="@style/AccountTitle" android:paddingBottom="0dp" android:textSize="22sp" android:text="Đấu trường"/>
     </LinearLayout>
+    <TextView android:id="@+id/arena_role" style="@style/GymLink"
+        android:background="@drawable/arena_peach" android:foreground="?attr/selectableItemBackground"
+        android:paddingStart="12dp" android:paddingEnd="12dp" android:layout_marginStart="4dp"
+        android:drawableEnd="@drawable/ic_arena_swap" android:drawablePadding="6dp"
+        android:text="Hội viên" android:visibility="gone"/>
 </LinearLayout>

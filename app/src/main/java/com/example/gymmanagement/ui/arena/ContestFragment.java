@@ -3,7 +3,6 @@ package com.example.gymmanagement.ui.arena;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
@@ -137,31 +136,20 @@ public final class ContestFragment extends Fragment {
                     : "Thành tích sẽ xuất hiện khi Admin duyệt bài đầu tiên.");
             return;
         }
-        int podiumSize = ranked.size() >= 3 ? 3 : 0;
-        if (podiumSize == 3) {
-            View box = ArenaUi.add(ui.body, R.layout.arena_podium);
-            ArenaUi.label(box, R.id.arena_podium_label, c.finalized ? "KẾT QUẢ CHÍNH THỨC" : "TOP 3   /   " + ranked.size() + " NGƯỜI XẾP HẠNG");
-            LinearLayout podium = box.findViewById(R.id.arena_podium);
-            for (int place : new int[]{2, 1, 3}) {
-                Contest.Entry e = ranked.get(place - 1);
-                int tint = place == 1 ? 0xFFFFC55D : place == 2 ? 0xFFD3DFEF : 0xFFF3A485;
-                View column = ArenaUi.add(podium, R.layout.arena_winner);
-                ArenaUi.initials(column, e.member, tint);
-                ArenaUi.label(column, R.id.arena_winner, e.member);
-                ArenaUi.label(column, R.id.arena_winner_score, c.mode.format(e.score)).setTextColor(tint);
-                TextView block = ArenaUi.label(column, R.id.arena_place, String.valueOf(place));
-                block.setBackgroundTintList(ColorStateList.valueOf(tint));
-                block.setMinHeight(Math.round((80 - 14 * place) * getResources().getDisplayMetrics().density));
-            }
-        }
-        for (int i = podiumSize; i < ranked.size(); i++) {
+        for (int i = 0; i < ranked.size(); i++) {
             Contest.Entry e = ranked.get(i);
             View row = ArenaUi.add(ui.body, R.layout.arena_rank);
             ArenaUi.label(row, R.id.arena_position, String.valueOf(i + 1));
-            ArenaUi.initials(row, e.member, i % 2 == 0 ? 0xFFFFE2D2 : 0xFFC6F3E8);
+            int avatarColor = i % 2 == 0 ? 0xFFFFE2D2 : 0xFFC6F3E8;
+            if (i == 0) {
+                avatarColor = 0xFFFFC55D;
+                row.setBackgroundTintList(ColorStateList.valueOf(0xFFFFF3D5));
+            } else if (e.isMine()) {
+                row.setBackgroundTintList(ColorStateList.valueOf(0xFFFFE9DE));
+            }
+            ArenaUi.initials(row, e.member, avatarColor);
             ArenaUi.label(row, R.id.arena_member, e.member);
             ArenaUi.label(row, R.id.arena_score, c.mode.format(e.score));
-            if (e.isMine()) row.setBackgroundTintList(ColorStateList.valueOf(0xFFFFE9DE));
         }
         for (int i = 0; i < ranked.size(); i++) {
             if (ranked.get(i).isMine()) {
