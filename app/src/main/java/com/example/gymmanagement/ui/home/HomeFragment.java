@@ -145,6 +145,15 @@ public final class HomeFragment extends Fragment {
         UserProfile user = model.session().getValue();
         boolean admin = user != null && user.role == Role.ADMIN;
         View view = inflater.inflate(admin ? R.layout.home_admin : R.layout.home_member, parent, false);
+        if (admin) {
+            ((TextView) view.findViewById(R.id.arena_banner_title)).setText("Quản lý cuộc thi");
+            ((TextView) view.findViewById(R.id.arena_banner_subtitle)).setText("Tạo cuộc thi và duyệt bài");
+        }
+        view.findViewById(R.id.open_arena).setOnClickListener(v -> {
+            Bundle options = new Bundle();
+            options.putBoolean("admin", admin);
+            NavHostFragment.findNavController(this).navigate(R.id.arena_screen, options);
+        });
         if (user != null && !admin) {
             int hour = Calendar.getInstance(GYM_ZONE).get(Calendar.HOUR_OF_DAY);
             String greeting = hour < 12 ? "Chào buổi sáng" : hour < 18 ? "Chào buổi chiều" : "Chào buổi tối";

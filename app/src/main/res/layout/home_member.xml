@@ -109,6 +109,7 @@
             <TextView android:id="@+id/open_history" style="@style/GymShortcut"
                 android:drawableTop="@drawable/ic_account_history" android:text="Lịch sử"/>
         </LinearLayout>
+        <include layout="@layout/arena_banner"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:layout_marginTop="10dp">
             <TextView style="@style/AccountHeading" android:layout_width="0dp" android:layout_weight="1"

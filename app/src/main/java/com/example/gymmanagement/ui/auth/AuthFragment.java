@@ -33,6 +33,14 @@ public final class AuthFragment extends Fragment {
             render(view);
         });
         view.findViewById(R.id.submit).setOnClickListener(v -> submit(view, model));
+        // The preview navigates only to the local fixture, without creating an account session.
+        if ((requireContext().getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            View preview = view.findViewById(R.id.arena_preview);
+            preview.setVisibility(View.VISIBLE);
+            preview.setOnClickListener(v -> androidx.navigation.fragment.NavHostFragment
+                    .findNavController(this).navigate(R.id.arena_screen));
+        }
         model.busy().observe(getViewLifecycleOwner(), busy -> {
             view.findViewById(R.id.progress).setVisibility(busy ? View.VISIBLE : View.GONE);
             view.findViewById(R.id.submit).setEnabled(!busy);

@@ -77,4 +77,12 @@
     <fragment
         android:id="@+id/member_announcements_screen"
         android:name="com.example.gymmanagement.ui.announcements.MemberAnnouncementsFragment" />
+    <fragment android:id="@+id/arena_screen"
+        android:name="com.example.gymmanagement.ui.arena.ArenaFragment" />
+    <fragment android:id="@+id/arena_contest"
+        android:name="com.example.gymmanagement.ui.arena.ContestFragment" />
+    <fragment android:id="@+id/arena_create"
+        android:name="com.example.gymmanagement.ui.arena.ContestFormFragment" />
+    <fragment android:id="@+id/arena_submission"
+        android:name="com.example.gymmanagement.ui.arena.SubmissionFragment" />
 </navigation>

@@ -137,6 +137,14 @@
                 style="@style/AccountSecondary"
                 android:text="@string/account_open_register" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/arena_preview"
+                style="@style/AccountSecondary"
+                android:text="Xem thử Đấu trường"
+                android:visibility="gone"
+                app:icon="@drawable/ic_arena_cup"
+                app:iconGravity="textStart" />
+
             <ProgressBar
                 android:id="@+id/progress"
                 android:layout_width="32dp"
