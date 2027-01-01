@@ -1,0 +1,41 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/account_background">
+    <include layout="@layout/arena_header"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="none" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+            <TextView android:id="@+id/arena_summary" style="@style/AccountHeading" android:paddingTop="6dp" android:paddingBottom="0dp"/>
+            <TextView android:id="@+id/arena_identity" style="@style/ArenaSubtitle" android:layout_marginBottom="14dp"/>
+            <TextView android:id="@+id/arena_preview_text"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/home_membership_background"
+                android:gravity="center" android:padding="18dp"
+                android:textColor="#FFB186" android:textStyle="bold" android:textSize="15sp"
+                android:text="Minh chứng mẫu"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/arena_choose" style="@style/AccountSecondary"
+                android:text="Chọn video từ thiết bị"/>
+            <TextView android:id="@+id/arena_proof_note" style="@style/ArenaSubtitle"
+                android:text="Bạn có thể thử nộp bài mà không cần chọn video. Video đã chọn chỉ phát trên máy."/>
+            <LinearLayout style="@style/ArenaSection">
+                <TextView android:id="@+id/arena_score_label" style="@style/ArenaName" android:labelFor="@id/arena_result"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="10dp">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/arena_less" style="@style/AccountSecondary"
+                        android:layout_width="58dp" android:textSize="22sp" android:contentDescription="Giảm thành tích"
+                        android:padding="0dp" android:text="−"/>
+                    <EditText android:id="@+id/arena_result" style="@style/ArenaField" android:layout_width="0dp" android:layout_weight="1"
+                        android:textSize="20sp" android:textStyle="bold" android:gravity="center" android:inputType="number"
+                        android:selectAllOnFocus="true" android:maxLength="8"/>
+                    <com.google.android.material.button.MaterialButton android:id="@+id/arena_more" style="@style/AccountSecondary"
+                        android:layout_width="58dp" android:textSize="22sp" android:contentDescription="Tăng thành tích"
+                        android:padding="0dp" android:text="+"/>
+                </LinearLayout>
+                <TextView android:id="@+id/arena_comment_label" style="@style/PackageFormLabel" android:labelFor="@id/arena_comment" android:text="Ghi chú"/>
+                <EditText android:id="@+id/arena_comment" style="@style/ArenaField" android:inputType="textMultiLine|textCapSentences"
+                    android:gravity="top" android:minLines="2" android:hint="Không bắt buộc" android:maxLength="250"/>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/arena_send" style="@style/AccountButton"
+                android:layout_marginTop="14dp" android:text="Gửi bài dự thi"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/arena_reject" style="@style/AccountSecondary"
+                android:textColor="@color/account_red" android:text="Từ chối bài thi" android:visibility="gone"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

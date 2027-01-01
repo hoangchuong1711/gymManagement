@@ -38,6 +38,7 @@ public final class MemberPackagesFragment extends Fragment {
     private long membershipExpiryMillis;
     private boolean membershipLoaded, entitlementLoaded;
     private final Map<String, Long> remainingPtSessions = new HashMap<>();
+    private final Map<String, Long> ptExpiries = new HashMap<>();
 
     public MemberPackagesFragment() { super(R.layout.member_packages); }
 
@@ -87,7 +88,10 @@ public final class MemberPackagesFragment extends Fragment {
                     if (getView() == null) return;
                     entitlementLoaded = error == null;
                     remainingPtSessions.clear();
+                    ptExpiries.clear();
                     if (result != null) for (DocumentSnapshot entitlement : result.getDocuments()) {
+                        Timestamp expiry = entitlement.getTimestamp("expiresAt");
+                        if (expiry != null) ptExpiries.put(entitlement.getId(), expiry.toDate().getTime());
                         Long total = entitlement.getLong("totalSessions");
                         Long used = entitlement.getLong("usedSessions");
                         Long reserved = entitlement.getLong("reservedSessions");
@@ -153,7 +157,18 @@ public final class MemberPackagesFragment extends Fragment {
             if (!entitlementLoaded) states.add("Đang kiểm tra buổi PT");
             else {
                 long sessions = remainingPtSessions.getOrDefault(purchase.getId(), 0L);
-                states.add(sessions > 0 ? "Còn " + sessions + " buổi PT" : "Đã dùng hết buổi PT");
+                Long expiry = ptExpiries.get(purchase.getId());
+                if (expiry != null && expiry <= System.currentTimeMillis()) {
+                    states.add("Gói PT đã hết hạn · " + sessions + " buổi chưa dùng hết hiệu lực");
+                } else {
+                    states.add(sessions > 0 ? "Còn " + sessions + " buổi PT" : "Đã dùng hết buổi PT");
+                    if (expiry != null) {
+                        java.text.SimpleDateFormat date = new java.text.SimpleDateFormat("dd/MM/yyyy",
+                                Locale.forLanguageTag("vi-VN"));
+                        date.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                        states.add("Hạn PT " + date.format(new java.util.Date(expiry)));
+                    }
+                }
             }
         }
         return String.join(" · ", states);

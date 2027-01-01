@@ -46,19 +46,27 @@ public final class ProfileFragment extends Fragment {
         TextView edit = view.findViewById(R.id.edit);
         editor.setVisibility(View.GONE);
         showCalendar(view, null);
+        view.findViewById(R.id.profile_membership_section).setOnClickListener(v ->
+                ((com.example.gymmanagement.MainActivity) requireActivity()).openMemberPackages());
 
         model.session().observe(getViewLifecycleOwner(), user -> {
             if (user == null) return;
-            ((TextView) view.findViewById(R.id.identity)).setText(user.name);
-            ((TextView) view.findViewById(R.id.profile_avatar)).setText(initials(user.name));
+            String displayName = user.name == null ? "" : user.name.trim();
+            if (displayName.isEmpty() || displayName.equals(user.email)) {
+                displayName = user.role == Role.ADMIN ? "GYMCLT Admin" : "Hội viên GYMCLT";
+            }
+            ((TextView) view.findViewById(R.id.identity)).setText(displayName);
+            ((TextView) view.findViewById(R.id.profile_avatar)).setText(initials(displayName));
             ((TextView) view.findViewById(R.id.profile_member_id))
-                    .setText("Mã hội viên · " + user.id.substring(0, Math.min(8, user.id.length())));
+                    .setText(user.role == Role.ADMIN ? "Quản trị viên" :
+                            "Mã hội viên · " + user.id.substring(0, Math.min(8, user.id.length())));
             ((TextView) view.findViewById(R.id.profile_account_status))
                     .setText(user.locked ? "Tài khoản bị khóa" : "Đang hoạt động");
             view.findViewById(R.id.profile_account_status).setSelected(user.locked);
             ((TextView) view.findViewById(R.id.contact))
                     .setText(user.email);
-            ((TextView) view.findViewById(R.id.profile_phone_value)).setText(user.phone);
+            ((TextView) view.findViewById(R.id.profile_phone_value))
+                    .setText(user.phone == null || user.phone.trim().isEmpty() ? "Chưa cập nhật" : user.phone);
             boolean member = user.role == Role.MEMBER;
             view.findViewById(R.id.profile_membership_section)
                     .setVisibility(member ? View.VISIBLE : View.GONE);
@@ -87,6 +95,10 @@ public final class ProfileFragment extends Fragment {
                 phone.setText(user.phone);
                 editor.setVisibility(View.VISIBLE);
                 edit.setText("Lưu thay đổi");
+                name.requestFocus();
+                view.post(() -> {
+                    if (getView() == view) ((android.widget.ScrollView) view).smoothScrollTo(0, editor.getTop());
+                });
             } else if (ContactFields.validContact(name, phone)) {
                 model.save(name.getText().toString().trim(), phone.getText().toString().trim());
             }
@@ -190,23 +202,34 @@ public final class ProfileFragment extends Fragment {
         int year = today.get(Calendar.YEAR);
         int todayOfMonth = today.get(Calendar.DAY_OF_MONTH);
         int count = today.getActualMaximum(Calendar.DAY_OF_MONTH);
+        today.set(Calendar.DAY_OF_MONTH, 1);
+        int offset = (today.get(Calendar.DAY_OF_WEEK) + 5) % 7;
         ((TextView) view.findViewById(R.id.profile_checked_count)).setText(
                 checkedDays == null ? "" : checkedDays.size() + " ngày đã tập");
         ((TextView) view.findViewById(R.id.profile_progress_month))
                 .setText("Tháng " + month + "/" + year);
         GridView grid = view.findViewById(R.id.profile_calendar);
+        // Use full weeks so the month always starts under its actual weekday.
+        int weeks = (count + offset + 6) / 7;
+        grid.getLayoutParams().height = weeks * getResources().getDimensionPixelSize(R.dimen.profile_day_height)
+                + (weeks - 1) * grid.getVerticalSpacing();
         grid.setAdapter(new BaseAdapter() {
-            public int getCount() { return count; }
-            public Object getItem(int position) { return position + 1; }
+            public int getCount() { return count + offset; }
+            public Object getItem(int position) { return position < offset ? null : position + 1 - offset; }
             public long getItemId(int position) { return position + 1; }
             public View getView(int position, View convertView, ViewGroup parent) {
                 View dayView = convertView == null
                         ? getLayoutInflater().inflate(R.layout.item_profile_day, parent, false) : convertView;
                 TextView day = dayView.findViewById(R.id.profile_day_label);
                 View marker = dayView.findViewById(R.id.profile_day_today_marker);
-                day.setText(String.format(Locale.ROOT, "%02d", position + 1));
-                boolean checkedIn = checkedDays != null && checkedDays.contains(position + 1);
-                boolean isToday = position + 1 == todayOfMonth;
+                int dayNumber = position + 1 - offset;
+                dayView.setVisibility(dayNumber < 1 ? View.INVISIBLE : View.VISIBLE);
+                if (dayNumber < 1) return dayView;
+                day.setText(String.valueOf(dayNumber));
+                boolean checkedIn = checkedDays != null && checkedDays.contains(dayNumber);
+                boolean isToday = dayNumber == todayOfMonth;
+                day.setContentDescription(dayNumber + "/" + month + (checkedIn ? ", đã tập" : "")
+                        + (isToday ? ", hôm nay" : ""));
                 day.setBackgroundResource(checkedIn ? R.drawable.profile_day_checked : R.drawable.profile_day_empty);
                 day.setTextColor(requireContext().getColor(checkedIn
                         ? R.color.account_white : isToday ? R.color.account_blue : R.color.account_ink));

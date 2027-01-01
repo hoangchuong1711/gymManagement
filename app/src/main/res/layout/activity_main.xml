@@ -20,7 +20,14 @@
         android:id="@+id/account_navigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@color/account_white"
         app:itemHorizontalTranslationEnabled="false"
+        app:itemPaddingTop="11dp"
+        app:itemPaddingBottom="10dp"
+        app:itemTextAppearanceActive="@style/GymNavText"
+        app:itemTextAppearanceInactive="@style/GymNavText"
+        app:backgroundTint="@color/account_white"
+        app:elevation="0dp"
         app:labelVisibilityMode="labeled"
         android:visibility="gone" />
 </LinearLayout>

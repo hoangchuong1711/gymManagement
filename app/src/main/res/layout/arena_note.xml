@@ -1,0 +1,7 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/ArenaSection">
+    <TextView android:id="@+id/arena_note_title" style="@style/ArenaName" android:textSize="16sp"/>
+    <TextView android:id="@+id/arena_note_body" style="@style/ArenaSubtitle"/>
+    <TextView android:id="@+id/arena_note_action" style="@style/GymLink" android:drawableEnd="@drawable/ic_gym_forward"
+        android:drawablePadding="5dp" android:visibility="gone"/>
+</LinearLayout>

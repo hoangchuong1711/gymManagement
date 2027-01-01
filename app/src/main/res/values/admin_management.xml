@@ -1,0 +1,51 @@
+<resources>
+    <color name="admin_muted">#586170</color>
+    <color name="admin_accent">#B53D0B</color>
+    <color name="admin_success">#006D57</color>
+    <style name="AdminScreenTitle" parent="PackageFormTitle">
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:drawableStart">@drawable/admin_back_icon</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+    </style>
+    <style name="AdminIntro" parent="AccountBody">
+        <item name="android:textColor">@color/admin_muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+    <style name="AdminInput" parent="PackageFormInput">
+        <item name="android:background">@drawable/admin_field</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:textColor">@color/account_ink</item>
+        <item name="android:textColorHint">#677181</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="AdminSearch" parent="AdminInput">
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:drawableStart">@drawable/admin_search_icon</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:inputType">text</item>
+        <item name="android:imeOptions">actionDone</item>
+        <item name="android:singleLine">true</item>
+    </style>
+    <style name="AdminChip" parent="PackageFilter">
+        <item name="chipBackgroundColor">@color/admin_filter_fill</item>
+        <item name="android:textColor">@color/admin_filter_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="chipCornerRadius">18dp</item>
+        <item name="chipMinHeight">36dp</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="chipStartPadding">4dp</item>
+        <item name="chipEndPadding">4dp</item>
+    </style>
+    <style name="AdminFilterTab" parent="AdminChip">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAlignment">center</item>
+        <item name="textStartPadding">2dp</item>
+        <item name="textEndPadding">2dp</item>
+    </style>
+</resources>

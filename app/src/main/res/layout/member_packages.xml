@@ -1,21 +1,43 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/account_background"
     android:orientation="vertical"
-    android:padding="20dp">
+    android:paddingHorizontal="20dp"
+    android:paddingTop="12dp">
+
     <TextView
         android:id="@+id/member_packages_back"
-        style="@style/PackageFormTitle"
-        android:text="‹  Gói tập của tôi" />
+        style="@style/GymBackTitle"
+        android:gravity="center_vertical"
+        android:minHeight="48dp"
+        android:text="@string/member_packages_heading" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:text="@string/member_packages_subtitle"
+        android:textColor="@color/catalog_secondary"
+        android:textSize="13sp" />
+
     <TextView
         android:id="@+id/member_packages_notice"
         style="@style/AccountBody"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="16dp"
+        android:accessibilityLiveRegion="polite"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        tools:text="Các gói bạn đã mua · 3" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/member_packages_list"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="6dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="20dp"
+        tools:listitem="@layout/member_package_item" />
 </LinearLayout>

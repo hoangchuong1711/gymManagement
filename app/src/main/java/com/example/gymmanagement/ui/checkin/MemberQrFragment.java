@@ -33,6 +33,7 @@ public final class MemberQrFragment extends Fragment {
     private final QrCheckInRepository repository = new QrCheckInRepository();
     private TextView name, membership, status;
     private ImageView image;
+    private android.widget.ProgressBar timer;
     private float originalBrightness = Float.NaN;
     private int issueGeneration;
     private long expiresAtMillis;
@@ -48,6 +49,7 @@ public final class MemberQrFragment extends Fragment {
                 return;
             }
             long seconds = (remaining + 999L) / 1_000L;
+            timer.setProgress((int) seconds, true);
             status.setText("Mã hết hạn sau " + String.format(Locale.ROOT, "%02d:%02d",
                     seconds / 60, seconds % 60));
             handler.postDelayed(this, COUNTDOWN_INTERVAL_MS);
@@ -126,6 +128,7 @@ public final class MemberQrFragment extends Fragment {
         membership = view.findViewById(R.id.member_qr_membership);
         status = view.findViewById(R.id.member_qr_status);
         image = view.findViewById(R.id.member_qr_image);
+        timer = view.findViewById(R.id.member_qr_timer);
         view.findViewById(R.id.member_qr_back).setOnClickListener(v -> returnToMemberHome());
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
@@ -143,6 +146,7 @@ public final class MemberQrFragment extends Fragment {
         issuing = false;
         expiresAtMillis = 0;
         image = null;
+        timer = null;
         name = null;
         membership = null;
         status = null;
@@ -175,11 +179,17 @@ public final class MemberQrFragment extends Fragment {
         if (!isAdded() || issuing) return;
         handler.removeCallbacks(countdown);
         issuing = true;
+        image.setImageDrawable(null);
+        timer.setIndeterminate(true);
+        requireView().findViewById(R.id.member_qr_refresh).setEnabled(false);
         int generation = ++issueGeneration;
         status.setText("Đang tạo mã QR...");
         repository.issueToken().addOnCompleteListener(task -> {
             if (generation == issueGeneration) issuing = false;
             if (generation != issueGeneration || !isAdded() || getView() == null) return;
+            timer.setIndeterminate(false);
+            timer.setProgress(0);
+            requireView().findViewById(R.id.member_qr_refresh).setEnabled(true);
             if (!task.isSuccessful()) {
                 expiresAtMillis = 0;
                 handler.removeCallbacks(countdown);
@@ -206,7 +216,10 @@ public final class MemberQrFragment extends Fragment {
             try {
                 image.setImageBitmap(makeQr(QrCheckInRepository.qrValue(uid, info.token)));
                 handler.removeCallbacks(countdown);
-                handler.post(countdown);
+                int seconds = (int) Math.max(1, (expiresAtMillis - System.currentTimeMillis() + 999L) / 1_000L);
+                timer.setMax(seconds);
+                timer.setProgress(seconds);
+                if (isResumed()) handler.post(countdown);
             } catch (Exception e) {
                 status.setText("Không hiển thị được mã QR");
                 Toast.makeText(requireContext(), "Không tạo được hình QR", Toast.LENGTH_SHORT).show();

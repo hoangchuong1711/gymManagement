@@ -8,15 +8,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="20dp">
+        android:padding="18dp">
 
         <TextView
             style="@style/AccountTitle"
             android:text="@string/account_profile" />
 
-        <TextView
-            style="@style/AccountBody"
-            android:text="Thông tin hội viên và tiến độ tập luyện" />
+
         <TextView
             android:id="@+id/profile_data_state"
             style="@style/AccountBody"
@@ -27,7 +25,7 @@
             android:layout_height="wrap_content"
             android:padding="8dp"
             android:text="Thử tải lại"
-            android:textColor="@color/account_blue"
+            android:textColor="@color/gym_rust"
             android:textStyle="bold"
             android:visibility="gone" />
 
@@ -35,19 +33,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/home_card"
+            android:background="@drawable/gym_pass"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="16dp">
 
             <TextView
                 android:id="@+id/profile_avatar"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="60dp"
+                android:layout_height="60dp" android:textSize="20sp"
                 android:background="@drawable/profile_avatar_background"
                 android:gravity="center"
                 android:text="HV"
-                android:textColor="@color/account_blue"
+                android:textColor="@color/gym_rust"
                 android:textStyle="bold" />
 
             <LinearLayout
@@ -61,11 +59,12 @@
                     android:id="@+id/identity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/account_ink"
+                    android:textColor="@color/account_white"
                     android:textSize="18sp"
                     android:textStyle="bold" />
                 <TextView
                     android:id="@+id/profile_member_id"
+                    android:textColor="@color/gym_steel" android:layout_marginTop="4dp" android:textSize="12sp"
                     style="@style/AccountBody" />
                 <TextView
                     android:id="@+id/profile_account_status"
@@ -82,49 +81,20 @@
         </LinearLayout>
 
         <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/home_card"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <TextView
-                style="@style/PackageFormLabel"
-                android:text="THÔNG TIN CÁ NHÂN" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:paddingVertical="8dp">
-                <TextView style="@style/AccountBody" android:layout_width="wrap_content" android:text="Email" android:textColor="#718096" />
-                <TextView android:id="@+id/contact" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" android:textStyle="bold" />
-            </LinearLayout>
-            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" />
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:paddingTop="12dp">
-                <TextView style="@style/AccountBody" android:layout_width="wrap_content" android:text="Số điện thoại" android:textColor="#718096" />
-                <TextView android:id="@+id/profile_phone_value" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
             android:id="@+id/profile_membership_section"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/profile_membership_card"
+            android:background="@drawable/home_card"
+            android:foreground="?attr/selectableItemBackground"
             android:orientation="vertical"
             android:padding="16dp">
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="GÓI ĐANG ĐĂNG KÝ"
-                android:textColor="@color/account_white"
+                android:text="GÓI TẬP CỦA TÔI" android:letterSpacing="0.06" android:textStyle="bold"
+                android:textColor="@color/account_ink"
                 android:textSize="12sp" />
             <LinearLayout
                 android:layout_width="match_parent"
@@ -137,7 +107,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="@color/account_white"
+                    android:textColor="@color/account_ink"
                     android:textSize="18sp"
                     android:textStyle="bold" />
                 <TextView
@@ -145,7 +115,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/profile_remaining_badge"
+                    android:background="@drawable/gym_teal_tile"
                     android:paddingHorizontal="14dp"
                     android:paddingVertical="7dp"
                     android:gravity="center"
@@ -159,7 +129,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
-                android:textColor="@color/account_white" />
+                android:textColor="@color/account_ink" />
             <ProgressBar
                 android:id="@+id/profile_membership_progress"
                 style="?android:attr/progressBarStyleHorizontal"
@@ -168,8 +138,8 @@
                 android:layout_marginTop="12dp"
                 android:max="100"
                 android:progressDrawable="@drawable/home_membership_progress"
-                android:progressBackgroundTint="#475569"
-                android:progressTint="@color/account_blue" />
+                android:progressBackgroundTint="#E3E6EB"
+                android:progressTint="@color/account_orange" />
         </LinearLayout>
 
         <LinearLayout
@@ -186,13 +156,23 @@
                 android:paddingTop="0dp"
                 android:text="Tiến độ tập luyện" />
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                <TextView android:id="@+id/profile_progress_month" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:textSize="12sp" android:textColor="#718096" />
-                <TextView android:id="@+id/profile_checked_count" style="@style/AccountBody" android:layout_width="wrap_content" android:textSize="12sp" android:textColor="@color/account_orange" android:textStyle="bold" />
+                <TextView android:id="@+id/profile_progress_month" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:textSize="12sp" android:textColor="@color/gym_muted" />
+                <TextView android:id="@+id/profile_checked_count" style="@style/AccountBody" android:layout_width="wrap_content" android:textSize="12sp" android:textColor="@color/gym_rust" android:textStyle="bold" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:layout_marginBottom="6dp">
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T2"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T3"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T4"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T5"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T6"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="T7"/>
+                <TextView style="@style/GymEyebrow" android:layout_width="0dp" android:layout_weight="1" android:gravity="center" android:text="CN"/>
             </LinearLayout>
             <GridView
                 android:id="@+id/profile_calendar"
                 android:layout_width="match_parent"
-                android:layout_height="190dp"
+                android:layout_height="wrap_content"
                 android:numColumns="7"
                 android:horizontalSpacing="6dp"
                 android:verticalSpacing="6dp"
@@ -203,9 +183,39 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="8dp">
                 <View android:layout_width="10dp" android:layout_height="10dp" android:background="@drawable/profile_day_checked" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Đã tập" android:textSize="11sp" android:textColor="#718096" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Đã tập" android:textSize="11sp" android:textColor="@color/gym_muted" />
                 <View android:layout_width="10dp" android:layout_height="10dp" android:layout_marginStart="28dp" android:background="@drawable/profile_day_empty" />
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Chưa tập" android:textSize="11sp" android:textColor="#718096" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Chưa tập" android:textSize="11sp" android:textColor="@color/gym_muted" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/home_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/PackageFormLabel"
+                android:layout_marginTop="0dp" android:text="THÔNG TIN LIÊN HỆ" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingVertical="8dp">
+                <TextView style="@style/AccountBody" android:layout_width="wrap_content" android:text="Email" android:textColor="@color/gym_muted" />
+                <TextView android:id="@+id/contact" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" android:textStyle="bold" />
+            </LinearLayout>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E2E8F0" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:paddingTop="12dp">
+                <TextView style="@style/AccountBody" android:layout_width="wrap_content" android:text="Số điện thoại" android:textColor="@color/gym_muted" />
+                <TextView android:id="@+id/profile_phone_value" style="@style/AccountBody" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
 
@@ -216,6 +226,7 @@
             android:layout_marginTop="12dp"
             android:orientation="vertical">
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/AccountInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/account_name">
@@ -227,6 +238,7 @@
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
             <com.google.android.material.textfield.TextInputLayout
+                style="@style/AccountInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="@string/account_phone">
@@ -240,11 +252,11 @@
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/edit"
+            android:id="@+id/edit" android:layout_marginTop="14dp"
             style="@style/AccountButton"
             android:text="@string/account_edit_profile" />
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/logout"
+            android:id="@+id/logout" android:textColor="@color/account_red"
             style="@style/AccountSecondary"
             android:text="@string/account_sign_out" />
     </LinearLayout>

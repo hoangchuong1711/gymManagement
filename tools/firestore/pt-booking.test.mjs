@@ -5,7 +5,9 @@ import { randomBytes } from 'node:crypto';
 
 const project = 'demo-gym-pt-fixes';
 const root = `projects/${project}/databases/(default)/documents`;
-const endpoint = `http://127.0.0.1:8085/v1/${root}`;
+const port = process.env.GYM_TEST_FIRESTORE_PORT || '8085';
+assert.match(port, /^\d{4,5}$/);
+const endpoint = `http://127.0.0.1:${port}/v1/${root}`;
 const run = randomBytes(4).toString('hex');
 const member = `member_${run}`, other = `other_${run}`;
 const trainer = `trainer_${run}`, secondTrainer = `second_${run}`;
@@ -188,4 +190,63 @@ late[0].update.fields.status = value('CANCELLED');
 const lateCancel = [late[0], { delete: late[1].update.name }, { delete: late[2].update.name },
     cancel(invalidMember, invalidPt, finalId)[3]];
 await expect('cannot cancel within 24 hours', false, invalidMember, lateCancel);
+// New PT purchases have immutable expiry; historical entitlements above stay usable.
+const expiryMember = `expiry_${run}`, expiryPt = `expiryTrainer_${run}`;
+const expires = new Date(start.getTime() + 90 * 60000);
+await expect('seed expiring entitlement', true, 'owner', [
+    write(`users/${expiryMember}`, { role: 'MEMBER', locked: false }),
+    write(`trainers/${expiryPt}`, { name: expiryPt, active: true }),
+    write(`ptEntitlements/${entitlement(expiryMember)}`, { ...baseEntitlement(expiryMember), expiresAt: expires })
+]);
+const expiryId = bookingId();
+const expiryReservation = reserve(expiryMember, expiryPt, expiryId);
+expiryReservation[3].update.fields.expiresAt = value(expires);
+const forged = structuredClone(expiryReservation);
+forged[3].update.fields.expiresAt = value(new Date(expires.getTime() + 86400000));
+await expect('member cannot extend entitlement expiry', false, expiryMember, forged);
+const removedExpiry = structuredClone(expiryReservation);
+delete removedExpiry[3].update.fields.expiresAt;
+await expect('member cannot remove entitlement expiry', false, expiryMember, removedExpiry);
+await expect('seed too-short validity', true, 'owner', [
+    write(`ptEntitlements/${entitlement(expiryMember)}`, { ...baseEntitlement(expiryMember), expiresAt: new Date(expires.getTime() - 1) })
+]);
+const beyondExpiry = structuredClone(expiryReservation);
+beyondExpiry[3].update.fields.expiresAt = value(new Date(expires.getTime() - 1));
+await expect('reject session finishing after expiry', false, expiryMember, beyondExpiry);
+await expect('restore exact expiry', true, 'owner', [
+    write(`ptEntitlements/${entitlement(expiryMember)}`, { ...baseEntitlement(expiryMember), expiresAt: expires })
+]);
+await expect('accept session finishing exactly at expiry', true, expiryMember, expiryReservation);
+const refundExpiry = cancel(expiryMember, expiryPt, expiryId);
+refundExpiry[3].update.fields.expiresAt = value(expires);
+await expect('refund preserves expiry', true, expiryMember, refundExpiry);
+
+for (const type of ['PT', 'COMBO']) {
+    const uid = `purchase_${type}_${run}`, pkg = `pkg_${type}_${run}`;
+    const requestId = '12345678-1234-1234-1234-123456789012';
+    const id = uid + '_' + requestId;
+    const now = new Date();
+    const oldExpiry = new Date(now.getTime() + 10 * 86400000);
+    const end = new Date((type === 'COMBO' ? oldExpiry : now).getTime() + 30 * 86400000);
+    await expect(`seed ${type} purchase`, true, 'owner', [
+        write(`users/${uid}`, { role: 'MEMBER', locked: false }),
+        write(`packages/${pkg}`, { name: pkg, type, priceVnd: 100000, durationDays: 30, ptSessions: 8, active: true }),
+        write(`memberships/${uid}`, { memberId: uid, expiresAt: oldExpiry })
+    ]);
+    const purchase = write(`purchases/${id}`, { memberId: uid, requestId, packageId: pkg,
+        packageName: pkg, type, priceVnd: 100000, durationDays: 30, ptSessions: 8, purchasedAt: now });
+    const benefit = write(`ptEntitlements/${id}`, { memberId: uid, purchaseId: id,
+        totalSessions: 8, usedSessions: 0, reservedSessions: 0, expiresAt: end });
+    const writes = [purchase, benefit];
+    if (type === 'COMBO') writes.push(write(`memberships/${uid}`, {
+        memberId: uid, packageId: pkg, packageName: pkg, expiresAt: end, updatedAt: now, lastPurchaseId: id
+    }));
+    const missing = structuredClone(writes);
+    delete missing[1].update.fields.expiresAt;
+    await expect(`${type} purchase requires expiry`, false, uid, missing);
+    const wrong = structuredClone(writes);
+    wrong[1].update.fields.expiresAt = value(new Date(end.getTime() + 86400000));
+    await expect(`${type} rejects incorrect expiry`, false, uid, wrong);
+    await expect(`${type} purchase sets correct expiry`, true, uid, writes);
+}
 console.log(`${passed} checks passed; all data remained in demo emulator.`);

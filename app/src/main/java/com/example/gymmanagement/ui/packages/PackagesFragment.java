@@ -24,7 +24,7 @@ public final class PackagesFragment extends Fragment {
     private String search = "";
     private TextView notice;
     private int memberFilter;
-    private GridLayoutManager catalogLayout;
+
 
     @Override public View onCreateView(LayoutInflater inflater, ViewGroup parent, Bundle state) {
         var profile = new ViewModelProvider(requireActivity()).get(AccountViewModel.class).session().getValue();
@@ -36,7 +36,7 @@ public final class PackagesFragment extends Fragment {
         }
         View page = inflater.inflate(admin ? R.layout.package_admin_list : R.layout.package_list, parent, false);
         ((TextView) page.findViewById(R.id.package_list_title))
-                .setText(admin ? "‹  Quản lý gói tập" : "Gói tập");
+                .setText(admin ? "Quản lý gói tập" : "Gói tập");
         if (admin) page.findViewById(R.id.package_list_title).setOnClickListener(v ->
                 ((com.example.gymmanagement.MainActivity) requireActivity()).openAdminHome());
         page.findViewById(R.id.package_admin_controls)
@@ -45,8 +45,9 @@ public final class PackagesFragment extends Fragment {
                 .setVisibility(admin ? View.VISIBLE : View.GONE);
         notice = page.findViewById(R.id.package_notice);
         RecyclerView list = page.findViewById(R.id.package_list);
-        catalogLayout = new GridLayoutManager(requireContext(), !admin && memberFilter == 1 ? 2 : 1);
-        list.setLayoutManager(catalogLayout);
+        // Leave room for long Vietnamese package names and prices on phones.
+        int columns = !admin && getResources().getConfiguration().screenWidthDp >= 640 ? 2 : 1;
+        list.setLayoutManager(new GridLayoutManager(requireContext(), columns));
         list.setAdapter(adapter);
         if (!admin) {
             page.findViewById(R.id.package_member_controls).setVisibility(View.VISIBLE);
@@ -59,8 +60,8 @@ public final class PackagesFragment extends Fragment {
                     for (int j = 0; j < memberIds.length; j++) {
                         ((com.google.android.material.button.MaterialButton) page.findViewById(memberIds[j])).setChecked(j == selected);
                     }
-                    catalogLayout.setSpanCount(selected == 1 ? 2 : 1);
                     applyFilter();
+                    list.scrollToPosition(0);
                 });
             }
         }
@@ -133,7 +134,8 @@ public final class PackagesFragment extends Fragment {
         }
         if (!admin) rows.sort(Comparator.comparing((DocumentSnapshot d) -> !Boolean.TRUE.equals(d.getBoolean("featured")))
                 .thenComparing(d -> d.getString("name"), Comparator.nullsLast(String::compareToIgnoreCase)));
-        notice.setText(rows.isEmpty() ? "Không có gói phù hợp" : admin ? rows.size() + " gói tập"
+        notice.setText(rows.isEmpty() ? (admin ? "Không có gói phù hợp" : getString(R.string.catalog_no_results))
+                : admin ? rows.size() + " gói tập"
                 : new String[]{"GÓI PHÒNG GYM", "GÓI PT · 90 PHÚT/BUỔI", "GÓI COMBO · GYM + PT"}[memberFilter]);
         adapter.notifyDataSetChanged();
     }
@@ -190,7 +192,7 @@ public final class PackagesFragment extends Fragment {
         String type = d.getString("type");
         Long days = d.getLong("durationDays");
         Long sessions = d.getLong("ptSessions");
-        String time = "PT".equals(type) ? "" : (days == null ? 0 : days) + " ngày";
+        String time = days == null || days <= 0 ? "Chưa có thời hạn" : days + " ngày";
         String visits = "GYM".equals(type) ? "" : (sessions == null ? 0 : sessions) + " buổi PT";
         return time.isEmpty() ? visits : visits.isEmpty() ? time : time + " · " + visits;
     }

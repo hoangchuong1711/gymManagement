@@ -72,7 +72,11 @@ final class AnnouncementAdapter extends RecyclerView.Adapter<AnnouncementAdapter
                     : "MAINTENANCE".equals(type) ? "Bảo trì"
                     : "HOURS".equals(type) ? "Đổi giờ"
                     : "OFFER".equals(type) ? "Ưu đãi" : "Khác");
-            category.setSelected("MAINTENANCE".equals(type));
+            int icon = "CLOSED".equals(type) ? R.drawable.ic_account_calendar
+                    : "MAINTENANCE".equals(type) ? R.drawable.ic_gym_weight
+                    : "HOURS".equals(type) ? R.drawable.ic_account_history
+                    : "OFFER".equals(type) ? R.drawable.ic_account_package : R.drawable.ic_notification_bell;
+            category.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
             if (created != null) {
                 java.text.SimpleDateFormat format = new java.text.SimpleDateFormat(
                         "dd/MM/yyyy · HH:mm", java.util.Locale.forLanguageTag("vi-VN"));

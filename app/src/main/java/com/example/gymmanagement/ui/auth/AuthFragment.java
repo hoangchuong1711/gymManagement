@@ -26,9 +26,21 @@ public final class AuthFragment extends Fragment {
         NameFormat.capitalizeOnBlur(nameField);
         view.findViewById(R.id.switch_mode).setOnClickListener(v -> {
             registering = !registering;
+            for (int id : new int[]{R.id.name, R.id.phone, R.id.email, R.id.password, R.id.repeat_password}) {
+                ((EditText) view.findViewById(id)).setError(null);
+            }
+            ((EditText) view.findViewById(R.id.repeat_password)).setText("");
             render(view);
         });
         view.findViewById(R.id.submit).setOnClickListener(v -> submit(view, model));
+        // The preview navigates only to the local fixture, without creating an account session.
+        if ((requireContext().getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            View preview = view.findViewById(R.id.arena_preview);
+            preview.setVisibility(View.VISIBLE);
+            preview.setOnClickListener(v -> androidx.navigation.fragment.NavHostFragment
+                    .findNavController(this).navigate(R.id.arena_screen));
+        }
         model.busy().observe(getViewLifecycleOwner(), busy -> {
             view.findViewById(R.id.progress).setVisibility(busy ? View.VISIBLE : View.GONE);
             view.findViewById(R.id.submit).setEnabled(!busy);
@@ -58,10 +70,12 @@ public final class AuthFragment extends Fragment {
         String address = email.getText().toString().trim();
         String secret = password.getText().toString();
         if (!Patterns.EMAIL_ADDRESS.matcher(address).matches()) {
+            email.requestFocus();
             email.setError("Nhập email hợp lệ");
             return;
         }
         if (secret.isEmpty() || (registering && secret.length() < 6)) {
+            password.requestFocus();
             password.setError(registering ? "Cần ít nhất 6 ký tự" : "Nhập mật khẩu");
             return;
         }
@@ -71,6 +85,7 @@ public final class AuthFragment extends Fragment {
         }
         EditText repeat = view.findViewById(R.id.repeat_password);
         if (!secret.contentEquals(repeat.getText())) {
+            repeat.requestFocus();
             repeat.setError("Mật khẩu chưa khớp");
             return;
         }

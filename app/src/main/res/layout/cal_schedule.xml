@@ -1,0 +1,98 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:paddingHorizontal="16dp"
+    android:paddingTop="12dp" android:background="@color/account_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:gravity="center_vertical">
+        <TextView android:id="@+id/schedule_back" style="@style/CalPageTitle"
+            android:layout_width="0dp" android:layout_weight="1" android:text="Lịch tập" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/cal_new_plan"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp" android:paddingHorizontal="16dp"
+            android:text="Kế hoạch" android:textColor="@color/account_ink"
+            android:contentDescription="Thêm kế hoạch cho ngày đã chọn"
+            app:icon="@drawable/cal_add" app:iconTint="@color/account_ink"
+            app:backgroundTint="@color/account_orange" app:cornerRadius="16dp" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:background="@drawable/pt_schedule_card">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <ImageButton android:id="@+id/schedule_month_previous"
+                android:layout_width="48dp" android:layout_height="48dp"
+                android:src="@drawable/cal_prev"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Tháng trước" />
+            <TextView android:id="@+id/schedule_month" style="@style/AccountBody"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:textSize="16sp" android:textStyle="bold"
+                android:padding="0dp" android:gravity="center" />
+            <ImageButton android:id="@+id/schedule_month_next"
+                android:layout_width="48dp" android:layout_height="48dp"
+                android:src="@drawable/cal_next"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Tháng sau" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <ImageButton android:id="@+id/schedule_week_previous"
+                android:layout_width="32dp" android:layout_height="48dp"
+                android:src="@drawable/cal_prev"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Tuần trước" />
+            <LinearLayout android:id="@+id/schedule_days" android:orientation="horizontal"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" />
+            <ImageButton android:id="@+id/schedule_week_next"
+                android:layout_width="32dp" android:layout_height="48dp"
+                android:src="@drawable/cal_next"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Tuần sau" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center" android:paddingVertical="10dp">
+            <TextView android:id="@+id/cal_personal_total" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textColor="@color/cal_personal"
+                android:textSize="13sp" android:textStyle="bold" />
+            <TextView android:id="@+id/cal_coach_total" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginStart="24dp"
+                android:textColor="@color/cal_coach" android:textSize="13sp" android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/cal_modes" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginVertical="8dp"
+        app:singleSelection="true" app:selectionRequired="true">
+        <com.google.android.material.button.MaterialButton android:id="@+id/cal_list_mode"
+            style="@style/CalMode" android:text="Danh sách" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/cal_grid_mode"
+            style="@style/CalMode" android:text="Lưới giờ" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+    <TextView android:id="@+id/schedule_state" style="@style/AccountBody" android:textSize="12sp" />
+    <Button android:id="@+id/schedule_retry" style="@style/AccountSecondary" android:text="Thử lại" android:visibility="gone" />
+    <ScrollView android:id="@+id/cal_agenda_scroll" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false"
+        android:paddingBottom="16dp">
+        <LinearLayout android:id="@+id/cal_agenda" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </ScrollView>
+    <HorizontalScrollView android:id="@+id/cal_header_scroll"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="48dp" android:layout_marginBottom="8dp"
+        android:scrollbars="none" android:saveEnabled="false">
+        <LinearLayout android:id="@+id/cal_headers" android:orientation="horizontal" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </HorizontalScrollView>
+    <ScrollView android:id="@+id/schedule_vertical" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:layout_width="48dp" android:layout_height="wrap_content" android:orientation="vertical">
+
+                <LinearLayout android:id="@+id/schedule_hours" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+            <HorizontalScrollView android:id="@+id/schedule_horizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+                <LinearLayout android:id="@+id/schedule_columns" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </HorizontalScrollView>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

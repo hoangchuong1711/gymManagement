@@ -82,7 +82,7 @@ public final class PackagePurchaseFragment extends Fragment {
 
     private String term() {
         String type = selected.getString("type");
-        if (ptOnly()) return number("ptSessions") + " buổi PT";
+        if (ptOnly()) return number("ptSessions") + " buổi PT · " + number("durationDays") + " ngày";
         return number("durationDays") + " ngày"
                 + ("COMBO".equals(type) ? " · " + number("ptSessions") + " buổi PT" : "");
     }
@@ -99,7 +99,11 @@ public final class PackagePurchaseFragment extends Fragment {
         text(R.id.flow_term, term());
         if (ptOnly()) {
             text(R.id.flow_detail_note_title, "Buổi tập cùng PT");
-            text(R.id.flow_detail_note, "Số buổi được cộng vào lượt PT của bạn sau khi mua.");
+            text(R.id.flow_detail_note, "Dùng trong " + number("durationDays")
+                    + " ngày từ lúc mua. Lượt chưa dùng sẽ hết hiệu lực khi gói hết hạn.");
+        } else if ("COMBO".equals(selected.getString("type"))) {
+            text(R.id.flow_detail_note_title, "Thời hạn GYM và PT");
+            text(R.id.flow_detail_note, "Phần PT dùng chung ngày hết hạn GYM của lần mua này, gồm cả số ngày GYM được cộng dồn.");
         }
     }
 
@@ -109,12 +113,13 @@ public final class PackagePurchaseFragment extends Fragment {
         if (view == null) return;
         view.findViewById(R.id.flow_details).setVisibility(confirm ? View.GONE : View.VISIBLE);
         view.findViewById(R.id.flow_confirm).setVisibility(confirm ? View.VISIBLE : View.GONE);
-        text(R.id.flow_back, confirm ? "‹  Xác nhận mua gói" : "‹  Chi tiết gói tập");
+        text(R.id.flow_back, confirm ? "Xác nhận mua gói" : "Chi tiết gói tập");
         text(R.id.flow_subtitle, confirm ? "Kiểm tra thông tin trước khi hoàn tất"
                 : "Tìm hiểu quyền lợi trước khi đăng ký");
         text(R.id.flow_action, confirm ? "Xác nhận" : "Đăng ký gói");
-        String price = String.format(Locale.forLanguageTag("vi-VN"), "%,dđ", number("priceVnd"));
-        text(R.id.flow_price, confirm ? price : price + " / " + term());
+        view.findViewById(R.id.flow_total_row).setVisibility(confirm ? View.VISIBLE : View.GONE);
+        view.findViewById(R.id.flow_scroll).scrollTo(0, 0);
+        view.findViewById(R.id.flow_error).setVisibility(View.GONE);
         text(R.id.flow_badge, confirm ? "GÓI ĐÃ CHỌN" : "NỔI BẬT");
         view.findViewById(R.id.flow_badge).setVisibility(confirm
                 || Boolean.TRUE.equals(selected.getBoolean("featured")) ? View.VISIBLE : View.GONE);
@@ -123,6 +128,10 @@ public final class PackagePurchaseFragment extends Fragment {
 
     private void preview() {
         if (busy || selected == null) return;
+        if (number("durationDays") <= 0) {
+            error("Gói chưa có thời hạn sử dụng. Vui lòng chờ quản trị viên cập nhật.");
+            return;
+        }
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null) { error("Cần đăng nhập để mua gói."); return; }
         setBusy(true);
@@ -137,11 +146,12 @@ public final class PackagePurchaseFragment extends Fragment {
             var expiry = task.getResult().getTimestamp("expiresAt");
             long current = expiry == null ? 0 : expiry.toDate().getTime();
             text(R.id.flow_start, date(ptOnly() ? now : Math.max(now, current)));
-            text(R.id.flow_end, ptOnly() ? "Theo số buổi" : date(
-                    GymRules.extendedExpiry(current, now, (int) number("durationDays"))));
-            text(R.id.flow_confirm_note_title, ptOnly() ? "Cộng thêm lượt PT"
+            text(R.id.flow_end, date(
+                    GymRules.extendedExpiry(ptOnly() ? 0 : current, now, (int) number("durationDays"))));
+            text(R.id.flow_confirm_note_title, ptOnly() ? "Thời hạn sử dụng PT"
                     : current > now ? "Bạn đang có gói còn hạn" : "Kích hoạt ngay sau khi mua");
-            text(R.id.flow_confirm_note, ptOnly() ? "Số buổi mua được cộng vào lượt PT của bạn."
+            text(R.id.flow_confirm_note, ptOnly() ? "Hạn tính từ lúc mua. Ca PT phải kết thúc trong hạn sử dụng."
+                    : "COMBO".equals(selected.getString("type")) ? "PT dùng chung ngày hết hạn GYM ở trên. Ca PT phải kết thúc trong hạn sử dụng."
                     : current > now ? "Thời hạn mới sẽ được cộng dồn."
                     : "Thời hạn gói được tính từ lúc đăng ký thành công.");
             show(true);
@@ -177,6 +187,8 @@ public final class PackagePurchaseFragment extends Fragment {
         busy = value;
         if (getView() == null) return;
         getView().findViewById(R.id.flow_action).setEnabled(!value);
+        text(R.id.flow_action, value ? (confirming ? "Đang đăng ký…" : "Đang kiểm tra…")
+                : (confirming ? "Xác nhận" : "Đăng ký gói"));
         getView().findViewById(R.id.flow_error).setVisibility(View.GONE);
     }
 

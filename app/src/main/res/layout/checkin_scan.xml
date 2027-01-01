@@ -9,16 +9,12 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="16dp">
         <TextView
             android:id="@+id/scan_back"
-            style="@style/PackageFormTitle"
-            android:text="‹  Quét QR hội viên" />
-        <TextView
-            style="@style/AccountBody"
-            android:text="Xác nhận quyền vào phòng nhanh chóng"
-            android:textColor="#7B8A9D"
-            android:textSize="12sp" />
+            style="@style/AdminScreenTitle"
+            android:text="Quét QR hội viên" />
+        <TextView style="@style/AdminIntro" android:text="Xác nhận quyền vào phòng nhanh chóng" />
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"

@@ -1,0 +1,47 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/account_background">
+    <include layout="@layout/arena_header"/>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+            <LinearLayout style="@style/ArenaSection">
+                <TextView style="@style/GymEyebrow" android:textColor="@color/gym_rust" android:text="01   /   NỘI DUNG THI"/>
+                <TextView style="@style/PackageFormLabel" android:text="Tên cuộc thi" android:labelFor="@id/arena_name"/>
+                <EditText android:id="@+id/arena_name" style="@style/ArenaField" android:inputType="textCapSentences"
+                    android:maxLength="50" android:text="Thử thách kéo xà"/>
+                <TextView style="@style/PackageFormLabel" android:text="Bài tập" android:labelFor="@id/arena_exercise"/>
+                <EditText android:id="@+id/arena_exercise" style="@style/ArenaField" android:inputType="textCapSentences"
+                    android:maxLength="32" android:text="Kéo xà"/>
+                <TextView style="@style/PackageFormLabel" android:text="Thể thức" android:labelFor="@id/arena_mode"/>
+                <Spinner android:id="@+id/arena_mode" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:spinnerMode="dropdown"/>
+                <LinearLayout android:id="@+id/arena_limit" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <TextView style="@style/PackageFormLabel" android:text="Thời gian thực hiện (giây)" android:labelFor="@id/arena_seconds"/>
+                    <EditText android:id="@+id/arena_seconds" style="@style/ArenaField" android:inputType="number" android:maxLength="4" android:text="60"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/ArenaSection">
+                <TextView style="@style/GymEyebrow" android:textColor="@color/gym_rust" android:text="02   /   LỊCH VÀ GIẢI THƯỞNG"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="5dp">
+                        <TextView style="@style/PackageFormLabel" android:text="Bắt đầu"/>
+                        <TextView android:id="@+id/arena_start" style="@style/ArenaField" android:gravity="center"
+                            android:foreground="?attr/selectableItemBackground"/>
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="5dp">
+                        <TextView style="@style/PackageFormLabel" android:text="Kết thúc"/>
+                        <TextView android:id="@+id/arena_end" style="@style/ArenaField" android:gravity="center"
+                            android:foreground="?attr/selectableItemBackground"/>
+                    </LinearLayout>
+                </LinearLayout>
+                <TextView style="@style/PackageFormLabel" android:text="Giải nhất" android:labelFor="@id/arena_award"/>
+                <EditText android:id="@+id/arena_award" style="@style/ArenaField" android:inputType="text" android:text="30 ngày tập" android:maxLength="40"/>
+                <TextView style="@style/PackageFormLabel" android:text="Thể lệ cuộc thi" android:labelFor="@id/arena_rules"/>
+                <EditText android:id="@+id/arena_rules" style="@style/ArenaField" android:inputType="textMultiLine|textCapSentences"
+                    android:text="Quay rõ toàn thân và thực hiện liên tục trong một video." android:minLines="3"
+                    android:gravity="top" android:maxLength="600"/>
+                <TextView style="@style/ArenaSubtitle" android:text="Mỗi hội viên có 3 lượt. Chỉ thành tích tốt nhất đã duyệt được xếp hạng."/>
+            </LinearLayout>
+            <com.google.android.material.button.MaterialButton android:id="@+id/arena_publish" style="@style/AccountButton"
+                android:layout_marginTop="16dp" android:text="Đăng cuộc thi"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

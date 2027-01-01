@@ -14,7 +14,6 @@ import com.google.firebase.Timestamp;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.ListenerRegistration;
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -53,7 +52,8 @@ public final class CheckInHistoryFragment extends Fragment {
                 return;
             }
             adapter.setRows(result.getDocuments());
-            notice.setText(result.isEmpty() ? "Chưa có lượt check-in" : "");
+            notice.setText(result.isEmpty() ? "Chưa có lượt check-in"
+                    : getString(R.string.checkin_history_count, result.size()));
         });
     }
 
@@ -66,6 +66,8 @@ public final class CheckInHistoryFragment extends Fragment {
     private static final class CheckInAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         private final List<Object> rows = new ArrayList<>();
         private final Locale vietnamese = Locale.forLanguageTag("vi-VN");
+        private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", vietnamese);
+        private final SimpleDateFormat dateFormat = new SimpleDateFormat("EEEE, dd/MM", vietnamese);
 
         void setRows(List<DocumentSnapshot> documents) {
             rows.clear();
@@ -75,6 +77,10 @@ public final class CheckInHistoryFragment extends Fragment {
                 return time == null ? 0 : time.toDate().getTime();
             }).reversed());
             SimpleDateFormat monthFormat = new SimpleDateFormat("MMMM yyyy", vietnamese);
+            java.util.TimeZone gym = java.util.TimeZone.getTimeZone("Asia/Ho_Chi_Minh");
+            timeFormat.setTimeZone(gym);
+            dateFormat.setTimeZone(gym);
+            monthFormat.setTimeZone(gym);
             String month = "";
             for (DocumentSnapshot doc : sorted) {
                 Timestamp time = doc.getTimestamp("checkedInAt");
@@ -114,9 +120,8 @@ public final class CheckInHistoryFragment extends Fragment {
             DocumentSnapshot doc = (DocumentSnapshot) row;
             Timestamp time = doc.getTimestamp("checkedInAt");
             EntryRow entry = (EntryRow) holder;
-            entry.title.setText("Check-in hợp lệ");
-            entry.subtitle.setText(time == null ? "" : DateFormat.getDateTimeInstance(
-                    DateFormat.SHORT, DateFormat.SHORT, vietnamese).format(time.toDate()));
+            entry.time.setText(time == null ? "" : timeFormat.format(time.toDate()));
+            entry.subtitle.setText(time == null ? "" : dateFormat.format(time.toDate()));
         }
     }
 
@@ -129,10 +134,10 @@ public final class CheckInHistoryFragment extends Fragment {
     }
 
     private static final class EntryRow extends RecyclerView.ViewHolder {
-        final TextView title, subtitle;
+        final TextView time, subtitle;
         EntryRow(View view) {
             super(view);
-            title = view.findViewById(R.id.history_title);
+            time = view.findViewById(R.id.history_time);
             subtitle = view.findViewById(R.id.history_subtitle);
         }
     }

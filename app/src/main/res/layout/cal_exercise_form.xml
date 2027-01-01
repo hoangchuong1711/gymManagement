@@ -6,7 +6,7 @@
         android:layout_height="wrap_content"
         android:padding="24dp"
         android:orientation="vertical">
-        <TextView style="@style/AccountBody" android:text="Tên bài tập" />
+        <TextView android:id="@+id/cal_exercise_name_label" style="@style/AccountBody" android:text="Tên bài tập" />
         <EditText
             android:id="@+id/cal_exercise_input_name"
             style="@style/GymDialogInput"
@@ -14,18 +14,32 @@
             android:inputType="textMultiLine"
             android:maxLength="120" />
         <TextView style="@style/AccountBody" android:text="Số hiệp" />
-        <EditText
-            android:id="@+id/cal_exercise_input_sets"
-            style="@style/GymDialogInput"
-            android:hint="Ví dụ: 4"
-            android:inputType="number"
-            android:maxLength="3" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="12dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/cal_sets_down"
+                style="@style/CalStep" android:text="−" android:contentDescription="Giảm số hiệp" />
+            <EditText android:id="@+id/cal_exercise_input_sets" style="@style/GymDialogInput"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:layout_marginHorizontal="8dp" android:layout_marginVertical="0dp"
+                android:inputType="number" android:gravity="center"
+                android:textStyle="bold" android:selectAllOnFocus="true"
+                android:contentDescription="Số hiệp" android:maxLength="3" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/cal_sets_up"
+                style="@style/CalStep" android:text="+" android:contentDescription="Tăng số hiệp" />
+        </LinearLayout>
         <TextView style="@style/AccountBody" android:text="Số lần mỗi hiệp" />
-        <EditText
-            android:id="@+id/cal_exercise_input_reps"
-            style="@style/GymDialogInput"
-            android:hint="Ví dụ: 10"
-            android:inputType="number"
-            android:maxLength="4" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginBottom="12dp">
+            <com.google.android.material.button.MaterialButton android:id="@+id/cal_reps_down"
+                style="@style/CalStep" android:text="−" android:contentDescription="Giảm số lần mỗi hiệp" />
+            <EditText android:id="@+id/cal_exercise_input_reps" style="@style/GymDialogInput"
+                android:layout_width="0dp" android:layout_weight="1"
+                android:layout_marginHorizontal="8dp" android:layout_marginVertical="0dp"
+                android:inputType="number" android:gravity="center"
+                android:textStyle="bold" android:selectAllOnFocus="true"
+                android:contentDescription="Số lần mỗi hiệp" android:maxLength="4" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/cal_reps_up"
+                style="@style/CalStep" android:text="+" android:contentDescription="Tăng số lần mỗi hiệp" />
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

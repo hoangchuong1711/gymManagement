@@ -1,0 +1,7 @@
+<resources>
+    <string name="checkin_history_heading">Lịch sử check-in</string>
+    <string name="checkin_history_subtitle">Nhìn lại những lần đến phòng tập của bạn</string>
+    <string name="checkin_history_loading">Đang tải lịch sử...</string>
+    <string name="checkin_history_count">%1$d lượt check-in</string>
+    <string name="checkin_history_valid">Hợp lệ</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <style name="ArenaTab" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="ArenaSection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/home_card</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="ArenaField" parent="PackageFormInput">
+        <item name="android:background">@drawable/dialog_input</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">50dp</item>
+        <item name="android:textColor">@color/account_ink</item>
+        <item name="android:textColorHint">@color/gym_muted</item>
+    </style>
+    <style name="ArenaName" parent="AccountBody">
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingBottom">0dp</item>
+    </style>
+    <style name="ArenaSubtitle" parent="GymBodySmall">
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:lineSpacingExtra">3dp</item>
+    </style>
+</resources>

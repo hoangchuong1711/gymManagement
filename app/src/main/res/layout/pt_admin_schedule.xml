@@ -4,26 +4,27 @@
     android:layout_height="match_parent"
     android:background="@color/account_background"
     android:orientation="vertical"
-    android:padding="24dp">
+    android:padding="16dp">
 
     <TextView
         android:id="@+id/pt_schedule_back"
-        style="@style/PackageFormTitle"
-        android:text="‹  Lịch PT"
-        android:textSize="26sp" />
-    <TextView style="@style/AccountBody" android:text="Theo dõi các buổi tập" android:textSize="12sp" android:textColor="#8893A0" />
+        style="@style/AdminScreenTitle"
+        android:text="Lịch PT"
+        android:textSize="23sp" />
+    <TextView style="@style/AdminIntro" android:text="Theo dõi các buổi tập" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:background="@drawable/pt_schedule_card" android:gravity="center_vertical">
-    <TextView android:id="@+id/pt_week_previous" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="‹" android:textSize="24sp" />
+    <TextView android:id="@+id/pt_week_previous" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="‹" android:contentDescription="Tháng trước" android:textSize="24sp" />
 
     <TextView
         android:id="@+id/pt_schedule_date"
-        style="@style/AccountCard"
+        style="@style/AccountBody"
+        android:textStyle="bold"
         android:layout_width="0dp"
         android:layout_weight="1"
         android:gravity="center"
         android:padding="0dp"
         android:text="Chọn ngày" />
-    <TextView android:id="@+id/pt_week_next" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="›" android:textSize="24sp" />
+    <TextView android:id="@+id/pt_week_next" android:layout_width="48dp" android:layout_height="match_parent" android:gravity="center" android:text="›" android:contentDescription="Tháng sau" android:textSize="24sp" />
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
@@ -61,7 +62,8 @@
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="8dp"
-        android:background="@drawable/pt_schedule_card" />
+        android:background="@drawable/admin_field"
+        android:contentDescription="Lọc theo huấn luyện viên" />
 
     <TextView
         android:id="@+id/pt_schedule_notice"

@@ -43,8 +43,11 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
         navigation = findViewById(R.id.account_navigation);
+        // The root already applies the system bar insets.
+        ViewCompat.setOnApplyWindowInsetsListener(navigation, (view, insets) -> insets);
+        navigation.setItemActiveIndicatorEnabled(false);
         int[][] states = {{android.R.attr.state_checked}, {}};
-        int[] colors = {getColor(R.color.account_orange), getColor(R.color.account_ink)};
+        int[] colors = {getColor(R.color.gym_rust), getColor(R.color.gym_muted)};
         ColorStateList navigationColors = new ColorStateList(states, colors);
         navigation.setItemIconTintList(navigationColors);
         navigation.setItemTextColor(navigationColors);
@@ -76,6 +79,8 @@ public class MainActivity extends AppCompatActivity {
         Menu menu = navigation.getMenu();
         menu.clear();
         getMenuInflater().inflate(admin ? R.menu.admin_navigation : R.menu.member_navigation, menu);
+        View qrItem = navigation.findViewById(R.id.nav_qr);
+        if (qrItem != null) qrItem.setBackgroundResource(R.drawable.gym_nav_qr);
         navigation.setOnItemSelectedListener(item -> {
             int id = item.getItemId();
             open(id == PROFILE ? R.id.profile_screen
@@ -139,7 +144,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public void openMyPtBookings() {
-        if (currentRole == Role.MEMBER) open(R.id.member_pt_bookings_screen);
+        if (currentRole == Role.MEMBER) open(R.id.workout_calendar_screen);
     }
 
     public void openAdminAnnouncements() {
@@ -162,7 +167,7 @@ public class MainActivity extends AppCompatActivity {
         // Keep the selected tab in sync even while the login keyboard hides the nav.
         if (currentRole == null) return;
         int item = screen == R.id.profile_screen ? PROFILE
-                : screen == R.id.workout_calendar_screen || screen == R.id.exercise_library_screen ? R.id.nav_schedule
+                : screen == R.id.workout_calendar_screen || screen == R.id.workout_day_screen || screen == R.id.member_pt_bookings_screen || screen == R.id.exercise_library_screen ? R.id.nav_schedule
                 : screen == R.id.admin_qr_scan_screen || screen == R.id.member_qr_screen
                 || (currentRole == Role.ADMIN && screen == R.id.checkin_result_screen)
                 ? R.id.nav_qr
@@ -178,6 +183,8 @@ public class MainActivity extends AppCompatActivity {
         androidx.navigation.NavDestination current = nav.getCurrentDestination();
         if (current != null && current.getId() == screen) return;
         nav.navigate(screen, null, new androidx.navigation.NavOptions.Builder()
+                .setEnterAnim(R.anim.gym_enter)
+                .setExitAnim(android.R.anim.fade_out)
                 .setPopUpTo(R.id.main_graph, false).build());
     }
 }

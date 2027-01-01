@@ -26,6 +26,8 @@ public final class MemberAnnouncementsFragment extends Fragment {
     private AnnouncementAdapter adapter;
     private TextView state, retry;
     private String memberId;
+    private boolean unreadOnly;
+    private List<DocumentSnapshot> notices;
 
     public MemberAnnouncementsFragment() { super(R.layout.announcement_member); }
 
@@ -50,6 +52,13 @@ public final class MemberAnnouncementsFragment extends Fragment {
             }
         });
         list.setAdapter(adapter);
+        com.google.android.material.chip.Chip filter = view.findViewById(R.id.announcement_unread_filter);
+        filter.setChecked(unreadOnly);
+        filter.setOnCheckedChangeListener((button, checked) -> {
+            unreadOnly = checked;
+            renderNotices();
+            list.scrollToPosition(0);
+        });
         retry.setOnClickListener(v -> startListeners());
     }
 
@@ -65,6 +74,7 @@ public final class MemberAnnouncementsFragment extends Fragment {
         if (!isAdded()) return;
         if (announcementsListener != null) announcementsListener.remove();
         if (readsListener != null) readsListener.remove();
+        notices = null;
         memberId = FirebaseAuth.getInstance().getUid();
         state.setText("Đang tải thông báo...");
         retry.setVisibility(View.GONE);
@@ -80,7 +90,7 @@ public final class MemberAnnouncementsFragment extends Fragment {
                 String id = read.getString("announcementId");
                 if (id != null) readIds.add(id);
             }
-            adapter.notifyDataSetChanged();
+            renderNotices();
         });
         announcementsListener = repository.activeAnnouncements().addSnapshotListener((snapshot, error) -> {
             if (getView() == null) return;
@@ -91,10 +101,24 @@ public final class MemberAnnouncementsFragment extends Fragment {
             }
             List<DocumentSnapshot> items = new ArrayList<>(snapshot.getDocuments());
             items.sort(Comparator.comparingLong(MemberAnnouncementsFragment::createdAt).reversed());
-            adapter.submit(items);
-            state.setText(items.isEmpty() ? "Chưa có thông báo mới." : "MỚI NHẤT");
+            notices = items;
+            renderNotices();
             retry.setVisibility(View.GONE);
         });
+    }
+
+    private void renderNotices() {
+        if (notices == null || getView() == null) return;
+        List<DocumentSnapshot> visible = new ArrayList<>();
+        int unread = 0;
+        for (DocumentSnapshot item : notices) {
+            boolean isNew = !readIds.contains(item.getId());
+            if (isNew) unread++;
+            if (!unreadOnly || isNew) visible.add(item);
+        }
+        adapter.submit(visible);
+        state.setText(notices.isEmpty() ? "Chưa có thông báo từ phòng tập."
+                : unread == 0 ? "Bạn đã đọc tất cả thông báo." : unread + " thông báo chưa đọc");
     }
 
     private void openAnnouncement(DocumentSnapshot item) {
@@ -102,10 +126,10 @@ public final class MemberAnnouncementsFragment extends Fragment {
         boolean unread = !readIds.contains(item.getId());
         if (unread) {
             readIds.add(item.getId());
-            adapter.notifyDataSetChanged();
+            renderNotices();
             repository.markRead(memberId, item.getId()).addOnFailureListener(error -> {
                 readIds.remove(item.getId());
-                if (getView() != null) adapter.notifyDataSetChanged();
+                renderNotices();
             });
         }
         AnnouncementDetails.show(requireContext(), item);

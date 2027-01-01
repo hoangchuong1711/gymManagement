@@ -12,6 +12,9 @@ public final class WorkoutPlanRepository {
         return db.collection("workoutPlans").whereEqualTo("memberId", uid);
     }
     public Task<Void> save(String id, String date, String title) {
+        return save(id, date, title, null);
+    }
+    public Task<Void> save(String id, String date, String title, Integer startHour) {
         String uid = FirebaseAuth.getInstance().getUid();
         if (uid == null || title.trim().isEmpty() || title.trim().length() > 200)
             throw new IllegalArgumentException("Vui lòng nhập kế hoạch từ 1 đến 200 ký tự");
@@ -19,6 +22,11 @@ public final class WorkoutPlanRepository {
         values.put("memberId", uid);
         values.put("dateKey", date);
         values.put("title", title.trim());
+        if (startHour != null) {
+            if (startHour < 7 || startHour > 23 || startHour % 2 != 1)
+                throw new IllegalArgumentException("Khung giờ không hợp lệ");
+            values.put("startHour", startHour);
+        }
         CollectionReference collection = db.collection("workoutPlans");
         return (id == null ? collection.document() : collection.document(id)).set(values);
     }

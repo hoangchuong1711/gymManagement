@@ -1,6 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/scan_outcome"
+    android:accessibilityLiveRegion="polite"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -21,8 +22,8 @@
             android:paddingHorizontal="16dp"
             android:paddingVertical="6dp"
             android:text="✓ VÀO PHÒNG ĐƯỢC DUYỆT"
-            android:textColor="#15803D"
-            android:textSize="11sp"
+            android:textColor="@color/admin_success"
+            android:textSize="12sp"
             android:textStyle="bold" />
         <TextView
             android:id="@+id/checkin_member"
@@ -32,11 +33,11 @@
         <TextView
             android:id="@+id/checkin_package"
             style="@style/AccountBody"
-            android:textColor="#7B8A9D" />
+            android:textColor="@color/admin_muted" />
         <TextView
             android:id="@+id/checkin_remaining"
             style="@style/AccountBody"
-            android:textColor="#7B8A9D"
+            android:textColor="@color/admin_muted"
             android:textSize="12sp" />
         <TextView
             android:id="@+id/checkin_count"
@@ -47,7 +48,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
             <TextView style="@style/AdminScanCheck" android:text="✓ QR hợp lệ" />
-            <TextView style="@style/AdminScanCheck" android:text="✓ TK hoạt động" />
+            <TextView style="@style/AdminScanCheck" android:text="✓ Tài khoản hợp lệ" />
         </LinearLayout>
         <LinearLayout
             android:layout_width="match_parent"
